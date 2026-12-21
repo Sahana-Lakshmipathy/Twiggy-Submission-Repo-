@@ -1,0 +1,6 @@
+.claude/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+tests/recordings/tmp/
