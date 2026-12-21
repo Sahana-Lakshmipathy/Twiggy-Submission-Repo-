@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 tests/recordings/tmp/
+PROGRESS.md
