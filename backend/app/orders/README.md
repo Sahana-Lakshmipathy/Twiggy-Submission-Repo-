@@ -1,0 +1,36 @@
+# Orders
+
+Preview, place, track and cancel.
+
+| Route | Input | Output |
+| --- | --- | --- |
+| `POST /api/orders/preview` | the cart | the quote, `confirmation_id`, `expires_at`, `second_yes_for` |
+| `POST /api/orders` | `confirmation_id` | 201, the order |
+| `GET /api/orders` | `limit` | the user's orders, newest first |
+| `GET /api/orders/{id}` | | the order with its status history |
+| `POST /api/orders/{id}/cancel` | | the cancelled order |
+| `GET /api/orders/{id}/events` | | server-sent `status` events until the order is final |
+
+## Placing an order
+
+1. Preview runs every cart rule again, saves the exact quote and returns its id.
+2. Placing needs that id. It must belong to the user, be unused and be under 10 minutes old.
+3. The quote is worked out again and must equal the saved one. A changed cart, price, address or budget voids it.
+4. If `second_yes_for` is not empty, the first attempt returns `409 second_confirmation_required` with a new id.
+   Only that new id places the order, so the user is really asked twice.
+5. The cart row is locked throughout, so a double click places one order.
+
+The id lives in the database and not in the prompt, so a model that skips the preview has nothing to send.
+
+## Lifecycle
+
+`PLACED`, `ACCEPTED` (2 min), `PREPARING` (5 min), `OUT_FOR_DELIVERY` (prep time), `DELIVERED` (ETA)
+
+- The simulator has no background job. Reading an order records the steps that are due, with the time each happened.
+- `TWIGGY_SIMULATOR_SPEED` is simulated minutes per real minute. At the default of 5, a 30 minute order takes 6.
+- An order can be cancelled until the kitchen starts `PREPARING`.
+
+## Errors
+
+`404 not_found`, `409 cart_empty`, `409 cart_changed`, `409 confirmation_invalid`, `409 confirmation_used`,
+`409 confirmation_expired`, `409 second_confirmation_required`, `409 too_late_to_cancel`, and the cart errors
