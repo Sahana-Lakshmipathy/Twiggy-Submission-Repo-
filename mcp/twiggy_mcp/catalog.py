@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 # Diet -> dish veg_types it allows. Jain additionally needs jain_friendly.
 DIETS = {
