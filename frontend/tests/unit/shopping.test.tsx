@@ -1,0 +1,107 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vitest";
+import { toFilters } from "../../src/pages/BrowsePage";
+import type { Cart } from "../../src/types";
+import { cartOfOne, dish, emptyCart, fakeBackend, json, openApp, refusal } from "./helpers";
+
+const cartPanel = () => within(screen.getByRole("complementary", { name: "Cart" }));
+
+test("page filters become backend filters", () => {
+  const params = new URLSearchParams("q=dosa&spice=hot&max_price=300&show=restaurants&junk=1");
+  expect(String(toFilters(params, false))).toBe("limit=30&q=dosa&max_price=300&min_spice=4");
+  expect(String(toFilters(params, true))).toBe("limit=30&q=dosa&max_price=300");
+});
+
+test("searching and filtering ask the backend again", async () => {
+  const user = userEvent.setup();
+  const { calls } = fakeBackend({});
+  openApp();
+  await screen.findByRole("heading", { name: "Masala Dosa" });
+  await user.type(screen.getByRole("searchbox"), " chaat {Enter}");
+  await user.selectOptions(screen.getByLabelText("Price"), "300");
+  await waitFor(() => {
+    const last = calls.filter((call) => call.route === "GET /api/dishes").at(-1);
+    expect(Object.fromEntries(last!.query)).toEqual({ limit: "30", q: "chaat", max_price: "300" });
+  });
+});
+
+test("a failed search can be retried", async () => {
+  const user = userEvent.setup();
+  let healthy = false;
+  fakeBackend({ "GET /api/dishes": () => (healthy ? json([dish]) : new Response("", { status: 500 })) });
+  openApp();
+  await screen.findByRole("alert");
+  healthy = true;
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByRole("heading", { name: "Masala Dosa" });
+});
+
+test("adding, stepping and removing keep the cart panel live", async () => {
+  const user = userEvent.setup();
+  const two: Cart = { ...cartOfOne, items: [{ ...cartOfOne.items[0]!, quantity: 2, line_total: 400 }], total: 400 };
+  const { calls } = fakeBackend({
+    "POST /api/cart/items": () => json(cartOfOne),
+    "PATCH /api/cart/items/D1": () => json(two),
+    "DELETE /api/cart/items/D1": () => json(emptyCart),
+  });
+  openApp();
+  await user.click(await screen.findByRole("button", { name: "Add Masala Dosa" }));
+  await cartPanel().findByText("Dosa House");
+  await user.click(cartPanel().getByRole("button", { name: "One more Masala Dosa" }));
+  await waitFor(() => expect(cartPanel().getAllByText("₹400")).toHaveLength(2));
+  expect(calls.at(-1)?.body).toEqual({ quantity: 2 });
+});
+
+test("the last one is removed, not set to zero", async () => {
+  const user = userEvent.setup();
+  fakeBackend({ "GET /api/cart": () => json(cartOfOne), "DELETE /api/cart/items/D1": () => json(emptyCart) });
+  openApp();
+  await user.click(await cartPanel().findByRole("button", { name: "Remove Masala Dosa" }));
+  await cartPanel().findByText(/Nothing here yet/);
+});
+
+test("a dish from another restaurant offers to start a new cart", async () => {
+  const user = userEvent.setup();
+  let cleared = false;
+  fakeBackend({
+    "POST /api/cart/items": () =>
+      cleared
+        ? json(cartOfOne)
+        : refusal(409, "other_restaurant", "Your cart holds dishes from Chaat Hub; clear it first"),
+    "DELETE /api/cart": () => {
+      cleared = true;
+      return json(emptyCart);
+    },
+  });
+  openApp();
+  await user.click(await screen.findByRole("button", { name: "Add Masala Dosa" }));
+  await user.click(await screen.findByRole("button", { name: "Clear it and add this" }));
+  await cartPanel().findByText("Dosa House");
+  expect(screen.queryByRole("button", { name: "Clear it and add this" })).toBeNull();
+});
+
+test("the menu explains blocked dishes and offers no way to add them", async () => {
+  const user = userEvent.setup();
+  const restaurant = {
+    id: "R1",
+    name: "Dosa House",
+    city: "Pune",
+    cuisine: "South Indian",
+    description: "Fresh.",
+    rating: 4,
+    open_hours: "10:00-23:00",
+    is_open: true,
+    price_band: 1,
+  };
+  const chikki = { ...dish, id: "D2", name: "Peanut Chikki", blocked_by: ["contains peanut"] };
+  fakeBackend({
+    "GET /api/restaurants/R1/menu": () => json({ restaurant, dishes: [{ ...dish, blocked_by: [] }, chikki] }),
+  });
+  openApp("/restaurants/R1");
+  await screen.findByRole("heading", { name: "Masala Dosa" });
+  expect(screen.queryByText("Peanut Chikki")).toBeNull();
+  await user.click(screen.getByLabelText("Show 1 that don't fit your profile"));
+  screen.getByText("contains peanut");
+  expect(screen.queryByRole("button", { name: "Add Peanut Chikki" })).toBeNull();
+});
