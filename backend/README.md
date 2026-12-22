@@ -1,0 +1,59 @@
+# Twiggy Commerce API
+
+FastAPI backend for Twiggy: accounts, restaurants, carts, orders and a delivery simulator, on Postgres (Neon).
+
+## Setup
+
+Needs Python 3.14 and a Postgres database. Run every command from this `backend/` folder.
+
+```bash
+python -m venv ../.venv
+../.venv/Scripts/python -m pip install -r requirements.txt
+cp .env.example .env    # then set DATABASE_URL
+../.venv/Scripts/python -m app.seed
+../.venv/Scripts/python -m uvicorn app.main:app --port 8001
+```
+
+The seed creates a schema called `twiggy` and touches nothing outside it. API docs are at `http://localhost:8001/docs`.
+
+## Get a test token
+
+```bash
+curl -X POST localhost:8001/api/eval/token -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+Send it as `Authorization: Bearer <token>`.
+
+## Modules
+
+Each module documents its inputs, business logic and outputs.
+
+| Module | What it does |
+| --- | --- |
+| [auth](app/auth/README.md) | sign up, log in, tokens, evaluation token |
+| [profile](app/profile/README.md) | diet, allergens, address, budget |
+| [catalogue](app/catalogue/README.md) | restaurant search, menus, dish search, injection filter |
+| [delivery](app/delivery/README.md) | distance and ETA |
+| [guardrails](app/guardrails/README.md) | allergen, diet and spending rules |
+| [cart](app/cart/README.md) | one cart per user |
+| [orders](app/orders/README.md) | preview, confirmation id, lifecycle, live tracking |
+
+In a module, `router.py` is HTTP, `schemas.py` is input and output, `service.py` is the logic and `models.py` is the
+tables. Business errors are always `{"error": {"code": "...", "message": "..."}}`; malformed input is FastAPI's 422.
+
+## Tests
+
+```bash
+../.venv/Scripts/python -m pytest tests/unit
+../.venv/Scripts/python -m pytest -n 10
+../.venv/Scripts/ruff check .
+```
+
+`tests/unit` checks pure logic. `tests/api` calls the real API against a throwaway `twiggy_test_*` schema in the same
+database and drops it at the end.
+
+## Known limits
+
+- Rate limits are per process and per client address. Behind a proxy, run uvicorn with `--proxy-headers`.
+- Tables are created by the seed script. There are no migrations yet.
