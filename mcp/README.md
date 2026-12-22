@@ -1,20 +1,22 @@
 # Twiggy MCP server
 
-An MCP server for food ordering over the Twiggy Genie dataset (120 restaurants, 3,000 dishes in `data/`).
+An MCP server for food ordering over the Twiggy Genie dataset (120 restaurants, 3,000 dishes in the shared `../data/`).
 It speaks MCP over streamable HTTP at `/mcp` and needs a bearer token from `/auth/login`.
+
+Run every command below from this `mcp/` folder.
 
 ## Setup
 
 ```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python -m playwright install chromium
+python -m venv ../.venv
+../.venv/Scripts/python -m pip install -r requirements.txt
+../.venv/Scripts/python -m playwright install chromium
 ```
 
 ## Run
 
 ```bash
-.venv/Scripts/python -m twiggy_mcp.server
+../.venv/Scripts/python -m twiggy_mcp.server
 ```
 
 Serves on `http://127.0.0.1:8000` (`TWIGGY_HOST` and `TWIGGY_PORT` change it).
@@ -54,9 +56,9 @@ Quotes over 2,000 rupees come back with `large_order: true` so the agent asks ag
 ## Tests
 
 ```bash
-.venv/Scripts/python -m pytest
+../.venv/Scripts/python -m pytest
 ```
 
 `tests/test_*.py` are unit tests. `tests/e2e/` starts the real server and drives it from a Playwright
 browser, one module per feature. Each run writes a video (`.webm`) and a trace (`.zip`) per feature to
-`tests/recordings/`. Open a trace with `.venv/Scripts/python -m playwright show-trace tests/recordings/cart.zip`.
+`tests/recordings/`. Open a trace with `../.venv/Scripts/python -m playwright show-trace tests/recordings/cart.zip`.
