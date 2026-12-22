@@ -1,0 +1,129 @@
+/** Shapes returned by the backend; see backend/app/<module>/schemas.py. */
+
+export const DIETS = { veg: "Vegetarian", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Non-vegetarian" } as const;
+export const ALLERGENS = {
+  dairy: "Dairy",
+  egg: "Egg",
+  gluten: "Gluten",
+  peanut: "Peanut",
+  shellfish: "Shellfish",
+  soy: "Soy",
+  tree_nut: "Tree nuts",
+} as const;
+export const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
+export const CUISINES = [
+  "Biryani",
+  "Chinese",
+  "Desserts",
+  "Healthy",
+  "North Indian",
+  "Seafood",
+  "South Indian",
+  "Street Food",
+];
+
+export type Diet = keyof typeof DIETS;
+export type Allergen = keyof typeof ALLERGENS;
+
+export interface Profile {
+  diet: Diet;
+  allergens: Allergen[];
+  city: string;
+  address: string;
+  lat: number;
+  lng: number;
+  budget: number | null;
+}
+
+/** Without coordinates or an address, the backend uses the city centre. */
+export type ProfileInput = Omit<Profile, "address" | "lat" | "lng"> & {
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+};
+
+export interface Restaurant {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  description: string;
+  rating: number;
+  open_hours: string;
+  is_open: boolean;
+  price_band: number;
+}
+
+export interface RestaurantMatch extends Restaurant {
+  distance_km: number;
+  eta_minutes: number;
+  price_from: number;
+  suitable_dishes: number;
+}
+
+export interface Dish {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  veg_type: "veg" | "egg" | "nonveg";
+  jain_friendly: boolean;
+  spice_level: number;
+  allergens: Allergen[];
+  price: number;
+  prep_minutes: number;
+  rating: number;
+}
+
+export interface DishMatch extends Dish {
+  restaurant_name: string;
+  is_open: boolean;
+  eta_minutes: number;
+}
+
+export interface Menu {
+  restaurant: Restaurant;
+  dishes: (Dish & { blocked_by: string[] })[];
+}
+
+export interface CartLine {
+  dish_id: string;
+  name: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+}
+
+export interface Cart {
+  restaurant_id: string | null;
+  restaurant_name: string | null;
+  items: CartLine[];
+  total: number;
+  budget: number | null;
+  over_budget: boolean;
+}
+
+export interface Preview {
+  confirmation_id: string;
+  expires_at: string;
+  restaurant_name: string;
+  items: CartLine[];
+  total: number;
+  address: string;
+  distance_km: number;
+  eta_minutes: number;
+  second_yes_for: string[];
+}
+
+export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
+
+export interface Order {
+  id: string;
+  restaurant_name: string;
+  address: string;
+  items: CartLine[];
+  total: number;
+  eta_minutes: number;
+  status: Status;
+  placed_at: string;
+  events: { status: Status; at: string }[];
+}

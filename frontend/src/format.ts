@@ -1,0 +1,23 @@
+import type { Status } from "./types";
+
+const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
+const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+export const formatPrice = (amount: number) => rupees.format(amount);
+export const formatTime = (iso: string) => time.format(new Date(iso));
+export const formatDay = (iso: string) => day.format(new Date(iso));
+
+export const STATUS_LABELS: Record<Status, string> = {
+  PLACED: "Order placed",
+  ACCEPTED: "Accepted by the restaurant",
+  PREPARING: "Being cooked",
+  OUT_FOR_DELIVERY: "Out for delivery",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+};
+
+export const isFinal = (status: Status) => status === "DELIVERED" || status === "CANCELLED";
+export const canCancel = (status: Status) => status === "PLACED" || status === "ACCEPTED";
+export const countItems = (items: { quantity: number }[]) => items.reduce((sum, item) => sum + item.quantity, 0);
+export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
