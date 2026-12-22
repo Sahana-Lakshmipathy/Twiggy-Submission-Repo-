@@ -1,7 +1,8 @@
 .claude/
 .venv/
+.env
 __pycache__/
 .pytest_cache/
 *.pyc
-tests/recordings/tmp/
+mcp/tests/recordings/tmp/
 PROGRESS.md
