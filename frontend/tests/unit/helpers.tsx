@@ -1,0 +1,105 @@
+import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { vi } from "vitest";
+import { App } from "../../src/App";
+import type { Cart, DishMatch, Order, Preview, Profile } from "../../src/types";
+
+export const profile: Profile = {
+  diet: "veg",
+  allergens: ["peanut"],
+  city: "Pune",
+  address: "FC Road",
+  lat: 18.5,
+  lng: 73.8,
+  budget: 500,
+};
+export const emptyCart: Cart = {
+  restaurant_id: null,
+  restaurant_name: null,
+  items: [],
+  total: 0,
+  budget: 500,
+  over_budget: false,
+};
+const line = { dish_id: "D1", name: "Masala Dosa", unit_price: 200, quantity: 1, line_total: 200 };
+export const cartOfOne: Cart = {
+  ...emptyCart,
+  restaurant_id: "R1",
+  restaurant_name: "Dosa House",
+  items: [line],
+  total: 200,
+};
+export const dish: DishMatch = {
+  id: "D1",
+  restaurant_id: "R1",
+  restaurant_name: "Dosa House",
+  name: "Masala Dosa",
+  veg_type: "veg",
+  jain_friendly: false,
+  spice_level: 3,
+  allergens: [],
+  price: 200,
+  prep_minutes: 10,
+  rating: 4.5,
+  is_open: true,
+  eta_minutes: 25,
+};
+export const preview: Preview = {
+  confirmation_id: "first",
+  expires_at: "2026-01-01T10:10:00Z",
+  restaurant_name: "Dosa House",
+  items: [line],
+  total: 200,
+  address: "FC Road",
+  distance_km: 2,
+  eta_minutes: 25,
+  second_yes_for: [],
+};
+export const order: Order = {
+  id: "o1",
+  restaurant_name: "Dosa House",
+  address: "FC Road",
+  items: [line],
+  total: 200,
+  eta_minutes: 25,
+  status: "PLACED",
+  placed_at: "2026-01-01T10:00:00Z",
+  events: [{ status: "PLACED", at: "2026-01-01T10:00:00Z" }],
+};
+
+export const json = (body: unknown, status = 200) => Response.json(body, { status });
+export const refusal = (status: number, code: string, message: string, extra = {}) =>
+  json({ error: { code, message, ...extra } }, status);
+
+export type Routes = Record<string, (body: unknown) => Response | Promise<Response>>;
+
+/** Replaces fetch with a table of "METHOD /path" handlers and records the calls. */
+export function fakeBackend(routes: Routes) {
+  const calls: { route: string; query: URLSearchParams; body: unknown; token: string | null }[] = [];
+  const all: Routes = {
+    "GET /api/profile": () => json(profile),
+    "GET /api/cart": () => json(emptyCart),
+    "GET /api/dishes": () => json([dish]),
+    ...routes,
+  };
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
+    const { pathname, searchParams } = new URL(url);
+    const route = `${init.method ?? "GET"} ${pathname}`;
+    const body = init.body ? JSON.parse(String(init.body)) : undefined;
+    calls.push({ route, query: searchParams, body, token: new Headers(init.headers).get("Authorization") });
+    const handler = all[route];
+    if (!handler) throw new Error(`No fake for ${route}`);
+    return handler(body);
+  });
+  return { calls, count: (route: string) => calls.filter((call) => call.route === route).length };
+}
+
+export function openApp(path = "/", token: string | null = "secret") {
+  localStorage.clear();
+  if (token) localStorage.setItem("twiggy.token", token);
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
