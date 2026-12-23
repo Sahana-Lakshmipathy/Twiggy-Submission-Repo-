@@ -29,7 +29,7 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 
 The header's cart button opens the cart in a drawer on every signed-in screen. On a phone the main links move to a tab
 bar at the bottom. The Genie chat floats over every screen. The theme button starts from the system's theme and
-remembers the choice.
+remembers the choice. Dishes and restaurants load 12 at a time as you scroll.
 
 ## How it fits together
 
@@ -39,6 +39,7 @@ remembers the choice.
 | `src/auth.tsx` | login or signup details | keeps the token, ends the session on a 401, knows when a profile is needed | `useAuth()` |
 | `src/cart.tsx` | dish and quantity | sends one cart change at a time | `useCart()` |
 | `src/useLoad.ts` | a key and a loader | loads when the key changes, drops late answers | data, error, loading, reload |
+| `src/usePages.ts` | a key and a page loader | adds the next page to the list, drops pages of an old search | data, hasMore, loadMore |
 | `src/theme.ts` | a click | sets the page's `color-scheme`, which every colour follows | `useTheme()` |
 | `src/food.ts` | dish name, or cuisine | finds the photo in `src/assets/food` | an image address |
 | `src/tracking.ts` | order id | reads server-sent events, reconnects when dropped | the latest order |
@@ -50,6 +51,10 @@ Diet, allergen, price and confirmation rules are the backend's. The app shows it
 Colours are Tailwind theme tokens in `src/styles.css`, such as `bg-surface` and `text-muted`. Each holds a light and a
 dark value, so components never need `dark:`. Class lists used by more than one screen, such as buttons and panels, are
 in `src/components/ui.ts`.
+
+The font is Plus Jakarta Sans from Google Fonts, served with the app rather than from Google. Animations are
+`--animate-*` tokens in the same file, and all of them stop for people who ask their system for less motion.
+`Loader.tsx` is the steaming bowl shown while waiting, and `Doodles.tsx` draws the faint food icons behind pages.
 
 ## Connecting Genie
 

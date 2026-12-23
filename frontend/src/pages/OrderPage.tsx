@@ -2,6 +2,7 @@ import { ArrowLeftIcon, CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api";
+import { Loader } from "../components/Loader";
 import { OrderLines, Total } from "../components/OrderLines";
 import { alert, button, muted, panel } from "../components/ui";
 import { canCancel, formatTime, isFinal, STATUS_LABELS } from "../format";
@@ -24,7 +25,7 @@ export function OrderPage() {
         </Link>
       </p>
     ) : (
-      <p role="status">Loading your order…</p>
+      <Loader label="Loading your order" />
     );
   }
 
@@ -92,8 +93,11 @@ function Timeline({ order }: { order: Order }) {
           <li key={status} className="group flex gap-4" aria-current={isCurrent ? "step" : undefined}>
             <span className="flex flex-col items-center" aria-hidden>
               <span
-                className={`grid size-6 place-items-center rounded-full border-2 ${at ? "border-brand bg-brand text-on-brand" : "border-line"}`}
+                className={`relative grid size-6 place-items-center rounded-full border-2 transition-colors duration-500 ${at ? "border-brand bg-brand text-on-brand" : "border-line"}`}
               >
+                {isCurrent && !isFinal(status) && (
+                  <span className="absolute inset-0 animate-ping rounded-full bg-brand/40 [animation-duration:2s]" />
+                )}
                 {at && <CheckIcon size={12} weight="bold" />}
               </span>
               <span className={`min-h-6 w-0.5 flex-1 group-last:hidden ${at && !isCurrent ? "bg-brand" : "bg-line"}`} />
