@@ -19,7 +19,7 @@ def preview_order(profile: CurrentProfile, db: Db) -> PreviewOut:
 
 
 @router.post("", status_code=201)
-def place_order(data: PlaceOrderIn, profile: CurrentProfile, db: Db) -> OrderOut:
+def place_order(data: PlaceOrderIn, profile: CurrentProfile, db: Db) -> list[OrderOut]:
     return service.place(db, profile, data.confirmation_id)
 
 

@@ -3,19 +3,22 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.cart.schemas import CartLine
+from app.cart.schemas import CartLine, RestaurantLines
 from app.orders.models import Status
 
 
-class Quote(BaseModel):
-    restaurant_id: str
-    restaurant_name: str
-    items: list[CartLine]
-    total: int
-    address: str
+class Delivery(RestaurantLines):
+    """One restaurant's part of the cart. It becomes an order of its own."""
+
     distance_km: float
     prep_minutes: int
     eta_minutes: int
+
+
+class Quote(BaseModel):
+    deliveries: list[Delivery]
+    total: int
+    address: str
     second_yes_for: list[str] = Field(description="Why the user must confirm twice; usually empty")
 
 

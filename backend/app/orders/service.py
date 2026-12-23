@@ -6,13 +6,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.cart.models import Cart
-from app.cart.service import ensure_orderable, load_cart, restaurant_of, view
+from app.cart.service import by_restaurant, ensure_orderable, load_cart, view
 from app.config import get_settings
 from app.delivery.service import distance_km, eta_minutes
 from app.errors import AppError, not_found
 from app.guardrails.service import second_yes_reasons
 from app.orders.models import Order, OrderEvent, OrderItem, OrderPreview, Status
-from app.orders.schemas import PreviewOut, Quote
+from app.orders.schemas import Delivery, PreviewOut, Quote
 from app.orders.simulator import CANCELLABLE, advance
 from app.profile.models import Profile
 
@@ -24,8 +24,11 @@ def preview(db: Session, profile: Profile) -> PreviewOut:
     return PreviewOut(**quote.model_dump(), confirmation_id=saved.id, expires_at=saved.expires_at)
 
 
-def place(db: Session, profile: Profile, confirmation_id: str) -> Order:
-    """Place exactly what was previewed, once. The cart lock makes concurrent calls queue up."""
+def place(db: Session, profile: Profile, confirmation_id: str) -> list[Order]:
+    """Place exactly what was previewed, once, as one order per restaurant.
+
+    The cart lock makes concurrent calls queue up.
+    """
     cart = load_cart(db, profile, lock=True)
     saved = _usable_preview(db, profile, confirmation_id)
     quote = _quote(cart, profile)
@@ -46,23 +49,25 @@ def place(db: Session, profile: Profile, confirmation_id: str) -> Order:
             total=quote.total,
         )
 
-    order = Order(
-        user_id=profile.user_id,
-        placed_at=now,
-        items=[OrderItem(**line.model_dump()) for line in quote.items],
-        events=[OrderEvent(status=Status.PLACED, at=now)],
-        **quote.model_dump(
-            include={"restaurant_id", "restaurant_name", "address", "total", "prep_minutes", "eta_minutes"}
-        ),
-    )
-    db.add(order)
+    orders = [
+        Order(
+            user_id=profile.user_id,
+            address=quote.address,
+            placed_at=now,
+            items=[OrderItem(**line.model_dump()) for line in delivery.items],
+            events=[OrderEvent(status=Status.PLACED, at=now)],
+            **delivery.model_dump(exclude={"items", "distance_km"}),
+        )
+        for delivery in quote.deliveries
+    ]
+    db.add_all(orders)
     cart.items.clear()
     db.commit()
-    return order
+    return orders
 
 
 def list_orders(db: Session, profile: Profile, limit: int) -> list[Order]:
-    query = _orders(profile).order_by(Order.placed_at.desc()).limit(limit)
+    query = _orders(profile).order_by(Order.placed_at.desc(), Order.restaurant_id).limit(limit)
     return _advance_all(db, list(db.scalars(query.with_for_update(of=Order))))
 
 
@@ -86,23 +91,24 @@ def cancel(db: Session, profile: Profile, order_id: uuid.UUID) -> Order:
 
 def _quote(cart: Cart, profile: Profile) -> Quote:
     """Price the cart after running every rule again: the profile or restaurant may have changed."""
-    restaurant = restaurant_of(cart)
-    if restaurant is None:
+    if not cart.items:
         raise AppError(409, "cart_empty", "Your cart is empty")
     for item in cart.items:
         ensure_orderable(item.dish, profile)
     summary = view(cart, profile)
-    km = distance_km(profile.lat, profile.lng, restaurant.lat, restaurant.lng)
-    prep = max(item.dish.prep_minutes for item in cart.items)
+    deliveries = []
+    for lines, (restaurant, items) in zip(summary.restaurants, by_restaurant(cart), strict=True):
+        km = distance_km(profile.lat, profile.lng, restaurant.lat, restaurant.lng)
+        prep = max(item.dish.prep_minutes for item in items)
+        deliveries.append(
+            Delivery(
+                **lines.model_dump(), distance_km=round(km, 1), prep_minutes=prep, eta_minutes=eta_minutes(prep, km)
+            )
+        )
     return Quote(
-        restaurant_id=restaurant.id,
-        restaurant_name=restaurant.name,
-        items=summary.items,
+        deliveries=deliveries,
         total=summary.total,
         address=profile.address,
-        distance_km=round(km, 1),
-        prep_minutes=prep,
-        eta_minutes=eta_minutes(prep, km),
         second_yes_for=second_yes_reasons(summary.total, profile.budget),
     )
 
