@@ -4,6 +4,7 @@ import { ApiError, api } from "../api";
 import { useCart } from "../cart";
 import { LoadState } from "../components/LoadState";
 import { OrderLines, Total } from "../components/OrderLines";
+import { alert, button, link, muted, panel } from "../components/ui";
 import { cartItems, formatPrice, formatTime } from "../format";
 import type { Preview } from "../types";
 import { useLoad } from "../useLoad";
@@ -20,8 +21,11 @@ export function CheckoutPage() {
 
   if (contents === "") {
     return (
-      <p className="empty">
-        Your cart is empty. <Link to="/">Find something to eat</Link>
+      <p className={muted}>
+        Your cart is empty.{" "}
+        <Link to="/" className={link}>
+          Find something to eat
+        </Link>
       </p>
     );
   }
@@ -68,46 +72,57 @@ function Confirm({ preview, stale, onPreviewAgain }: ConfirmProps) {
   }
 
   return (
-    <section className="panel">
-      {preview.deliveries.map((delivery) => (
-        <div key={delivery.restaurant_id} className="delivery">
-          <h2>{delivery.restaurant_name}</h2>
-          <p className="muted">
-            Arrives in about {delivery.eta_minutes} min, {delivery.distance_km} km away
+    <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-6">
+        {preview.deliveries.map((delivery) => (
+          <section key={delivery.restaurant_id} className={`${panel} grid gap-5`}>
+            <div className="grid gap-1">
+              <h2>{delivery.restaurant_name}</h2>
+              <p className={muted}>
+                Arrives in about {delivery.eta_minutes} min, {delivery.distance_km} km away
+              </p>
+            </div>
+            <OrderLines items={delivery.items} />
+          </section>
+        ))}
+      </div>
+      <section className={`${panel} grid gap-5 lg:sticky lg:top-24`} aria-label="Summary">
+        <div className="grid gap-1 text-sm">
+          <p className="text-muted">Deliver to</p>
+          <p>
+            {preview.address}{" "}
+            <Link to="/profile" className={link}>
+              Change
+            </Link>
           </p>
-          <OrderLines items={delivery.items} />
         </div>
-      ))}
-      <Total amount={preview.total} />
-      {preview.deliveries.length > 1 && (
-        <p className="muted">Each restaurant delivers separately, so you'll get {preview.deliveries.length} orders.</p>
-      )}
-      <dl>
-        <dt>Deliver to</dt>
-        <dd>
-          {preview.address} <Link to="/profile">Change</Link>
-        </dd>
-      </dl>
-      {error ? (
-        <div className="problem" role="alert">
-          <p>{error}</p>
-          <button type="button" onClick={onPreviewAgain}>
-            Check the order again
-          </button>
-        </div>
-      ) : (
-        <>
-          {askingAgain && (
-            <p className="warning" role="alert">
-              Just checking: the {preview.second_yes_for.join(" and the ")}. Still want it?
-            </p>
-          )}
-          <button type="button" disabled={busy || stale} onClick={() => void place()}>
-            {busy ? "One moment…" : askingAgain ? `Yes, order for ${formatPrice(preview.total)}` : "Place order"}
-          </button>
-          <p className="muted">This price holds until {formatTime(preview.expires_at)}.</p>
-        </>
-      )}
-    </section>
+        {preview.deliveries.length > 1 && (
+          <p className={muted}>
+            Each restaurant delivers separately, so you'll get {preview.deliveries.length} orders.
+          </p>
+        )}
+        <Total amount={preview.total} />
+        {error ? (
+          <div className="grid gap-4" role="alert">
+            <p className={alert}>{error}</p>
+            <button type="button" className={button.primary} onClick={onPreviewAgain}>
+              Check the order again
+            </button>
+          </div>
+        ) : (
+          <>
+            {askingAgain && (
+              <p className={alert} role="alert">
+                Just checking: the {preview.second_yes_for.join(" and the ")}. Still want it?
+              </p>
+            )}
+            <button type="button" className={button.primary} disabled={busy || stale} onClick={() => void place()}>
+              {busy ? "One moment…" : askingAgain ? `Yes, order for ${formatPrice(preview.total)}` : "Place order"}
+            </button>
+            <p className={muted}>This price holds until {formatTime(preview.expires_at)}.</p>
+          </>
+        )}
+      </section>
+    </div>
   );
 }

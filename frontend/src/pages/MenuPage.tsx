@@ -1,10 +1,11 @@
-import { Clock, Star } from "lucide-react";
+import { ArrowLeftIcon, ClockIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { api } from "../api";
-import { DishCard } from "../components/DishCard";
+import { DishCard, Rating } from "../components/DishCard";
 import { FoodPhoto } from "../components/FoodPhoto";
 import { LoadState } from "../components/LoadState";
+import { alert, muted } from "../components/ui";
 import { cuisinePhoto } from "../food";
 import { useLoad } from "../useLoad";
 
@@ -20,34 +21,43 @@ export function MenuPage() {
         const shown = dishes.filter((dish) => showBlocked || dish.blocked_by.length === 0);
         return (
           <>
-            <header className="hero">
-              <div>
+            <Link
+              to="/?show=restaurants"
+              className={`${muted} flex items-center gap-2 justify-self-start hover:text-ink`}
+            >
+              <ArrowLeftIcon size={16} aria-hidden /> All restaurants
+            </Link>
+            <header className="flex flex-col-reverse gap-6 border-b border-line pb-8 sm:flex-row sm:items-center">
+              <div className="grid flex-1 gap-3">
                 <h1>{restaurant.name}</h1>
-                <p>{restaurant.description}</p>
-                <p className="facts">
+                <p className="max-w-prose text-muted">{restaurant.description}</p>
+                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  <Rating value={restaurant.rating} />
                   <span>{restaurant.cuisine}</span>
-                  <span>
-                    <Star aria-label="Rated" /> {restaurant.rating.toFixed(1)}
-                  </span>
-                  <span>
-                    <Clock aria-hidden /> Open {restaurant.open_hours}
+                  <span className="flex items-center gap-1.5">
+                    <ClockIcon size={16} aria-hidden /> Open {restaurant.open_hours}
                   </span>
                 </p>
               </div>
-              <FoodPhoto src={cuisinePhoto(restaurant.cuisine, restaurant.id)} eager />
+              <FoodPhoto
+                src={cuisinePhoto(restaurant.cuisine, restaurant.id)}
+                className="h-40 rounded-xl sm:h-44 sm:w-72"
+                eager
+              />
             </header>
-            {!restaurant.is_open && <p className="warning">Closed right now and not taking orders.</p>}
+            {!restaurant.is_open && <p className={alert}>Closed right now and not taking orders.</p>}
             {blocked > 0 && (
-              <label className="choice">
+              <label className="flex items-center gap-2 justify-self-start text-sm">
                 <input type="checkbox" checked={showBlocked} onChange={(e) => setShowBlocked(e.target.checked)} />
                 Show {blocked} that don't fit your profile
               </label>
             )}
-            {shown.length === 0 && <p className="empty">Nothing on this menu fits your profile.</p>}
-            <ul className="cards" aria-label="Menu">
+            {shown.length === 0 && <p className={muted}>Nothing on this menu fits your profile.</p>}
+            <ul className="grid gap-x-12 lg:grid-cols-2" aria-label="Menu">
               {shown.map((dish) => (
                 <DishCard
                   key={dish.id}
+                  row
                   dish={dish}
                   blockedBy={restaurant.is_open || dish.blocked_by.length > 0 ? dish.blocked_by : ["closed"]}
                 />
