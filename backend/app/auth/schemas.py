@@ -1,17 +1,17 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
-
-from app.profile.schemas import ProfileIn
+from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints
 
 Username = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, pattern=r"^[A-Za-z0-9_]{3,32}$")]
+
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
 class SignupIn(BaseModel):
     username: Username
+    email: Email
     password: str = Field(min_length=8, max_length=128)
-    profile: ProfileIn
 
 
 class LoginIn(BaseModel):
