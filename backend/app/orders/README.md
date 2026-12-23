@@ -4,8 +4,8 @@ Preview, place, track and cancel.
 
 | Route | Input | Output |
 | --- | --- | --- |
-| `POST /api/orders/preview` | the cart | the quote, `confirmation_id`, `expires_at`, `second_yes_for` |
-| `POST /api/orders` | `confirmation_id` | 201, the order |
+| `POST /api/orders/preview` | the cart | the quote with its `deliveries`, `confirmation_id`, `expires_at`, `second_yes_for` |
+| `POST /api/orders` | `confirmation_id` | 201, a list of orders, one per restaurant |
 | `GET /api/orders` | `limit` | the user's orders, newest first |
 | `GET /api/orders/{id}` | | the order with its status history |
 | `POST /api/orders/{id}/cancel` | | the cancelled order |
@@ -18,7 +18,9 @@ Preview, place, track and cancel.
 3. The quote is worked out again and must equal the saved one. A changed cart, price, address or budget voids it.
 4. If `second_yes_for` is not empty, the first attempt returns `409 second_confirmation_required` with a new id.
    Only that new id places the order, so the user is really asked twice.
-5. The cart row is locked throughout, so a double click places one order.
+5. One yes covers the whole cart, and the ₹2,000 and budget rules look at its full total. Each restaurant's part then
+   becomes its own order with its own delivery time, so it is tracked and cancelled separately.
+6. The cart row is locked throughout, so a double click orders once.
 
 The id lives in the database and not in the prompt, so a model that skips the preview has nothing to send.
 
