@@ -38,7 +38,10 @@ export function GetStartedPage() {
       <div className="grid gap-2">
         <div className="grid grid-cols-3 gap-2" aria-hidden>
           {STEPS.map((_, index) => (
-            <span key={index} className={`h-1 rounded-full ${index <= step ? "bg-brand" : "bg-line"}`} />
+            <span
+              key={index}
+              className={`h-1 rounded-full transition-colors duration-500 ${index <= step ? "bg-brand" : "bg-line"}`}
+            />
           ))}
         </div>
         <p className={muted} role="status">
@@ -46,7 +49,9 @@ export function GetStartedPage() {
         </p>
       </div>
       <form className="grid gap-5" onSubmit={submit}>
-        <Fields value={value} onChange={setValue} />
+        <div key={step} className="grid animate-rise gap-5">
+          <Fields value={value} onChange={setValue} />
+        </div>
         {error && (
           <p className={alert} role="alert">
             {error}

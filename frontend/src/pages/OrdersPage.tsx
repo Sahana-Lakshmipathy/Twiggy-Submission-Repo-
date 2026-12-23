@@ -23,7 +23,7 @@ export function OrdersPage() {
               </Link>
             </p>
           ) : (
-            <ul className="divide-y divide-line rounded-xl border border-line bg-surface" aria-label="Orders">
+            <ul className="stagger divide-y divide-line rounded-xl border border-line bg-surface" aria-label="Orders">
               {list.map((order) => (
                 <li key={order.id} className="relative flex items-center gap-4 p-4 hover:bg-sunken sm:px-5">
                   <FoodPhoto src={dishPhoto(order.items[0]?.name ?? "")} className="size-16 rounded-lg" />
@@ -37,7 +37,9 @@ export function OrdersPage() {
                       {formatDay(order.placed_at)} · {plural(countItems(order.items), "item")}
                     </p>
                     <p className="flex items-center gap-2 text-sm font-medium">
-                      <span className={`size-2 rounded-full ${isFinal(order.status) ? "bg-muted" : "bg-brand"}`} />
+                      <span
+                        className={`size-2 rounded-full ${isFinal(order.status) ? "bg-muted" : "animate-pulse bg-brand"}`}
+                      />
                       {STATUS_LABELS[order.status]}
                     </p>
                   </div>

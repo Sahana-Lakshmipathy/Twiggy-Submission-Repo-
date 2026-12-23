@@ -53,7 +53,7 @@ export function MenuPage() {
               </label>
             )}
             {shown.length === 0 && <p className={muted}>Nothing on this menu fits your profile.</p>}
-            <ul className="grid gap-x-12 lg:grid-cols-2" aria-label="Menu">
+            <ul className="stagger grid gap-x-12 lg:grid-cols-2" aria-label="Menu">
               {shown.map((dish) => (
                 <DishCard
                   key={dish.id}
