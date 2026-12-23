@@ -1,8 +1,13 @@
-import { MessageCircle, SendHorizontal, X } from "lucide-react";
+import { PaperPlaneRightIcon, SparkleIcon, XIcon } from "@phosphor-icons/react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api";
 import { useCart } from "../cart";
 import type { ChatMessage } from "../types";
+import { button, field, muted } from "./ui";
+
+const bubble = "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm wrap-anywhere whitespace-pre-wrap";
+const fromGenie = `${bubble} self-start rounded-es-sm bg-sunken`;
+const fromUser = `${bubble} self-end rounded-ee-sm bg-brand text-on-brand`;
 
 const IDEAS = ["Paneer biryani under ₹300", "Something mild that arrives fast", "What's in my cart?"];
 
@@ -66,45 +71,47 @@ export function GenieChat() {
       <button
         ref={opener}
         type="button"
-        className="genie-button"
+        className={`${button.primary} fixed end-4 bottom-20 z-10 rounded-full! shadow-lg max-sm:size-12 max-sm:px-0! sm:end-6 sm:bottom-6`}
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <MessageCircle aria-hidden /> <span>Ask Genie</span>
+        <SparkleIcon weight="fill" aria-hidden /> <span className="max-sm:sr-only">Ask Genie</span>
       </button>
       {open && (
         <section
-          className="genie"
+          className="fixed inset-0 z-30 flex flex-col overflow-hidden bg-surface sm:inset-auto sm:end-6 sm:bottom-20 sm:h-136 sm:max-h-[calc(100dvh-10rem)] sm:w-96 sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
           role="dialog"
           aria-label="Genie chat"
           onKeyDown={(event) => event.key === "Escape" && close()}
         >
-          <div className="genie-title">
-            <h2>Genie</h2>
-            <button type="button" className="icon-button" aria-label="Close chat" onClick={close}>
-              <X aria-hidden />
+          <div className="flex items-center justify-between border-b border-line py-2 ps-5 pe-2">
+            <h2 className="flex items-center gap-2 text-base">
+              <SparkleIcon weight="fill" className="text-brand" aria-hidden /> Genie
+            </h2>
+            <button type="button" className={button.icon} aria-label="Close chat" onClick={close}>
+              <XIcon aria-hidden />
             </button>
           </div>
-          <div className="genie-log" role="log">
-            <p className="from-genie">Hi, I'm Genie. Tell me what you feel like eating.</p>
+          <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4" role="log">
+            <p className={fromGenie}>Hi, I'm Genie. Tell me what you feel like eating.</p>
             {messages.map((message, index) => (
-              <p key={index} className={message.role === "user" ? "from-user" : "from-genie"}>
+              <p key={index} className={message.role === "user" ? fromUser : fromGenie}>
                 {message.content}
               </p>
             ))}
-            {waiting && <p className="muted">Genie is thinking…</p>}
+            {waiting && <p className={muted}>Genie is thinking…</p>}
             {problem && (
-              <div className="genie-problem">
+              <div className="grid justify-items-start gap-3 text-sm">
                 <p>{problem}</p>
-                <button type="button" className="quiet" onClick={() => void ask(messages)}>
+                <button type="button" className={button.secondary} onClick={() => void ask(messages)}>
                   Try again
                 </button>
               </div>
             )}
             {messages.length === 0 && (
-              <div className="genie-ideas">
+              <div className="grid justify-items-start gap-2">
                 {IDEAS.map((idea) => (
-                  <button key={idea} type="button" className="quiet" onClick={() => say(idea)}>
+                  <button key={idea} type="button" className={button.secondary} onClick={() => say(idea)}>
                     {idea}
                   </button>
                 ))}
@@ -112,9 +119,10 @@ export function GenieChat() {
             )}
             <div ref={end} />
           </div>
-          <form onSubmit={submit}>
+          <form className="flex gap-2 border-t border-line p-3" onSubmit={submit}>
             <input
               ref={input}
+              className={field}
               aria-label="Message Genie"
               placeholder="Type a message"
               value={draft}
@@ -122,8 +130,13 @@ export function GenieChat() {
               autoComplete="off"
               onChange={(event) => setDraft(event.target.value)}
             />
-            <button type="submit" className="icon-button" aria-label="Send" disabled={waiting || !draft.trim()}>
-              <SendHorizontal aria-hidden />
+            <button
+              type="submit"
+              className={`${button.primary} px-3.5!`}
+              aria-label="Send"
+              disabled={waiting || !draft.trim()}
+            >
+              <PaperPlaneRightIcon weight="fill" aria-hidden />
             </button>
           </form>
         </section>
