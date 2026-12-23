@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { fakeBackend, json, openApp, refusal } from "./helpers";
+import { fakeBackend, json, openApp, openProfileMenu, refusal } from "./helpers";
 
 test("logging in shows the shop, logging out forgets the token", async () => {
   const user = userEvent.setup();
@@ -16,6 +16,7 @@ test("logging in shows the shop, logging out forgets the token", async () => {
   await screen.findByRole("heading", { name: "What are you hungry for?" });
   expect(localStorage.getItem("twiggy.token")).toBe("fresh");
 
+  await openProfileMenu(user);
   await user.click(screen.getByRole("button", { name: "Log out" }));
   await screen.findByRole("heading", { name: "Welcome back" });
   expect(localStorage.getItem("twiggy.token")).toBeNull();

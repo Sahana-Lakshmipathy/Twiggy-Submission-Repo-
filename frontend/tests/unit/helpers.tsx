@@ -103,6 +103,9 @@ export async function openCart(user: UserEvent) {
   return within(screen.getByRole("dialog", { name: "Cart" }));
 }
 
+/** Opens the menu behind the profile icon. */
+export const openProfileMenu = (user: UserEvent) => user.click(screen.getByRole("button", { name: "Your account" }));
+
 export function openApp(path = "/", token: string | null = "secret") {
   localStorage.clear();
   if (token) localStorage.setItem("twiggy.token", token);
