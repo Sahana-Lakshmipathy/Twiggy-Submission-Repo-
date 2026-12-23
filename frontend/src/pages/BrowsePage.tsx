@@ -1,9 +1,12 @@
+import { Clock, MapPin, Search, Star } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import { DishRow } from "../components/DishRow";
+import { DishCard } from "../components/DishCard";
+import { FoodPhoto } from "../components/FoodPhoto";
 import { LoadState } from "../components/LoadState";
+import { cuisinePhoto, dishPhoto } from "../food";
 import { formatPrice, plural } from "../format";
 import { ALLERGENS, CUISINES, DIETS, type Profile, type RestaurantMatch } from "../types";
 import { useLoad } from "../useLoad";
@@ -28,9 +31,15 @@ export function BrowsePage() {
 
   return (
     <>
-      <h1>What are you hungry for?</h1>
-      {profile.data && <ProfileSummary profile={profile.data} />}
-      <SearchBox key={params.get("q")} initial={params.get("q") ?? ""} onSearch={(q) => set("q", q)} />
+      <header className="hero">
+        <div>
+          <h1>What are you hungry for?</h1>
+          {profile.data && <ProfileSummary profile={profile.data} />}
+          <SearchBox key={params.get("q")} initial={params.get("q") ?? ""} onSearch={(q) => set("q", q)} />
+        </div>
+        <FoodPhoto src={dishPhoto("Veg Thali (Coastal)")} eager />
+      </header>
+      <Cuisines chosen={params.get("cuisine")} onChoose={(cuisine) => set("cuisine", cuisine)} />
       <div className="filters">
         <div className="switch" role="group" aria-label="Show">
           <button type="button" aria-pressed={!showRestaurants} onClick={() => set("show", "")}>
@@ -40,9 +49,6 @@ export function BrowsePage() {
             Restaurants
           </button>
         </div>
-        <Filter label="Cuisine" value={params.get("cuisine")} onChange={(v) => set("cuisine", v)}>
-          {CUISINES.map((c) => [c, c])}
-        </Filter>
         <Filter label="Price" value={params.get("max_price")} onChange={(v) => set("max_price", v)}>
           {PRICES.map((p) => [String(p), `Up to ${formatPrice(p)}`])}
         </Filter>
@@ -72,10 +78,26 @@ export function BrowsePage() {
 function ProfileSummary({ profile }: { profile: Profile }) {
   const avoiding = profile.allergens.map((a) => ALLERGENS[a].toLowerCase()).join(", ");
   return (
-    <p className="lede">
+    <p>
       {DIETS[profile.diet]} food in {profile.city}
       {avoiding && `, nothing with ${avoiding}`}. <Link to="/profile">Change</Link>
     </p>
+  );
+}
+
+function Cuisines({ chosen, onChoose }: { chosen: string | null; onChoose: (cuisine: string) => void }) {
+  return (
+    <div className="cuisines" role="group" aria-label="Cuisine">
+      {CUISINES.map((cuisine) => {
+        const isChosen = cuisine === chosen;
+        return (
+          <button key={cuisine} type="button" aria-pressed={isChosen} onClick={() => onChoose(isChosen ? "" : cuisine)}>
+            <FoodPhoto src={cuisinePhoto(cuisine)} eager />
+            {cuisine}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -95,7 +117,9 @@ function SearchBox({ initial, onSearch }: { initial: string; onSearch: (query: s
         maxLength={100}
         onChange={(e) => setText(e.target.value)}
       />
-      <button type="submit">Search</button>
+      <button type="submit">
+        <Search aria-hidden /> Search
+      </button>
     </form>
   );
 }
@@ -145,9 +169,9 @@ function Dishes({ params }: { params: URLSearchParams }) {
         found.length === 0 ? (
           <NothingFound />
         ) : (
-          <ul className="rows" aria-label="Dishes">
+          <ul className="cards" aria-label="Dishes">
             {found.map((dish) => (
-              <DishRow key={dish.id} dish={dish} restaurantName={dish.restaurant_name} etaMinutes={dish.eta_minutes} />
+              <DishCard key={dish.id} dish={dish} restaurantName={dish.restaurant_name} etaMinutes={dish.eta_minutes} />
             ))}
           </ul>
         )
@@ -165,9 +189,9 @@ function Restaurants({ params }: { params: URLSearchParams }) {
         found.length === 0 ? (
           <NothingFound />
         ) : (
-          <ul className="rows" aria-label="Restaurants">
+          <ul className="cards" aria-label="Restaurants">
             {found.map((restaurant) => (
-              <RestaurantRow key={restaurant.id} restaurant={restaurant} />
+              <RestaurantCard key={restaurant.id} restaurant={restaurant} />
             ))}
           </ul>
         )
@@ -176,19 +200,33 @@ function Restaurants({ params }: { params: URLSearchParams }) {
   );
 }
 
-function RestaurantRow({ restaurant: r }: { restaurant: RestaurantMatch }) {
+function RestaurantCard({ restaurant: r }: { restaurant: RestaurantMatch }) {
   return (
-    <li className="row restaurant">
-      <div className="row-text">
-        <h3>
-          <Link to={`/restaurants/${r.id}`}>{r.name}</Link>
-        </h3>
-        <p className="muted">
-          {r.cuisine} · ★ {r.rating.toFixed(1)} · from {r.eta_minutes} min · {r.distance_km} km
+    <li className="card">
+      <FoodPhoto src={cuisinePhoto(r.cuisine, r.id)} />
+      <div className="card-body">
+        <h2>
+          <Link to={`/restaurants/${r.id}`} className="card-link">
+            {r.name}
+          </Link>
+        </h2>
+        <p>{r.cuisine}</p>
+        <p className="facts">
+          <span>
+            <Star aria-label="Rated" /> {r.rating.toFixed(1)}
+          </span>
+          <span>
+            <Clock aria-hidden /> from {r.eta_minutes} min
+          </span>
+          <span>
+            <MapPin aria-hidden /> {r.distance_km} km
+          </span>
         </p>
-        <p className="muted">{plural(r.suitable_dishes, "dish", "dishes")} for you</p>
+        <div className="card-foot">
+          <span className="amount">from {formatPrice(r.price_from)}</span>
+          <span className="muted">{plural(r.suitable_dishes, "dish", "dishes")} for you</span>
+        </div>
       </div>
-      <span className="amount">from {formatPrice(r.price_from)}</span>
     </li>
   );
 }

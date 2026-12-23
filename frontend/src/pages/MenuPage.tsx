@@ -1,8 +1,11 @@
+import { Clock, Star } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { api } from "../api";
-import { DishRow } from "../components/DishRow";
+import { DishCard } from "../components/DishCard";
+import { FoodPhoto } from "../components/FoodPhoto";
 import { LoadState } from "../components/LoadState";
+import { cuisinePhoto } from "../food";
 import { useLoad } from "../useLoad";
 
 export function MenuPage() {
@@ -17,11 +20,22 @@ export function MenuPage() {
         const shown = dishes.filter((dish) => showBlocked || dish.blocked_by.length === 0);
         return (
           <>
-            <h1>{restaurant.name}</h1>
-            <p className="lede">{restaurant.description}</p>
-            <p className="muted">
-              {restaurant.cuisine} · ★ {restaurant.rating.toFixed(1)} · Open {restaurant.open_hours}
-            </p>
+            <header className="hero">
+              <div>
+                <h1>{restaurant.name}</h1>
+                <p>{restaurant.description}</p>
+                <p className="facts">
+                  <span>{restaurant.cuisine}</span>
+                  <span>
+                    <Star aria-label="Rated" /> {restaurant.rating.toFixed(1)}
+                  </span>
+                  <span>
+                    <Clock aria-hidden /> Open {restaurant.open_hours}
+                  </span>
+                </p>
+              </div>
+              <FoodPhoto src={cuisinePhoto(restaurant.cuisine, restaurant.id)} eager />
+            </header>
             {!restaurant.is_open && <p className="warning">Closed right now and not taking orders.</p>}
             {blocked > 0 && (
               <label className="choice">
@@ -30,9 +44,9 @@ export function MenuPage() {
               </label>
             )}
             {shown.length === 0 && <p className="empty">Nothing on this menu fits your profile.</p>}
-            <ul className="rows" aria-label="Menu">
+            <ul className="cards" aria-label="Menu">
               {shown.map((dish) => (
-                <DishRow
+                <DishCard
                   key={dish.id}
                   dish={dish}
                   blockedBy={restaurant.is_open || dish.blocked_by.length > 0 ? dish.blocked_by : ["closed"]}

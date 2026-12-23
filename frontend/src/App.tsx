@@ -5,6 +5,8 @@ import { Shell } from "./components/Shell";
 import { AuthPage } from "./pages/AuthPage";
 import { BrowsePage } from "./pages/BrowsePage";
 import { CheckoutPage } from "./pages/CheckoutPage";
+import { CreditsPage } from "./pages/CreditsPage";
+import { GetStartedPage } from "./pages/GetStartedPage";
 import { MenuPage } from "./pages/MenuPage";
 import { OrderPage } from "./pages/OrderPage";
 import { OrdersPage } from "./pages/OrdersPage";
@@ -13,13 +15,16 @@ import { ProfilePage } from "./pages/ProfilePage";
 export function App() {
   return (
     <AuthProvider>
-      <Screens />
+      <Routes>
+        <Route path="/credits" element={<CreditsPage />} />
+        <Route path="*" element={<Screens />} />
+      </Routes>
     </AuthProvider>
   );
 }
 
 function Screens() {
-  const { signedIn } = useAuth();
+  const { signedIn, needsProfile } = useAuth();
   if (!signedIn) {
     return (
       <Routes>
@@ -28,6 +33,7 @@ function Screens() {
       </Routes>
     );
   }
+  if (needsProfile) return <GetStartedPage />;
   return (
     <CartProvider>
       <Routes>
