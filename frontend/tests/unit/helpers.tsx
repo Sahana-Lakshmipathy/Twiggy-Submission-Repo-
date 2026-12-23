@@ -14,21 +14,21 @@ export const profile: Profile = {
   budget: 500,
 };
 export const emptyCart: Cart = {
-  restaurant_id: null,
-  restaurant_name: null,
-  items: [],
+  restaurants: [],
   total: 0,
   budget: 500,
   over_budget: false,
 };
 const line = { dish_id: "D1", name: "Masala Dosa", unit_price: 200, quantity: 1, line_total: 200 };
-export const cartOfOne: Cart = {
-  ...emptyCart,
-  restaurant_id: "R1",
-  restaurant_name: "Dosa House",
-  items: [line],
+const dosaHouse = { restaurant_id: "R1", restaurant_name: "Dosa House", items: [line], total: 200 };
+const chaatHub = {
+  restaurant_id: "R2",
+  restaurant_name: "Chaat Hub",
+  items: [{ ...line, dish_id: "D2", name: "Bhel Puri" }],
   total: 200,
 };
+export const cartOfOne: Cart = { ...emptyCart, restaurants: [dosaHouse], total: 200 };
+export const cartOfTwo: Cart = { ...emptyCart, restaurants: [dosaHouse, chaatHub], total: 400 };
 export const dish: DishMatch = {
   id: "D1",
   restaurant_id: "R1",
@@ -47,13 +47,15 @@ export const dish: DishMatch = {
 export const preview: Preview = {
   confirmation_id: "first",
   expires_at: "2026-01-01T10:10:00Z",
-  restaurant_name: "Dosa House",
-  items: [line],
+  deliveries: [{ ...dosaHouse, distance_km: 2, eta_minutes: 25 }],
   total: 200,
   address: "FC Road",
-  distance_km: 2,
-  eta_minutes: 25,
   second_yes_for: [],
+};
+export const previewOfTwo: Preview = {
+  ...preview,
+  deliveries: [...preview.deliveries, { ...chaatHub, distance_km: 5, eta_minutes: 40 }],
+  total: 400,
 };
 export const order: Order = {
   id: "o1",

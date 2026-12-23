@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { cartOfOne, fakeBackend, json, openApp, refusal } from "./helpers";
+import { cartOfOne, emptyCart, fakeBackend, json, openApp, refusal } from "./helpers";
 
 const opener = () => screen.getByRole("button", { name: "Ask Genie" });
 const log = () => within(screen.getByRole("log"));
@@ -10,7 +10,7 @@ test("a reply is shown, the whole conversation is sent, and the cart follows", a
   const user = userEvent.setup();
   let replies = 0;
   const { calls } = fakeBackend({
-    "GET /api/cart": () => json(replies ? cartOfOne : { ...cartOfOne, items: [] }),
+    "GET /api/cart": () => json(replies ? cartOfOne : emptyCart),
     "POST /api/chat": () => json({ reply: `Reply ${++replies}` }),
   });
   openApp();
