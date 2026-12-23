@@ -5,7 +5,7 @@ Safe to run again: it only touches TWIGGY_DB_SCHEMA, keeps users and orders, and
 
 import json
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema
@@ -24,9 +24,12 @@ def load(name: str) -> list[dict]:
 
 
 def create_tables() -> None:
+    schema = get_settings().db_schema
     with get_engine().begin() as connection:
-        connection.execute(CreateSchema(get_settings().db_schema, if_not_exists=True))
+        connection.execute(CreateSchema(schema, if_not_exists=True))
         Base.metadata.create_all(connection)
+        # create_all never alters a table, so databases from before emails get the column here.
+        connection.execute(text(f'ALTER TABLE "{schema}".users ADD COLUMN IF NOT EXISTS email VARCHAR(254) UNIQUE'))
 
 
 def upsert(db: Session, model: type[Base], rows: list[dict]) -> None:
