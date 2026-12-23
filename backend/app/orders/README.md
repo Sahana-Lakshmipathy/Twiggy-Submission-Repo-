@@ -35,4 +35,5 @@ The id lives in the database and not in the prompt, so a model that skips the pr
 ## Errors
 
 `404 not_found`, `409 cart_empty`, `409 cart_changed`, `409 confirmation_invalid`, `409 confirmation_used`,
-`409 confirmation_expired`, `409 second_confirmation_required`, `409 too_late_to_cancel`, and the cart errors
+`409 confirmation_expired`, `409 second_confirmation_required`, `409 too_late_to_cancel`, and the cart errors.
+A cart error here also has `problems`: the `dish_id`, `code` and `message` of every dish that can't be ordered.

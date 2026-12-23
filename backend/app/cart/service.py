@@ -69,6 +69,20 @@ def ensure_orderable(dish: Dish, profile: Profile) -> None:
     ensure_safe(dish, profile)
 
 
+def ensure_all_orderable(cart: Cart, profile: Profile) -> None:
+    """Refuse with the first problem, and list them all so the client can offer to remove those dishes."""
+    refusals = []
+    for item in cart.items:
+        try:
+            ensure_orderable(item.dish, profile)
+        except AppError as error:
+            refusals.append((item.dish_id, error))
+    if refusals:
+        first = refusals[0][1]
+        problems = [{"dish_id": dish_id, "code": e.code, "message": e.message} for dish_id, e in refusals]
+        raise AppError(first.status, first.code, first.message, **first.details, problems=problems)
+
+
 def add_item(db: Session, profile: Profile, data: AddItemIn) -> CartOut:
     dish = db.scalar(select(Dish).where(Dish.id == data.dish_id).options(joinedload(Dish.restaurant)))
     if dish is None:

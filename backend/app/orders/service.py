@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.cart.models import Cart
-from app.cart.service import by_restaurant, ensure_orderable, load_cart, view
+from app.cart.service import by_restaurant, ensure_all_orderable, load_cart, view
 from app.config import get_settings
 from app.delivery.service import distance_km, eta_minutes
 from app.errors import AppError, not_found
@@ -93,8 +93,7 @@ def _quote(cart: Cart, profile: Profile) -> Quote:
     """Price the cart after running every rule again: the profile or restaurant may have changed."""
     if not cart.items:
         raise AppError(409, "cart_empty", "Your cart is empty")
-    for item in cart.items:
-        ensure_orderable(item.dish, profile)
+    ensure_all_orderable(cart, profile)
     summary = view(cart, profile)
     deliveries = []
     for lines, (restaurant, items) in zip(summary.restaurants, by_restaurant(cart), strict=True):
