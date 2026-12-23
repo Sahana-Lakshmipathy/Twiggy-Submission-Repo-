@@ -3,9 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { toFilters } from "../../src/pages/BrowsePage";
 import type { Cart } from "../../src/types";
-import { cartOfOne, cartOfTwo, dish, emptyCart, fakeBackend, json, openApp, refusal } from "./helpers";
-
-const cartPanel = () => within(screen.getByRole("complementary", { name: "Cart" }));
+import { cartOfOne, cartOfTwo, dish, emptyCart, fakeBackend, json, openApp, openCart, refusal } from "./helpers";
 
 test("page filters become backend filters", () => {
   const params = new URLSearchParams("q=dosa&spice=hot&max_price=300&show=restaurants&junk=1");
@@ -49,9 +47,11 @@ test("adding, stepping and removing keep the cart panel live", async () => {
   });
   openApp();
   await user.click(await screen.findByRole("button", { name: "Add Masala Dosa" }));
-  await cartPanel().findByText("Dosa House");
-  await user.click(cartPanel().getByRole("button", { name: "One more Masala Dosa" }));
-  await waitFor(() => expect(cartPanel().getAllByText("₹400")).toHaveLength(2));
+  await screen.findByRole("button", { name: "Cart 1 item" });
+  const cart = await openCart(user);
+  cart.getByText("Dosa House");
+  await user.click(cart.getByRole("button", { name: "One more Masala Dosa" }));
+  await waitFor(() => expect(cart.getAllByText("₹400")).toHaveLength(2));
   expect(calls.at(-1)?.body).toEqual({ quantity: 2 });
 });
 
@@ -59,8 +59,9 @@ test("the last one is removed, not set to zero", async () => {
   const user = userEvent.setup();
   fakeBackend({ "GET /api/cart": () => json(cartOfOne), "DELETE /api/cart/items/D1": () => json(emptyCart) });
   openApp();
-  await user.click(await cartPanel().findByRole("button", { name: "Remove Masala Dosa" }));
-  await cartPanel().findByText(/Nothing here yet/);
+  const cart = await openCart(user);
+  await user.click(await cart.findByRole("button", { name: "Remove Masala Dosa" }));
+  await cart.findByText("Nothing here yet");
 });
 
 test("a dish from another restaurant joins the cart", async () => {
@@ -72,10 +73,11 @@ test("a dish from another restaurant joins the cart", async () => {
   });
   openApp();
   await user.click(await screen.findByRole("button", { name: "Add Bhel Puri" }));
-  const chaatHub = within(await cartPanel().findByRole("region", { name: "Chaat Hub" }));
+  const cart = await openCart(user);
+  const chaatHub = within(await cart.findByRole("region", { name: "Chaat Hub" }));
   chaatHub.getByText("Bhel Puri");
-  within(cartPanel().getByRole("region", { name: "Dosa House" })).getByText("Masala Dosa");
-  cartPanel().getByText("₹400");
+  within(cart.getByRole("region", { name: "Dosa House" })).getByText("Masala Dosa");
+  cart.getByText("₹400");
   expect(count("DELETE /api/cart")).toBe(0);
 });
 
@@ -89,7 +91,7 @@ test("a refused dish says why and leaves the cart alone", async () => {
   await screen.findByText("Dosa House is closed and not taking orders");
   await user.click(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.queryByText(/not taking orders/)).toBeNull();
-  cartPanel().getByText(/Nothing here yet/);
+  (await openCart(user)).getByText("Nothing here yet");
 });
 
 test("the menu explains blocked dishes and offers no way to add them", async () => {

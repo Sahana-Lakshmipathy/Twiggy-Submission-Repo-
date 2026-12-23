@@ -1,4 +1,5 @@
-import { render } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { App } from "../../src/App";
@@ -94,6 +95,12 @@ export function fakeBackend(routes: Routes) {
     return handler(body);
   });
   return { calls, count: (route: string) => calls.filter((call) => call.route === route).length };
+}
+
+/** Opens the cart drawer from the header. */
+export async function openCart(user: UserEvent) {
+  await user.click(await screen.findByRole("button", { name: /^Cart/ }));
+  return within(screen.getByRole("dialog", { name: "Cart" }));
 }
 
 export function openApp(path = "/", token: string | null = "secret") {
