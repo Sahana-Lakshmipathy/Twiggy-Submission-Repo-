@@ -1,5 +1,5 @@
-import { act, cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { act, cleanup, waitFor } from "@testing-library/react";
+import { afterEach, expect } from "vitest";
 
 afterEach(cleanup);
 
@@ -17,7 +17,10 @@ globalThis.IntersectionObserver = class {
     watching.delete(this.notify);
   }
 } as never;
-export const scrollToEnd = () => act(() => watching.forEach((notify) => notify()));
+export async function scrollToEnd() {
+  await waitFor(() => expect(watching.size).toBeGreaterThan(0));
+  act(() => watching.forEach((notify) => notify()));
+}
 
 globalThis.scrollTo = () => {};
 

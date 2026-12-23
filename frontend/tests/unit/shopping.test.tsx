@@ -35,7 +35,7 @@ test("scrolling loads the next page until there are no more", async () => {
   openApp();
   await screen.findByRole("heading", { name: "Dish 11" });
   expect(calls.at(-1)!.query.has("offset")).toBe(false);
-  scrollToEnd();
+  await scrollToEnd();
   await screen.findByRole("heading", { name: "Dish 16" });
   screen.getByRole("heading", { name: "Dish 0" });
   screen.getByText("That's all 17 dishes.");
@@ -52,7 +52,7 @@ test("a failed page keeps the list and can be retried", async () => {
   });
   openApp();
   await screen.findByRole("heading", { name: "Dish 11" });
-  scrollToEnd();
+  await scrollToEnd();
   await screen.findByRole("alert");
   screen.getByRole("heading", { name: "Dish 0" });
   healthy = true;
@@ -67,7 +67,7 @@ test("a new search drops the pages of the old one", async () => {
   });
   openApp();
   await screen.findByRole("heading", { name: "Dish 11" });
-  scrollToEnd();
+  await scrollToEnd();
   await screen.findByRole("heading", { name: "Dish 23" });
   await user.type(screen.getByRole("searchbox"), "dosa{Enter}");
   await screen.findByRole("heading", { name: "Masala Dosa" });

@@ -23,7 +23,7 @@ test("sign up, get started, change the profile, log out and back in", async ({ p
   await page.goto("/signup");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Email").fill(`${username}@example.com`);
-  await page.getByLabel("Password").fill("correct horse");
+  await page.getByLabel("Password", { exact: true }).fill("correct horse");
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Jain", { exact: true }).check();
   await page.reload(); // leaving halfway comes back to the same questions
@@ -42,7 +42,7 @@ test("sign up, get started, change the profile, log out and back in", async ({ p
 
   await page.getByRole("button", { name: "Log out" }).click();
   await page.getByLabel("Username").fill(username);
-  await page.getByLabel("Password").fill("correct horse");
+  await page.getByLabel("Password", { exact: true }).fill("correct horse");
   await page.getByRole("button", { name: "Log in" }).click();
   await page.getByRole("link", { name: "Browse" }).click(); // logging in returns to the page you left
   await expect(page.getByText("Jain food in Pune, nothing with peanut, soy")).toBeVisible();
