@@ -5,7 +5,7 @@ Restaurants, menus and dish search. Every result is filtered for the logged-in u
 | Route | Input | Output |
 | --- | --- | --- |
 | `GET /api/restaurants` | `q`, `cuisine`, `veg`, `max_price`, `min_rating`, `max_eta`, `open_only`, `sort`, `limit`, `offset` | restaurants with `distance_km`, `eta_minutes`, `price_from`, `suitable_dishes` |
-| `GET /api/restaurants/{id}/menu` | `include_blocked` | the restaurant and its dishes with `blocked_by` |
+| `GET /api/restaurants/{id}/menu` | `include_blocked` | the restaurant, `in_range`, and its dishes with `blocked_by` |
 | `GET /api/dishes` | the filters above plus `min_spice`, `max_spice`, `restaurant_id` | dishes with `restaurant_name`, `is_open`, `eta_minutes` |
 
 `sort` is `rating` (default), `price` or `eta`. `limit` is 1 to 50. `offset` skips that

@@ -76,4 +76,5 @@ class MenuDish(DishOut):
 
 class MenuOut(BaseModel):
     restaurant: RestaurantOut
+    in_range: bool = Field(description="Whether it delivers to this user's address")
     dishes: list[MenuDish]

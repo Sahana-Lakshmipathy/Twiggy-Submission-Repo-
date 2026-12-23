@@ -83,6 +83,7 @@ def get_menu(db: Session, profile: Profile, restaurant_id: str, include_blocked:
     ]
     return MenuOut(
         restaurant=RestaurantOut.model_validate(restaurant),
+        in_range=can_deliver(distance_km(profile.lat, profile.lng, restaurant.lat, restaurant.lng)),
         dishes=[dish for dish in menu if include_blocked or not dish.blocked_by],
     )
 
