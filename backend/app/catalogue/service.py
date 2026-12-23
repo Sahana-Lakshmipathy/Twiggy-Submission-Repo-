@@ -44,7 +44,7 @@ def search_dishes(db: Session, profile: Profile, filters: DishFilters) -> list[D
         "price": lambda m: (m.price, -m.rating, m.id),
         "eta": lambda m: (m.eta_minutes, -m.rating, m.id),
     }
-    return sorted(matches, key=order[filters.sort])[: filters.limit]
+    return sorted(matches, key=order[filters.sort])[filters.offset :][: filters.limit]
 
 
 def search_restaurants(db: Session, profile: Profile, filters: RestaurantFilters) -> list[RestaurantMatch]:
@@ -70,7 +70,7 @@ def search_restaurants(db: Session, profile: Profile, filters: RestaurantFilters
         "price": lambda m: (m.price_from, -m.rating, m.id),
         "eta": lambda m: (m.eta_minutes, -m.rating, m.id),
     }
-    return sorted(matches, key=order[filters.sort])[: filters.limit]
+    return sorted(matches, key=order[filters.sort])[filters.offset :][: filters.limit]
 
 
 def get_menu(db: Session, profile: Profile, restaurant_id: str, include_blocked: bool) -> MenuOut:

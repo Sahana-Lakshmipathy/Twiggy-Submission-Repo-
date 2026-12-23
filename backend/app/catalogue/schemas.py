@@ -17,6 +17,7 @@ class RestaurantFilters(BaseModel):
     open_only: bool = True
     sort: Literal["rating", "price", "eta"] = "rating"
     limit: Limit = 10
+    offset: int = Field(0, ge=0, le=10_000, description="How many results to skip")
 
 
 class DishFilters(RestaurantFilters):
