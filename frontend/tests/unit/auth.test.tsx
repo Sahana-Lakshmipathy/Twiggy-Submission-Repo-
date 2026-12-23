@@ -32,32 +32,59 @@ test("a wrong password keeps the form usable", async () => {
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Log in" }).disabled).toBe(false);
 });
 
-test("sign up sends diet, allergies, city and budget", async () => {
+const needsProfile = () => refusal(409, "profile_needed", "Tell us your diet, allergies and city first");
+
+test("signing up asks for three things, then get started fills in the profile", async () => {
   const user = userEvent.setup();
-  const { calls } = fakeBackend({ "POST /api/auth/signup": () => json({ access_token: "fresh" }, 201) });
+  const { calls, count } = fakeBackend({
+    "POST /api/auth/signup": () => json({ access_token: "fresh" }, 201),
+    "GET /api/profile": needsProfile,
+    "PUT /api/profile": (body) => json(body),
+  });
   openApp("/signup", null);
+  expect(screen.getAllByRole("textbox")).toHaveLength(2); // the password is not a textbox
   await user.type(screen.getByLabelText("Username"), "asha");
+  await user.type(screen.getByLabelText("Email"), "asha@example.com");
   await user.type(screen.getByLabelText(/^Password/), "password123");
+  await user.click(screen.getByRole("button", { name: "Create account" }));
+  await screen.findByRole("heading", { name: "Let's get you started" });
+  expect(calls[0]?.body).toEqual({ username: "asha", email: "asha@example.com", password: "password123" });
+
   await user.click(screen.getByLabelText("Jain"));
+  await user.click(screen.getByRole("button", { name: "Next" }));
   await user.click(screen.getByLabelText("Peanut"));
   await user.click(screen.getByLabelText("Tree nuts"));
+  await user.click(screen.getByRole("button", { name: "Next" }));
   await user.selectOptions(screen.getByLabelText("City"), "Delhi");
   await user.type(screen.getByLabelText(/Budget/), "400");
-  await user.click(screen.getByRole("button", { name: "Create account" }));
+  expect(count("GET /api/dishes")).toBe(0); // the shop stays closed until the profile is saved
+  await user.click(screen.getByRole("button", { name: "Start ordering" }));
   await screen.findByRole("heading", { name: "What are you hungry for?" });
-  expect(calls[0]?.body).toEqual({
-    username: "asha",
-    password: "password123",
-    profile: {
-      diet: "jain",
-      allergens: ["peanut", "tree_nut"],
-      city: "Delhi",
-      address: null,
-      lat: null,
-      lng: null,
-      budget: 400,
-    },
+  expect(calls.find((call) => call.route === "PUT /api/profile")?.body).toEqual({
+    diet: "jain",
+    allergens: ["peanut", "tree_nut"],
+    city: "Delhi",
+    address: null,
+    lat: null,
+    lng: null,
+    budget: 400,
   });
+});
+
+test("an account without a profile gets started on any page, and going back keeps the answers", async () => {
+  const user = userEvent.setup();
+  fakeBackend({ "GET /api/profile": needsProfile, "PUT /api/profile": () => new Response("", { status: 500 }) });
+  openApp("/orders");
+  await user.click(await screen.findByLabelText("Eggetarian"));
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  screen.getByText("Step 2 of 3");
+  await user.click(screen.getByRole("button", { name: "Back" }));
+  expect(screen.getByLabelText<HTMLInputElement>("Eggetarian").checked).toBe(true);
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await user.click(screen.getByRole("button", { name: "Start ordering" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Something went wrong");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Start ordering" }).disabled).toBe(false);
 });
 
 test("an expired session returns to the login page", async () => {
