@@ -123,7 +123,7 @@ test("works on a phone without sideways scrolling", async ({ page }) => {
   expect(header!.height).toBeLessThan(70); // one line
   for (const path of ["/", "/credits", "/?show=restaurants", "/restaurants/R001", "/checkout", "/profile", "/orders"]) {
     await page.goto(path);
-    await expect(page.locator(".animate-pulse")).toHaveCount(0);
+    await expect(page.locator("[data-loading]")).toHaveCount(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
@@ -141,15 +141,31 @@ test("the theme is kept after a reload, and starts from the system's", async ({ 
   expect(await background()).toBe(light);
 });
 
+test("scrolling down loads more, for dishes and restaurants", async ({ page }) => {
+  await openAs(page);
+  for (const [list, path] of [
+    ["dishes", "/"],
+    ["restaurants", "/?show=restaurants"],
+  ] as const) {
+    await page.goto(path);
+    const items = page.getByRole("list", { name: list }).getByRole("listitem");
+    await expect(items).toHaveCount(12);
+    await items.last().scrollIntoViewIfNeeded();
+    await expect.poll(() => items.count()).toBeGreaterThan(12);
+  }
+  await page.mouse.wheel(0, 9999);
+  await expect(page.getByText(/^That's all \d+ restaurants/)).toBeVisible();
+});
+
 test("every photo on the page loads", async ({ page }) => {
   await openAs(page);
-  await expect(page.getByRole("list", { name: "Dishes" }).getByRole("listitem")).toHaveCount(30);
+  await expect(page.getByRole("list", { name: "Dishes" }).getByRole("listitem")).toHaveCount(12);
   const photos = page.locator("main img");
   for (const photo of await photos.all()) {
     await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   }
-  expect(await photos.count()).toBeGreaterThanOrEqual(38); // eight cuisines and thirty dishes
+  expect(await photos.count()).toBeGreaterThanOrEqual(20); // eight cuisines and twelve dishes
 });
 
 test("Genie opens over the page and is honest about having no model", async ({ page }) => {
