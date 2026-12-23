@@ -64,9 +64,26 @@ def test_allergen_request_finds_nothing_unsafe(shopper):
     assert shopper(allergens=["shellfish"], city="Chennai").call("GET", "/api/dishes", params={"q": "prawn"}) == []
 
 
-@pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 51}, {"sort": "name"}, {"unknown": 1}, {"min_spice": 9}])
+@pytest.mark.parametrize(
+    "params", [{"limit": 0}, {"limit": 51}, {"offset": -1}, {"sort": "name"}, {"unknown": 1}, {"min_spice": 9}]
+)
 def test_bad_filters_are_refused(shopper, params):
     shopper().call("GET", "/api/dishes", 422, params=params)
+
+
+@pytest.mark.parametrize("path", ["/api/dishes", "/api/restaurants"])
+@pytest.mark.parametrize("sort", ["rating", "price", "eta"])
+def test_pages_join_into_the_whole_list(shopper, path, sort):
+    user = shopper(city="Mumbai")
+
+    def page(offset, limit):
+        found = user.call("GET", path, params={"sort": sort, "offset": offset, "limit": limit})
+        return [match["id"] for match in found]
+
+    whole = page(0, 50)
+    assert len(whole) > 7
+    assert [id for offset in range(0, 50, 7) for id in page(offset, 7)][: len(whole)] == whole
+    assert page(3000, 7) == []
 
 
 def test_menu_hides_or_explains_blocked_dishes(shopper):
