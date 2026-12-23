@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { DishCard, Rating } from "../components/DishCard";
+import { EmptyState } from "../components/EmptyState";
 import { FoodPhoto } from "../components/FoodPhoto";
 import { LoadState } from "../components/LoadState";
 import { MoreOnScroll } from "../components/MoreOnScroll";
@@ -282,12 +283,14 @@ function RestaurantCard({ restaurant: r }: { restaurant: RestaurantMatch }) {
 
 function NothingFound() {
   return (
-    <p className={muted}>
-      Nothing fits all of that. Try fewer filters or a shorter search, or{" "}
-      <Link to="/" className={link}>
-        start over
+    <EmptyState
+      Icon={MagnifyingGlassIcon}
+      title="Nothing fits all of that"
+      text="Try fewer filters or a shorter search."
+    >
+      <Link to="/" className={button.secondary}>
+        Start over
       </Link>
-      .
-    </p>
+    </EmptyState>
   );
 }

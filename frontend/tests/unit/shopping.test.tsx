@@ -111,7 +111,7 @@ test("the last one is removed, not set to zero", async () => {
   openApp();
   const cart = await openCart(user);
   await user.click(await cart.findByRole("button", { name: "Remove Masala Dosa" }));
-  await cart.findByText("Nothing here yet");
+  await cart.findByText("Your cart is empty");
 });
 
 test("a dish from another restaurant joins the cart", async () => {
@@ -141,7 +141,7 @@ test("a refused dish says why and leaves the cart alone", async () => {
   await screen.findByText("Dosa House is closed and not taking orders");
   await user.click(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.queryByText(/not taking orders/)).toBeNull();
-  (await openCart(user)).getByText("Nothing here yet");
+  (await openCart(user)).getByText("Your cart is empty");
 });
 
 const restaurant = {

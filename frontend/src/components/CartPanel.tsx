@@ -5,6 +5,7 @@ import { useCart } from "../cart";
 import { dishPhoto } from "../food";
 import { cartItems, countItems, formatPrice } from "../format";
 import type { Cart } from "../types";
+import { EmptyState } from "./EmptyState";
 import { FoodPhoto } from "./FoodPhoto";
 import { Total } from "./OrderLines";
 import { Stepper } from "./Stepper";
@@ -52,22 +53,14 @@ export function CartPanel() {
             </div>
             {notice && <p className={`${alert} mx-5 mt-4`}>{notice}</p>}
             {!cart && <p className={`${muted} p-5`}>Loading your cart…</p>}
-            {cart && count === 0 && <EmptyCart />}
+            {cart && count === 0 && (
+              <EmptyState Icon={ShoppingBagIcon} title="Your cart is empty" text="Add a dish and it shows up here." />
+            )}
             {cart && count > 0 && <FullCart cart={cart} onLeave={close} />}
           </>
         )}
       </dialog>
     </>
-  );
-}
-
-function EmptyCart() {
-  return (
-    <div className="grid flex-1 place-content-center justify-items-center gap-3 p-8 text-center">
-      <ShoppingBagIcon size={40} weight="light" className="text-muted" aria-hidden />
-      <p className="font-semibold">Nothing here yet</p>
-      <p className={muted}>Add a dish and it shows up here.</p>
-    </div>
   );
 }
 
