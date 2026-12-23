@@ -92,9 +92,10 @@ def pick(city="Bengaluru", is_open=True, where=lambda dish: True) -> dict:
     )
 
 
-def signup_body(**profile) -> dict:
+def signup_body() -> dict:
+    username = f"user_{secrets.token_hex(6)}"
     return {
-        "username": f"user_{secrets.token_hex(6)}",
+        "username": username,
+        "email": f"{username}@example.com",
         "password": "correct horse",
-        "profile": {"diet": "veg", "city": "Pune"} | profile,
     }

@@ -12,18 +12,18 @@ from tests.api.conftest import Shopper, signup_body
 
 
 def test_signup_login_logout(http, db):
-    body = signup_body(allergens=["peanuts"])
+    body = signup_body()
     signed_up = http.post("/api/auth/signup", json=body)
     assert signed_up.status_code == 201
     assert http.post("/api/auth/signup", json=body).json()["error"]["code"] == "username_taken"
 
     credentials = {"username": body["username"].upper(), "password": body["password"]}
     token = http.post("/api/auth/login", json=credentials).json()["access_token"]
-    user = Shopper(http, token)
-    assert user.call("GET", "/api/profile")["allergens"] == ["peanut"]
+    user, other_session = Shopper(http, token), Shopper(http, signed_up.json()["access_token"])
+    user.call("PUT", "/api/profile", json={"diet": "veg", "allergens": ["peanuts"], "city": "Pune"})
     user.call("POST", "/api/auth/logout", 204)
     user.fails("GET", "/api/profile", 401, "unauthenticated")
-    Shopper(http, signed_up.json()["access_token"]).call("GET", "/api/profile")  # the other session lives on
+    assert other_session.call("GET", "/api/profile")["allergens"] == ["peanut"]
 
     stored = db.scalar(select(User).where(User.username == body["username"]))
     assert body["password"] not in stored.password_hash
@@ -39,7 +39,24 @@ def test_wrong_password_and_unknown_user_look_the_same(http):
     assert wrong.json() == unknown.json()
 
 
-@pytest.mark.parametrize("changes", [{"username": "a b"}, {"username": "ab"}, {"password": "short"}])
+def test_an_email_has_one_account(http):
+    body = signup_body()
+    http.post("/api/auth/signup", json=body)
+    again = signup_body() | {"email": body["email"].upper()}
+    response = http.post("/api/auth/signup", json=again)
+    assert response.status_code == 409 and response.json()["error"]["code"] == "email_taken"
+
+
+@pytest.mark.parametrize("path", ["/api/profile", "/api/restaurants", "/api/dishes", "/api/cart", "/api/orders"])
+def test_nothing_works_before_the_profile_is_filled_in(http, path):
+    token = http.post("/api/auth/signup", json=signup_body()).json()["access_token"]
+    user = Shopper(http, token)
+    user.fails("GET", path, 409, "profile_needed")
+    user.call("PUT", "/api/profile", json={"diet": "jain", "city": "Delhi"})
+    user.call("GET", path)
+
+
+@pytest.mark.parametrize("changes", [{"username": "a b"}, {"username": "ab"}, {"password": "short"}, {"email": "nope"}])
 def test_signup_validation(http, changes):
     assert http.post("/api/auth/signup", json=signup_body() | changes).status_code == 422
 

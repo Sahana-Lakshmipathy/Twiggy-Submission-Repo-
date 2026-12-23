@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import update
 
-from app.auth.service import find_profile
+from app.auth.service import find_account
 from app.catalogue.models import Restaurant
 from app.orders.models import Order, OrderPreview
 from app.orders.stream import order_events
@@ -197,7 +197,7 @@ def test_live_tracking_sends_each_change(shopper, db, monkeypatch):
     monkeypatch.setattr("app.orders.stream.POLL_SECONDS", 0)
     user = shopper()
     order_id = uuid.UUID(user.order(pick())["id"])
-    profile = find_profile(db, user.token)
+    profile = find_account(db, user.token).profile
 
     async def watch():
         events = order_events(profile, order_id)
