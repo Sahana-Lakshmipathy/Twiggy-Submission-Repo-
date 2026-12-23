@@ -1,3 +1,4 @@
+import { IconContext } from "@phosphor-icons/react";
 import { Navigate, Route, Routes } from "react-router";
 import { AuthProvider, useAuth } from "./auth";
 import { CartProvider } from "./cart";
@@ -16,12 +17,14 @@ import { ProfilePage } from "./pages/ProfilePage";
 export function App() {
   return (
     <ErrorScreen>
-      <AuthProvider>
-        <Routes>
-          <Route path="/credits" element={<CreditsPage />} />
-          <Route path="*" element={<Screens />} />
-        </Routes>
-      </AuthProvider>
+      <IconContext value={{ size: 20 }}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/credits" element={<CreditsPage />} />
+            <Route path="*" element={<Screens />} />
+          </Routes>
+        </AuthProvider>
+      </IconContext>
     </ErrorScreen>
   );
 }
