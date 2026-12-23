@@ -3,6 +3,7 @@ import { useAuth } from "../auth";
 import { useCart } from "../cart";
 import { LoadState } from "../components/LoadState";
 import { AllergyFields, DeliveryFields, DietFields } from "../components/ProfileFields";
+import { alert, button, panel } from "../components/ui";
 import type { Profile, ProfileInput } from "../types";
 
 export function ProfilePage() {
@@ -44,19 +45,25 @@ function ProfileForm({ initial }: { initial: Profile }) {
   }
 
   return (
-    <form className="panel" onSubmit={save}>
+    <form className={`${panel} grid max-w-2xl gap-8`} onSubmit={save}>
       <DietFields value={value} onChange={change} />
       <AllergyFields value={value} onChange={change} />
-      <DeliveryFields value={value} onChange={change} />
+      <div className="grid gap-5">
+        <DeliveryFields value={value} onChange={change} />
+      </div>
       {error && (
-        <p className="warning" role="alert">
+        <p className={alert} role="alert">
           {error}
         </p>
       )}
-      <button type="submit" disabled={state === "saving"}>
-        {state === "saving" ? "Saving…" : "Save profile"}
-      </button>
-      <p role="status">{state === "saved" && "Saved. Search and your cart now use this."}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" className={button.primary} disabled={state === "saving"}>
+          {state === "saving" ? "Saving…" : "Save profile"}
+        </button>
+        <p className="text-sm" role="status">
+          {state === "saved" && "Saved. Search and your cart now use this."}
+        </p>
+      </div>
     </form>
   );
 }

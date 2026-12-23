@@ -1,6 +1,11 @@
-import { LocateFixed } from "lucide-react";
+import { GpsFixIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { ALLERGENS, type Allergen, CITIES, DIETS, type Diet, type ProfileInput } from "../types";
+import { button, field, label, muted } from "./ui";
+
+const choice =
+  "flex h-12 items-center gap-3 rounded-lg border border-line px-4 text-sm font-medium hover:bg-sunken has-checked:border-brand has-checked:bg-brand-soft";
+const choices = "mt-3 grid grid-cols-2 gap-3";
 
 export const EMPTY_PROFILE: ProfileInput = {
   diet: "veg",
@@ -21,10 +26,10 @@ interface Props {
 export function DietFields({ value, onChange }: Props) {
   return (
     <fieldset>
-      <legend>What do you eat?</legend>
-      <div className="choices">
+      <legend className="font-semibold">What do you eat?</legend>
+      <div className={choices}>
         {(Object.keys(DIETS) as Diet[]).map((diet) => (
-          <label key={diet} className="choice">
+          <label key={diet} className={choice}>
             <input
               type="radio"
               name="diet"
@@ -49,13 +54,13 @@ export function AllergyFields({ value, onChange }: Props) {
     });
   return (
     <fieldset>
-      <legend>Any allergies?</legend>
-      <p className="muted">
+      <legend className="font-semibold">Any allergies?</legend>
+      <p className={muted}>
         Dishes with these can never be added to your cart. Leave all of them empty if you have none.
       </p>
-      <div className="choices">
+      <div className={choices}>
         {(Object.keys(ALLERGENS) as Allergen[]).map((allergen) => (
-          <label key={allergen} className="choice">
+          <label key={allergen} className={choice}>
             <input type="checkbox" checked={value.allergens.includes(allergen)} onChange={() => toggle(allergen)} />
             {ALLERGENS[allergen]}
           </label>
@@ -82,17 +87,22 @@ export function DeliveryFields({ value, onChange }: Props) {
 
   return (
     <>
-      <label>
+      <label className={label}>
         City
-        <select value={value.city} onChange={(e) => set({ city: e.target.value, address: null, lat: null, lng: null })}>
+        <select
+          className={field}
+          value={value.city}
+          onChange={(e) => set({ city: e.target.value, address: null, lat: null, lng: null })}
+        >
           {CITIES.map((city) => (
             <option key={city}>{city}</option>
           ))}
         </select>
       </label>
-      <label>
+      <label className={label}>
         Delivery address
         <input
+          className={field}
           value={value.address ?? ""}
           maxLength={200}
           autoComplete="street-address"
@@ -100,11 +110,11 @@ export function DeliveryFields({ value, onChange }: Props) {
           onChange={(e) => set({ address: e.target.value || null })}
         />
       </label>
-      <div className="locate">
-        <button type="button" className="quiet" disabled={locating === "busy"} onClick={locate}>
-          <LocateFixed aria-hidden /> {locating === "busy" ? "Finding you…" : "Use my current location"}
+      <div className="grid justify-items-start gap-2">
+        <button type="button" className={button.secondary} disabled={locating === "busy"} onClick={locate}>
+          <GpsFixIcon aria-hidden /> {locating === "busy" ? "Finding you…" : "Use my current location"}
         </button>
-        <p className="muted">
+        <p className={muted}>
           {locating === "failed"
             ? "Your browser didn't share a location. Delivery times stay as they were."
             : value.lat === null
@@ -112,10 +122,11 @@ export function DeliveryFields({ value, onChange }: Props) {
               : "Delivery times are measured from your saved location."}
         </p>
       </div>
-      <label>
+      <label className={label}>
         Budget per order, in rupees (optional)
         <input
           type="number"
+          className={field}
           min={1}
           max={100000}
           value={value.budget ?? ""}
