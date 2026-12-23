@@ -33,7 +33,7 @@ test("placing uses the previewed confirmation id and opens tracking", async () =
   await user.click(await screen.findByRole("button", { name: "Place order" }));
   await screen.findByRole("heading", { name: "Delivered" });
   expect(calls.find((call) => call.route === "POST /api/orders")?.body).toEqual({ confirmation_id: "first" });
-  await screen.findByText(/Nothing here yet/);
+  await screen.findByRole("button", { name: "Cart" });
   expect(count("POST /api/orders")).toBe(1);
 });
 

@@ -17,7 +17,7 @@ test("a reply is shown, the whole conversation is sent, and the cart follows", a
   await user.click(opener());
   await user.keyboard("One dosa please{Enter}"); // the message box already has the focus
   await log().findByText("Reply 1");
-  await within(screen.getByRole("complementary", { name: "Cart" })).findByText("Masala Dosa");
+  await screen.findByRole("button", { name: "Cart 1 item" });
   await user.keyboard("And a vada{Enter}");
   await log().findByText("Reply 2");
   expect(calls.findLast((call) => call.route === "POST /api/chat")?.body).toEqual({

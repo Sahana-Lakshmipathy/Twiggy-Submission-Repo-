@@ -12,7 +12,10 @@ async function openAs(page: Page, changes: Partial<typeof PROFILE> = {}, path = 
   await page.goto(path);
 }
 
-const cart = (page: Page) => page.getByRole("complementary", { name: "Cart" });
+const cart = (page: Page) => page.getByRole("dialog", { name: "Cart" });
+/** Waits for the header to count the items, so a page change can't overtake an add. */
+const openCart = (page: Page, items: number) =>
+  page.getByRole("button", { name: `Cart ${items} item${items === 1 ? "" : "s"}` }).click();
 const addFirstDish = (page: Page) => page.getByRole("button", { name: /^Add / }).first().click();
 
 test("sign up, get started, change the profile, log out and back in", async ({ page }) => {
@@ -50,13 +53,14 @@ test("find a dish, order it and watch it progress", async ({ page }) => {
   await page.getByLabel("Price").selectOption("300");
   await page.getByLabel("Spice").selectOption("hot");
   await expect(page).toHaveURL(/max_price=300&spice=hot/);
-  await expect(page.locator(".loaded[aria-busy=false]")).toBeVisible();
+  await expect(page.locator("main div[aria-busy=false]")).toBeVisible();
   await addFirstDish(page);
+  await openCart(page, 1);
   await cart(page).getByRole("link", { name: "Review order" }).click();
   await page.getByRole("button", { name: "Place order" }).click();
   await expect(page).toHaveURL(/orders\/[0-9a-f-]{36}/);
   await expect(page.getByRole("heading", { name: "Being cooked" })).toBeVisible();
-  await expect(cart(page).getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cart", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "All orders" }).click();
   await expect(page.getByRole("list", { name: "Orders" }).getByRole("listitem")).toHaveCount(1);
 });
@@ -64,6 +68,7 @@ test("find a dish, order it and watch it progress", async ({ page }) => {
 test("an order over budget needs a second yes", async ({ page }) => {
   await openAs(page, { budget: 50 });
   await addFirstDish(page);
+  await openCart(page, 1);
   await expect(cart(page).getByText(/over your ₹50 budget/)).toBeVisible();
   await cart(page).getByRole("link", { name: "Review order" }).click();
   await page.getByRole("button", { name: "Place order" }).click();
@@ -75,6 +80,7 @@ test("an order over budget needs a second yes", async ({ page }) => {
 test("cancel a new order", async ({ page }) => {
   await openAs(page);
   await addFirstDish(page);
+  await openCart(page, 1);
   await cart(page).getByRole("link", { name: "Review order" }).click();
   await page.getByRole("button", { name: "Place order" }).click();
   await page.getByRole("button", { name: "Cancel order" }).click();
@@ -84,16 +90,17 @@ test("cancel a new order", async ({ page }) => {
 test("a menu shows why dishes are blocked, and two restaurants share a cart", async ({ page }) => {
   await openAs(page, { diet: "veg", allergens: ["gluten"] }, "/restaurants/R001");
   await page.getByLabel(/that don't fit your profile/).check();
-  const blocked = page.locator(".card.blocked");
+  const blocked = page.locator("[data-blocked=true]");
   await expect(blocked.filter({ hasText: "contains gluten" }).first()).toBeVisible();
   await expect(blocked.getByRole("button")).toHaveCount(0);
   await addFirstDish(page);
-  await expect(cart(page).getByText("Chaat Hub 1")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cart 1 item" })).toBeVisible();
 
   await page.goto("/restaurants/R007");
   await expect(page.getByText("cooked fresh.")).toBeVisible();
   await expect(page.getByText("only we are open")).toHaveCount(0);
   await addFirstDish(page);
+  await openCart(page, 2);
   await expect(cart(page).getByRole("link", { name: "Dosa Junction 7" })).toBeVisible();
   await expect(cart(page).getByRole("link", { name: "Chaat Hub 1" })).toBeVisible();
 
@@ -101,22 +108,22 @@ test("a menu shows why dishes are blocked, and two restaurants share a cart", as
   await expect(page.getByText("you'll get 2 orders")).toBeVisible();
   await page.getByRole("button", { name: "Place order" }).click();
   await expect(page.getByRole("list", { name: "Orders" }).getByRole("listitem")).toHaveCount(2);
-  await expect(cart(page).getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cart", exact: true })).toBeVisible();
 });
 
 test("works on a phone without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openAs(page, { budget: 50 });
   await addFirstDish(page);
-  await page.getByRole("button", { name: /View cart 1 item/ }).click();
+  await openCart(page, 1);
   await expect(cart(page).getByRole("heading", { name: "Your cart" })).toBeVisible();
   await cart(page).getByRole("link", { name: "Review order" }).click();
   await expect(page.getByRole("button", { name: "Place order" })).toBeVisible();
-  const header = await page.locator(".topbar").boundingBox();
+  const header = await page.getByRole("banner").boundingBox();
   expect(header!.height).toBeLessThan(70); // one line
   for (const path of ["/", "/credits", "/?show=restaurants", "/restaurants/R001", "/checkout", "/profile", "/orders"]) {
     await page.goto(path);
-    await expect(page.locator(".skeleton")).toHaveCount(0);
+    await expect(page.locator(".animate-pulse")).toHaveCount(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
@@ -137,7 +144,7 @@ test("the theme is kept after a reload, and starts from the system's", async ({ 
 test("every photo on the page loads", async ({ page }) => {
   await openAs(page);
   await expect(page.getByRole("list", { name: "Dishes" }).getByRole("listitem")).toHaveCount(30);
-  const photos = page.locator("main .photo img");
+  const photos = page.locator("main img");
   for (const photo of await photos.all()) {
     await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
