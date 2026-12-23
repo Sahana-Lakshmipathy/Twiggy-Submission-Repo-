@@ -1,9 +1,8 @@
 import { type FormEvent, useState } from "react";
-import { api } from "../api";
 import { useAuth } from "../auth";
 import { useCart } from "../cart";
 import { LoadState } from "../components/LoadState";
-import { ProfileFields } from "../components/ProfileFields";
+import { AllergyFields, DeliveryFields, DietFields } from "../components/ProfileFields";
 import type { Profile, ProfileInput } from "../types";
 
 export function ProfilePage() {
@@ -12,13 +11,14 @@ export function ProfilePage() {
     <>
       <h1>Your profile</h1>
       <LoadState of={profile} label="Loading your profile">
-        {(data) => <ProfileForm initial={data} onSaved={profile.reload} />}
+        {(data) => <ProfileForm initial={data} />}
       </LoadState>
     </>
   );
 }
 
-function ProfileForm({ initial, onSaved }: { initial: Profile; onSaved: () => void }) {
+function ProfileForm({ initial }: { initial: Profile }) {
+  const { saveProfile } = useAuth();
   const { refresh } = useCart();
   const [value, setValue] = useState<ProfileInput>(initial);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
@@ -29,9 +29,8 @@ function ProfileForm({ initial, onSaved }: { initial: Profile; onSaved: () => vo
     setState("saving");
     setError(undefined);
     try {
-      setValue(await api.saveProfile(value));
+      setValue(await saveProfile(value));
       setState("saved");
-      onSaved();
       void refresh(); // the budget warning depends on the profile
     } catch (problem) {
       setError((problem as Error).message);
@@ -39,15 +38,16 @@ function ProfileForm({ initial, onSaved }: { initial: Profile; onSaved: () => vo
     }
   }
 
+  function change(next: ProfileInput) {
+    setValue(next);
+    setState("idle");
+  }
+
   return (
-    <form onSubmit={save}>
-      <ProfileFields
-        value={value}
-        onChange={(next) => {
-          setValue(next);
-          setState("idle");
-        }}
-      />
+    <form className="panel" onSubmit={save}>
+      <DietFields value={value} onChange={change} />
+      <AllergyFields value={value} onChange={change} />
+      <DeliveryFields value={value} onChange={change} />
       {error && (
         <p className="warning" role="alert">
           {error}
