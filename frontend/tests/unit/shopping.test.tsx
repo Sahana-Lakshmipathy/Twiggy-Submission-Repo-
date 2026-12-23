@@ -144,22 +144,38 @@ test("a refused dish says why and leaves the cart alone", async () => {
   (await openCart(user)).getByText("Nothing here yet");
 });
 
+const restaurant = {
+  id: "R1",
+  name: "Dosa House",
+  city: "Pune",
+  cuisine: "South Indian",
+  description: "Fresh.",
+  rating: 4,
+  open_hours: "10:00-23:00",
+  is_open: true,
+  price_band: 1,
+};
+
+test.each([
+  { is_open: false, in_range: true, title: "Dosa House is closed", label: "closed" },
+  { is_open: true, in_range: false, title: "Dosa House is too far away", label: "too far away" },
+])("a menu that can't be ordered from says: $title", async ({ is_open, in_range, title, label }) => {
+  fakeBackend({
+    "GET /api/restaurants/R1/menu": () =>
+      json({ restaurant: { ...restaurant, is_open }, in_range, dishes: [{ ...dish, blocked_by: [] }] }),
+  });
+  openApp("/restaurants/R1");
+  await screen.findByRole("heading", { name: title });
+  screen.getByText(label);
+  expect(screen.queryByRole("button", { name: "Add Masala Dosa" })).toBeNull();
+});
+
 test("the menu explains blocked dishes and offers no way to add them", async () => {
   const user = userEvent.setup();
-  const restaurant = {
-    id: "R1",
-    name: "Dosa House",
-    city: "Pune",
-    cuisine: "South Indian",
-    description: "Fresh.",
-    rating: 4,
-    open_hours: "10:00-23:00",
-    is_open: true,
-    price_band: 1,
-  };
   const chikki = { ...dish, id: "D2", name: "Peanut Chikki", blocked_by: ["contains peanut"] };
   fakeBackend({
-    "GET /api/restaurants/R1/menu": () => json({ restaurant, dishes: [{ ...dish, blocked_by: [] }, chikki] }),
+    "GET /api/restaurants/R1/menu": () =>
+      json({ restaurant, in_range: true, dishes: [{ ...dish, blocked_by: [] }, chikki] }),
   });
   openApp("/restaurants/R1");
   await screen.findByRole("heading", { name: "Masala Dosa" });

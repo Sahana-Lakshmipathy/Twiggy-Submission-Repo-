@@ -5,7 +5,8 @@ import { api } from "../api";
 import { DishCard, Rating } from "../components/DishCard";
 import { FoodPhoto } from "../components/FoodPhoto";
 import { LoadState } from "../components/LoadState";
-import { alert, muted } from "../components/ui";
+import { Unavailable } from "../components/Unavailable";
+import { muted } from "../components/ui";
 import { cuisinePhoto } from "../food";
 import { useLoad } from "../useLoad";
 
@@ -16,7 +17,8 @@ export function MenuPage() {
 
   return (
     <LoadState of={menu} label="Opening the menu">
-      {({ restaurant, dishes }) => {
+      {({ restaurant, in_range, dishes }) => {
+        const unavailable = !restaurant.is_open ? "closed" : !in_range ? "too far away" : undefined;
         const blocked = dishes.filter((dish) => dish.blocked_by.length > 0).length;
         const shown = dishes.filter((dish) => showBlocked || dish.blocked_by.length === 0);
         return (
@@ -45,7 +47,12 @@ export function MenuPage() {
                 eager
               />
             </header>
-            {!restaurant.is_open && <p className={alert}>Closed right now and not taking orders.</p>}
+            {unavailable && (
+              <Unavailable
+                code={restaurant.is_open ? "out_of_range" : "restaurant_closed"}
+                restaurantName={restaurant.name}
+              />
+            )}
             {blocked > 0 && (
               <label className="flex items-center gap-2 justify-self-start text-sm">
                 <input type="checkbox" checked={showBlocked} onChange={(e) => setShowBlocked(e.target.checked)} />
@@ -59,7 +66,7 @@ export function MenuPage() {
                   key={dish.id}
                   row
                   dish={dish}
-                  blockedBy={restaurant.is_open || dish.blocked_by.length > 0 ? dish.blocked_by : ["closed"]}
+                  blockedBy={unavailable && dish.blocked_by.length === 0 ? [unavailable] : dish.blocked_by}
                 />
               ))}
             </ul>
