@@ -4,11 +4,12 @@ import { expect, test } from "vitest";
 import { toFilters } from "../../src/pages/BrowsePage";
 import type { Cart } from "../../src/types";
 import { cartOfOne, cartOfTwo, dish, emptyCart, fakeBackend, json, openApp, openCart, refusal } from "./helpers";
+import { scrollToEnd } from "./setup";
 
 test("page filters become backend filters", () => {
   const params = new URLSearchParams("q=dosa&spice=hot&max_price=300&show=restaurants&junk=1");
-  expect(String(toFilters(params, false))).toBe("limit=30&q=dosa&max_price=300&min_spice=4");
-  expect(String(toFilters(params, true))).toBe("limit=30&q=dosa&max_price=300");
+  expect(String(toFilters(params, false))).toBe("limit=12&q=dosa&max_price=300&min_spice=4");
+  expect(String(toFilters(params, true))).toBe("limit=12&q=dosa&max_price=300");
 });
 
 test("searching and filtering ask the backend again", async () => {
@@ -20,8 +21,57 @@ test("searching and filtering ask the backend again", async () => {
   await user.selectOptions(screen.getByLabelText("Price"), "300");
   await waitFor(() => {
     const last = calls.filter((call) => call.route === "GET /api/dishes").at(-1);
-    expect(Object.fromEntries(last!.query)).toEqual({ limit: "30", q: "chaat", max_price: "300" });
+    expect(Object.fromEntries(last!.query)).toEqual({ limit: "12", q: "chaat", max_price: "300" });
   });
+});
+
+const page = (from: number, count: number) =>
+  Array.from({ length: count }, (_, i) => ({ ...dish, id: `D${from + i}`, name: `Dish ${from + i}` }));
+
+test("scrolling loads the next page until there are no more", async () => {
+  const { calls } = fakeBackend({
+    "GET /api/dishes": (_, query) => json(query.get("offset") === "12" ? page(12, 5) : page(0, 12)),
+  });
+  openApp();
+  await screen.findByRole("heading", { name: "Dish 11" });
+  expect(calls.at(-1)!.query.has("offset")).toBe(false);
+  scrollToEnd();
+  await screen.findByRole("heading", { name: "Dish 16" });
+  screen.getByRole("heading", { name: "Dish 0" });
+  screen.getByText("That's all 17 dishes.");
+});
+
+test("a failed page keeps the list and can be retried", async () => {
+  const user = userEvent.setup();
+  let healthy = false;
+  fakeBackend({
+    "GET /api/dishes": (_, query) => {
+      if (!query.has("offset")) return json(page(0, 12));
+      return healthy ? json(page(12, 1)) : new Response("", { status: 500 });
+    },
+  });
+  openApp();
+  await screen.findByRole("heading", { name: "Dish 11" });
+  scrollToEnd();
+  await screen.findByRole("alert");
+  screen.getByRole("heading", { name: "Dish 0" });
+  healthy = true;
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByRole("heading", { name: "Dish 12" });
+});
+
+test("a new search drops the pages of the old one", async () => {
+  const user = userEvent.setup();
+  fakeBackend({
+    "GET /api/dishes": (_, query) => json(query.has("q") ? [dish] : page(Number(query.get("offset") ?? 0), 12)),
+  });
+  openApp();
+  await screen.findByRole("heading", { name: "Dish 11" });
+  scrollToEnd();
+  await screen.findByRole("heading", { name: "Dish 23" });
+  await user.type(screen.getByRole("searchbox"), "dosa{Enter}");
+  await screen.findByRole("heading", { name: "Masala Dosa" });
+  expect(screen.queryByRole("heading", { name: /^Dish/ })).toBeNull();
 });
 
 test("a failed search can be retried", async () => {

@@ -74,7 +74,7 @@ export const json = (body: unknown, status = 200) => Response.json(body, { statu
 export const refusal = (status: number, code: string, message: string, extra = {}) =>
   json({ error: { code, message, ...extra } }, status);
 
-export type Routes = Record<string, (body: unknown) => Response | Promise<Response>>;
+export type Routes = Record<string, (body: unknown, query: URLSearchParams) => Response | Promise<Response>>;
 
 /** Replaces fetch with a table of "METHOD /path" handlers and records the calls. */
 export function fakeBackend(routes: Routes) {
@@ -92,7 +92,7 @@ export function fakeBackend(routes: Routes) {
     calls.push({ route, query: searchParams, body, token: new Headers(init.headers).get("Authorization") });
     const handler = all[route];
     if (!handler) throw new Error(`No fake for ${route}`);
-    return handler(body);
+    return handler(body, searchParams);
   });
   return { calls, count: (route: string) => calls.filter((call) => call.route === route).length };
 }
