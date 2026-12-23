@@ -1,9 +1,11 @@
 import { ForkKnifeIcon, type Icon, MapPinIcon, ReceiptIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
-import { Link, NavLink, Outlet } from "react-router";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 import { useAuth } from "../auth";
 import { useCart } from "../cart";
 import { Brand } from "./Brand";
 import { CartPanel } from "./CartPanel";
+import { Doodles } from "./Doodles";
 import { GenieChat } from "./GenieChat";
 import { ThemeToggle } from "./ThemeToggle";
 import { button } from "./ui";
@@ -17,6 +19,12 @@ const PAGES: { to: string; label: string; Icon: Icon }[] = [
 /** Header with the cart, the current page, and the chat above everything. */
 export function Shell() {
   const { logout, profile } = useAuth();
+  const { pathname } = useLocation();
+  const isGoingBack = useNavigationType() === "POP";
+  useEffect(() => {
+    if (!isGoingBack) scrollTo(0, 0);
+  }, [pathname, isGoingBack]);
+
   return (
     <>
       <a href="#content" className="absolute z-30 bg-surface px-4 py-3 not-focus:sr-only">
@@ -45,13 +53,17 @@ export function Shell() {
           <CartPanel />
         </div>
       </header>
-      <main
-        id="content"
-        tabIndex={-1}
-        className="mx-auto grid min-h-[80dvh] max-w-7xl grid-cols-1 content-start gap-6 px-4 py-6 outline-none sm:px-6 sm:py-10"
-      >
-        <Outlet />
-      </main>
+      <div className="relative isolate">
+        <Doodles className="left-1/2! h-96 mask-b-from-20% text-brand/12 max-sm:hidden" />
+        <main
+          key={pathname}
+          id="content"
+          tabIndex={-1}
+          className="mx-auto grid animate-rise min-h-[80dvh] max-w-7xl grid-cols-1 content-start gap-6 px-4 py-6 outline-none sm:px-6 sm:py-10"
+        >
+          <Outlet />
+        </main>
+      </div>
       <footer className="border-t border-line text-sm text-muted">
         <div className="mx-auto flex max-w-7xl flex-wrap gap-x-8 gap-y-2 px-4 pt-6 pb-36 sm:px-6 sm:pb-10">
           <p>Twiggy is a demo. No real food is cooked or delivered.</p>
@@ -95,7 +107,7 @@ function CartNotice() {
       className="pointer-events-none fixed inset-x-4 bottom-36 z-20 grid justify-items-center sm:bottom-6"
     >
       {notice && (
-        <div className="pointer-events-auto flex items-center gap-4 rounded-xl bg-ink py-2 ps-5 pe-2 text-sm text-ground shadow-lg">
+        <div className="pointer-events-auto flex animate-rise items-center gap-4 rounded-xl bg-ink py-2 ps-5 pe-2 text-sm text-ground shadow-lg">
           <span>{notice}</span>
           <button type="button" className="h-10 rounded-lg px-3 font-semibold underline" onClick={dismissNotice}>
             Dismiss
