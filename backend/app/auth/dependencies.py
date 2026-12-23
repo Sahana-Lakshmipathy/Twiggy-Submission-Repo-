@@ -20,12 +20,22 @@ def bearer_token(credentials: Annotated[HTTPAuthorizationCredentials | None, Dep
 BearerToken = Annotated[str, Depends(bearer_token)]
 
 
-def current_profile(token: BearerToken, db: Db) -> Profile:
-    profile = service.find_profile(db, token)
-    if profile is None:
+def current_account(token: BearerToken, db: Db) -> service.Account:
+    account = service.find_account(db, token)
+    if account is None:
         raise AppError(401, "unauthenticated", "Token is invalid or expired")
-    return profile
+    return account
 
 
-# Every user-owned route depends on this; its user_id is the only identity services ever see.
+CurrentAccount = Annotated[service.Account, Depends(current_account)]
+
+
+def current_profile(account: CurrentAccount) -> Profile:
+    """Diet and allergies must be known before anything can be searched, added or ordered."""
+    if account.profile is None:
+        raise AppError(409, "profile_needed", "Tell us your diet, allergies and city first")
+    return account.profile
+
+
+# Every user-owned route except saving the profile depends on this; its user_id is the only identity services ever see.
 CurrentProfile = Annotated[Profile, Depends(current_profile)]
