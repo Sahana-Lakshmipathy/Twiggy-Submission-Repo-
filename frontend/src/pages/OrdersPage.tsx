@@ -1,9 +1,10 @@
-import { CaretRightIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, ReceiptIcon } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { api } from "../api";
+import { EmptyState } from "../components/EmptyState";
 import { LoadState } from "../components/LoadState";
 import { FoodPhoto } from "../components/FoodPhoto";
-import { amount, link, muted } from "../components/ui";
+import { amount, button, muted } from "../components/ui";
 import { dishPhoto } from "../food";
 import { countItems, formatDay, formatPrice, isFinal, plural, STATUS_LABELS } from "../format";
 import { useLoad } from "../useLoad";
@@ -16,12 +17,16 @@ export function OrdersPage() {
       <LoadState of={orders} label="Loading your orders">
         {(list) =>
           list.length === 0 ? (
-            <p className={muted}>
-              No orders yet.{" "}
-              <Link to="/" className={link}>
+            <EmptyState
+              Icon={ReceiptIcon}
+              className="min-h-[55dvh]"
+              title="No orders yet"
+              text="Your orders show up here, with live tracking."
+            >
+              <Link to="/" className={button.primary}>
                 Find something to eat
               </Link>
-            </p>
+            </EmptyState>
           ) : (
             <ul className="stagger divide-y divide-line rounded-xl border border-line bg-surface" aria-label="Orders">
               {list.map((order) => (

@@ -1,7 +1,9 @@
+import { ShoppingBagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiError, api } from "../api";
 import { useCart } from "../cart";
+import { EmptyState } from "../components/EmptyState";
 import { LoadState } from "../components/LoadState";
 import { OrderLines, Total } from "../components/OrderLines";
 import { Unavailable } from "../components/Unavailable";
@@ -22,12 +24,16 @@ export function CheckoutPage() {
 
   if (contents === "") {
     return (
-      <p className={muted}>
-        Your cart is empty.{" "}
-        <Link to="/" className={link}>
+      <EmptyState
+        Icon={ShoppingBagIcon}
+        className="min-h-[68dvh]"
+        title="Your cart is empty"
+        text="Add a dish and it shows up here, ready to order."
+      >
+        <Link to="/" className={button.primary}>
           Find something to eat
         </Link>
-      </p>
+      </EmptyState>
     );
   }
   const problems = preview.error instanceof ApiError && preview.error.details.problems;
