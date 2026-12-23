@@ -11,7 +11,7 @@ python -m venv ../.venv
 ../.venv/Scripts/python -m pip install -r requirements.txt
 cp .env.example .env    # then set DATABASE_URL
 ../.venv/Scripts/python -m app.seed
-../.venv/Scripts/python -m uvicorn app.main:app --port 8001
+../.venv/Scripts/python -m uvicorn app.main:app --reload --port 8001
 ```
 
 The seed creates a schema called `twiggy` and touches nothing outside it. API docs are at `http://localhost:8001/docs`.
