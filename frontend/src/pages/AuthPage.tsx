@@ -1,13 +1,13 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth";
-import { EMPTY_PROFILE, ProfileFields } from "../components/ProfileFields";
+import { WelcomeLayout } from "../components/WelcomeLayout";
 
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const { login, signup } = useAuth();
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const isSignup = mode === "signup";
@@ -17,7 +17,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
     setBusy(true);
     setError(undefined);
     try {
-      await (isSignup ? signup(username, password, profile) : login(username, password));
+      await (isSignup ? signup(username, email, password) : login(username, password));
     } catch (problem) {
       setError((problem as Error).message);
       setBusy(false);
@@ -25,15 +25,11 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <main className="auth">
-      <p className="brand">
-        <img src="/twig.svg" alt="" width="28" height="28" />
-        Twiggy
-      </p>
-      <h1>{isSignup ? "Tell us how you eat" : "Welcome back"}</h1>
+    <WelcomeLayout>
+      <h1>{isSignup ? "Create your account" : "Welcome back"}</h1>
       <p className="lede">
         {isSignup
-          ? "We only show dishes that fit your diet and allergies."
+          ? "Good food that fits your diet, from 120 restaurants in six cities."
           : "Log in to pick up your cart where you left it."}
       </p>
       <form onSubmit={submit}>
@@ -49,6 +45,19 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             onChange={(e) => setUsername(e.target.value)}
           />
         </label>
+        {isSignup && (
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              required
+              maxLength={254}
+              autoComplete="email"
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+        )}
         <label>
           Password
           <input
@@ -62,7 +71,6 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
           />
           {isSignup && <span className="muted">At least 8 characters</span>}
         </label>
-        {isSignup && <ProfileFields value={profile} onChange={setProfile} />}
         {error && (
           <p className="warning" role="alert">
             {error}
@@ -73,16 +81,12 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
         </button>
       </form>
       <p>
-        {isSignup ? (
-          <>
-            Have an account? <Link to="/login">Log in</Link>
-          </>
-        ) : (
-          <>
-            New here? <Link to="/signup">Create an account</Link>
-          </>
-        )}
+        {isSignup ? "Have an account? " : "New here? "}
+        {isSignup ? <Link to="/login">Log in</Link> : <Link to="/signup">Create an account</Link>}
       </p>
-    </main>
+      <Link to="/credits" className="muted">
+        Photo credits
+      </Link>
+    </WelcomeLayout>
   );
 }
