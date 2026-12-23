@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { button, muted } from "./ui";
 
 /** Shown in place of a blank page when a screen crashes. */
 export class ErrorScreen extends Component<{ children: ReactNode }> {
@@ -11,10 +12,10 @@ export class ErrorScreen extends Component<{ children: ReactNode }> {
   render() {
     if (!this.state.crashed) return this.props.children;
     return (
-      <main className="crash" role="alert">
+      <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center" role="alert">
         <h1>Something went wrong</h1>
-        <p>Reload the page to try again. If you just updated Twiggy, restart the backend first.</p>
-        <button type="button" onClick={() => location.reload()}>
+        <p className={muted}>Reload the page to try again. If you just updated Twiggy, restart the backend first.</p>
+        <button type="button" className={button.primary} onClick={() => location.reload()}>
           Reload
         </button>
       </main>
