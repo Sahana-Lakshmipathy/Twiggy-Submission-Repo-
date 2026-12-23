@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const API_PORT = 8002;
 const WEB_PORT = 3100;
+const WEB_BUILD = "node_modules/.e2e";
 
 // Each run gets its own database schema. Test workers inherit the name through the environment.
 process.env.TWIGGY_DB_SCHEMA ??= `twiggy_test_${randomBytes(4).toString("hex")}`;
@@ -27,9 +28,11 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `npx vite --port ${WEB_PORT}`,
+      // The built app, because Vite refuses a second dev server next to the one you may be running.
+      command: `npx vite build --outDir ${WEB_BUILD} --emptyOutDir && npx vite preview --outDir ${WEB_BUILD} --port ${WEB_PORT} --strictPort`,
       env: { VITE_API_URL: `http://localhost:${API_PORT}` },
       url: `http://localhost:${WEB_PORT}`,
+      timeout: 60_000,
     },
   ],
 });
