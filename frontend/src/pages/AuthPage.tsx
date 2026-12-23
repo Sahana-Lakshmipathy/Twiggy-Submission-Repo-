@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth";
+import { alert, button, field, label, link, muted } from "../components/ui";
 import { WelcomeLayout } from "../components/WelcomeLayout";
 
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
@@ -26,16 +27,19 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <WelcomeLayout>
-      <h1>{isSignup ? "Create your account" : "Welcome back"}</h1>
-      <p className="lede">
-        {isSignup
-          ? "Good food that fits your diet, from 120 restaurants in six cities."
-          : "Log in to pick up your cart where you left it."}
-      </p>
-      <form onSubmit={submit}>
-        <label>
+      <div className="grid gap-2">
+        <h1>{isSignup ? "Create your account" : "Welcome back"}</h1>
+        <p className="text-muted">
+          {isSignup
+            ? "It takes a minute, then three quick questions about what you eat."
+            : "Log in to pick up your cart where you left it."}
+        </p>
+      </div>
+      <form className="grid gap-5" onSubmit={submit}>
+        <label className={label}>
           Username
           <input
+            className={field}
             value={username}
             required
             pattern="[A-Za-z0-9_]{3,32}"
@@ -46,9 +50,10 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
           />
         </label>
         {isSignup && (
-          <label>
+          <label className={label}>
             Email
             <input
+              className={field}
               type="email"
               value={email}
               required
@@ -58,9 +63,10 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             />
           </label>
         )}
-        <label>
+        <label className={label}>
           Password
           <input
+            className={field}
             type="password"
             value={password}
             required
@@ -69,22 +75,30 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             autoComplete={isSignup ? "new-password" : "current-password"}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {isSignup && <span className="muted">At least 8 characters</span>}
+          {isSignup && <span className={`${muted} font-normal`}>At least 8 characters</span>}
         </label>
         {error && (
-          <p className="warning" role="alert">
+          <p className={alert} role="alert">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy}>
+        <button type="submit" className={button.primary} disabled={busy}>
           {isSignup ? (busy ? "Creating your account…" : "Create account") : busy ? "Logging in…" : "Log in"}
         </button>
       </form>
-      <p>
+      <p className="text-sm">
         {isSignup ? "Have an account? " : "New here? "}
-        {isSignup ? <Link to="/login">Log in</Link> : <Link to="/signup">Create an account</Link>}
+        {isSignup ? (
+          <Link to="/login" className={link}>
+            Log in
+          </Link>
+        ) : (
+          <Link to="/signup" className={link}>
+            Create an account
+          </Link>
+        )}
       </p>
-      <Link to="/credits" className="muted">
+      <Link to="/credits" className={`${muted} justify-self-start underline underline-offset-4`}>
         Photo credits
       </Link>
     </WelcomeLayout>

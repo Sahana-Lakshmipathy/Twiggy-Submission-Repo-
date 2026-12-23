@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { useAuth } from "../auth";
 import { AllergyFields, DeliveryFields, DietFields, EMPTY_PROFILE } from "../components/ProfileFields";
+import { alert, button, link, muted } from "../components/ui";
 import { WelcomeLayout } from "../components/WelcomeLayout";
 
 const STEPS = [DietFields, AllergyFields, DeliveryFields];
@@ -30,33 +31,39 @@ export function GetStartedPage() {
 
   return (
     <WelcomeLayout>
-      <h1>Let's get you started</h1>
-      <p className="lede">Three quick questions, so we only show food you can eat.</p>
-      <div className="steps">
-        <progress value={step + 1} max={STEPS.length} aria-hidden />
-        <p className="muted" role="status">
+      <div className="grid gap-2">
+        <h1>Let's get you started</h1>
+        <p className="text-muted">Three quick questions, so we only show food you can eat.</p>
+      </div>
+      <div className="grid gap-2">
+        <div className="grid grid-cols-3 gap-2" aria-hidden>
+          {STEPS.map((_, index) => (
+            <span key={index} className={`h-1 rounded-full ${index <= step ? "bg-brand" : "bg-line"}`} />
+          ))}
+        </div>
+        <p className={muted} role="status">
           Step {step + 1} of {STEPS.length}
         </p>
       </div>
-      <form onSubmit={submit}>
+      <form className="grid gap-5" onSubmit={submit}>
         <Fields value={value} onChange={setValue} />
         {error && (
-          <p className="warning" role="alert">
+          <p className={alert} role="alert">
             {error}
           </p>
         )}
-        <div className="buttons">
+        <div className="flex gap-3">
           {step > 0 && (
-            <button type="button" className="quiet" onClick={() => setStep(step - 1)}>
+            <button type="button" className={button.secondary} onClick={() => setStep(step - 1)}>
               Back
             </button>
           )}
-          <button type="submit" disabled={busy}>
+          <button type="submit" className={`${button.primary} flex-1`} disabled={busy}>
             {isLast ? (busy ? "Saving…" : "Start ordering") : "Next"}
           </button>
         </div>
       </form>
-      <button type="button" className="link" onClick={logout}>
+      <button type="button" className={`${link} justify-self-start text-sm`} onClick={logout}>
         Log out and finish later
       </button>
     </WelcomeLayout>
