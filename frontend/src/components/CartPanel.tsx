@@ -3,8 +3,9 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useCart } from "../cart";
 import { dishPhoto } from "../food";
-import { countItems, formatPrice, plural } from "../format";
+import { cartItems, countItems, formatPrice, plural } from "../format";
 import { FoodPhoto } from "./FoodPhoto";
+import { Total } from "./OrderLines";
 import { Stepper } from "./Stepper";
 
 /** Beside the page on wide screens; a bar that opens into a sheet on narrow ones. */
@@ -12,7 +13,7 @@ export function CartPanel() {
   const { cart, clear } = useCart();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const count = countItems(cart?.items ?? []);
+  const count = cart ? countItems(cartItems(cart)) : 0;
 
   return (
     <aside className={open ? "cart open" : "cart"} aria-label="Cart">
@@ -31,23 +32,28 @@ export function CartPanel() {
         )}
         {cart && count > 0 && (
           <>
-            <p className="cart-from">
-              From <Link to={`/restaurants/${cart.restaurant_id}`}>{cart.restaurant_name}</Link>
-            </p>
-            <ul className="cart-lines">
-              {cart.items.map((item) => (
-                <li key={item.dish_id}>
-                  <FoodPhoto src={dishPhoto(item.name)} />
-                  <span>{item.name}</span>
-                  <Stepper dishId={item.dish_id} name={item.name} quantity={item.quantity} />
-                  <span className="amount">{formatPrice(item.line_total)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="total">
-              <span>Total</span>
-              <span className="amount">{formatPrice(cart.total)}</span>
-            </p>
+            {cart.restaurants.map((restaurant) => (
+              <section
+                key={restaurant.restaurant_id}
+                className="cart-restaurant"
+                aria-label={restaurant.restaurant_name}
+              >
+                <p>
+                  From <Link to={`/restaurants/${restaurant.restaurant_id}`}>{restaurant.restaurant_name}</Link>
+                </p>
+                <ul className="cart-lines">
+                  {restaurant.items.map((item) => (
+                    <li key={item.dish_id}>
+                      <FoodPhoto src={dishPhoto(item.name)} />
+                      <span>{item.name}</span>
+                      <Stepper dishId={item.dish_id} name={item.name} quantity={item.quantity} />
+                      <span className="amount">{formatPrice(item.line_total)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <Total amount={cart.total} />
             {cart.over_budget && (
               <p className="warning">This is over your {formatPrice(cart.budget!)} budget. We'll ask you twice.</p>
             )}
