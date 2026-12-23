@@ -22,7 +22,7 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 | any, until the profile is saved | Get started: diet, then allergies, then delivery |
 | `/` | search dishes or restaurants; filters live in the URL |
 | `/restaurants/:id` | menu, with blocked dishes and the reason on request |
-| `/checkout` | order preview, then one yes, or two when the backend asks |
+| `/checkout` | one preview for every restaurant in the cart, then one yes, or two when the backend asks |
 | `/orders`, `/orders/:id` | history and live tracking, with cancel |
 | `/profile` | edit the profile |
 | `/credits` | who took the food photos, and their licences |

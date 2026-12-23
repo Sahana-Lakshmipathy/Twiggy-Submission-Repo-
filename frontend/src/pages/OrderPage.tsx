@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api";
-import { OrderLines } from "../components/OrderLines";
+import { OrderLines, Total } from "../components/OrderLines";
 import { canCancel, formatTime, isFinal, STATUS_LABELS } from "../format";
 import { useOrderTracking } from "../tracking";
 import type { Order, Status } from "../types";
@@ -50,7 +50,8 @@ export function OrderPage() {
           <Timeline order={order} />
         </section>
         <section className="panel" aria-label="Items">
-          <OrderLines items={order.items} total={order.total} />
+          <OrderLines items={order.items} />
+          <Total amount={order.total} />
           {problem && (
             <p className="warning" role="alert">
               {problem}

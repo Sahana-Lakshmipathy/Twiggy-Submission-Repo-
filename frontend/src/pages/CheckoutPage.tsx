@@ -3,19 +3,22 @@ import { Link, useNavigate } from "react-router";
 import { ApiError, api } from "../api";
 import { useCart } from "../cart";
 import { LoadState } from "../components/LoadState";
-import { OrderLines } from "../components/OrderLines";
-import { formatPrice, formatTime } from "../format";
+import { OrderLines, Total } from "../components/OrderLines";
+import { cartItems, formatPrice, formatTime } from "../format";
 import type { Preview } from "../types";
 import { useLoad } from "../useLoad";
 
 /** Loads a preview for the current cart, and a new one whenever the cart changes. */
 export function CheckoutPage() {
   const { cart } = useCart();
-  const isEmpty = cart?.items.length === 0;
-  const contents = cart?.items.map((item) => `${item.dish_id}x${item.quantity}`).join();
+  const contents =
+    cart &&
+    cartItems(cart)
+      .map((item) => `${item.dish_id}x${item.quantity}`)
+      .join();
   const preview = useLoad(contents ? `preview/${contents}` : null, api.preview);
 
-  if (isEmpty) {
+  if (contents === "") {
     return (
       <p className="empty">
         Your cart is empty. <Link to="/">Find something to eat</Link>
@@ -51,8 +54,8 @@ function Confirm({ preview, stale, onPreviewAgain }: ConfirmProps) {
   async function place() {
     setBusy(true);
     try {
-      const order = await api.placeOrder(confirmationId);
-      await navigate(`/orders/${order.id}`, { replace: true });
+      const orders = await api.placeOrder(confirmationId);
+      await navigate(orders.length === 1 ? `/orders/${orders[0]!.id}` : "/orders", { replace: true });
       void refresh();
     } catch (problem) {
       if (problem instanceof ApiError && problem.code === "second_confirmation_required") {
@@ -66,16 +69,23 @@ function Confirm({ preview, stale, onPreviewAgain }: ConfirmProps) {
 
   return (
     <section className="panel">
-      <h2>{preview.restaurant_name}</h2>
-      <OrderLines items={preview.items} total={preview.total} />
+      {preview.deliveries.map((delivery) => (
+        <div key={delivery.restaurant_id} className="delivery">
+          <h2>{delivery.restaurant_name}</h2>
+          <p className="muted">
+            Arrives in about {delivery.eta_minutes} min, {delivery.distance_km} km away
+          </p>
+          <OrderLines items={delivery.items} />
+        </div>
+      ))}
+      <Total amount={preview.total} />
+      {preview.deliveries.length > 1 && (
+        <p className="muted">Each restaurant delivers separately, so you'll get {preview.deliveries.length} orders.</p>
+      )}
       <dl>
         <dt>Deliver to</dt>
         <dd>
           {preview.address} <Link to="/profile">Change</Link>
-        </dd>
-        <dt>Arrives in</dt>
-        <dd>
-          about {preview.eta_minutes} min, {preview.distance_km} km away
         </dd>
       </dl>
       {error ? (
