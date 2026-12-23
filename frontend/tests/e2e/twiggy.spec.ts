@@ -81,7 +81,7 @@ test("cancel a new order", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Cancelled" })).toBeVisible();
 });
 
-test("a menu shows why dishes are blocked, and another restaurant starts a new cart", async ({ page }) => {
+test("a menu shows why dishes are blocked, and two restaurants share a cart", async ({ page }) => {
   await openAs(page, { diet: "veg", allergens: ["gluten"] }, "/restaurants/R001");
   await page.getByLabel(/that don't fit your profile/).check();
   const blocked = page.locator(".card.blocked");
@@ -94,8 +94,14 @@ test("a menu shows why dishes are blocked, and another restaurant starts a new c
   await expect(page.getByText("cooked fresh.")).toBeVisible();
   await expect(page.getByText("only we are open")).toHaveCount(0);
   await addFirstDish(page);
-  await page.getByRole("button", { name: "Clear it and add this" }).click();
   await expect(cart(page).getByRole("link", { name: "Dosa Junction 7" })).toBeVisible();
+  await expect(cart(page).getByRole("link", { name: "Chaat Hub 1" })).toBeVisible();
+
+  await cart(page).getByRole("link", { name: "Review order" }).click();
+  await expect(page.getByText("you'll get 2 orders")).toBeVisible();
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect(page.getByRole("list", { name: "Orders" }).getByRole("listitem")).toHaveCount(2);
+  await expect(cart(page).getByText("Nothing here yet")).toBeVisible();
 });
 
 test("works on a phone without sideways scrolling", async ({ page }) => {

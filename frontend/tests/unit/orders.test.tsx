@@ -1,7 +1,18 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { cartOfOne, emptyCart, fakeBackend, json, openApp, order, preview, refusal } from "./helpers";
+import {
+  cartOfOne,
+  cartOfTwo,
+  emptyCart,
+  fakeBackend,
+  json,
+  openApp,
+  order,
+  preview,
+  previewOfTwo,
+  refusal,
+} from "./helpers";
 
 const stream = (...updates: unknown[]) =>
   new Response(updates.map((u) => `event: status\ndata: ${JSON.stringify(u)}\n\n`).join(""));
@@ -14,7 +25,7 @@ test("placing uses the previewed confirmation id and opens tracking", async () =
     "POST /api/orders/preview": () => json(preview),
     "POST /api/orders": () => {
       placed = true;
-      return json(order, 201);
+      return json([order], 201);
     },
     "GET /api/orders/o1/events": () => stream({ ...order, status: "DELIVERED" }),
   });
@@ -26,6 +37,25 @@ test("placing uses the previewed confirmation id and opens tracking", async () =
   expect(count("POST /api/orders")).toBe(1);
 });
 
+test("two restaurants take one yes and become two orders", async () => {
+  const user = userEvent.setup();
+  const orders = [order, { ...order, id: "o2", restaurant_name: "Chaat Hub" }];
+  const { count } = fakeBackend({
+    "GET /api/cart": () => json(cartOfTwo),
+    "POST /api/orders/preview": () => json(previewOfTwo),
+    "POST /api/orders": () => json(orders, 201),
+    "GET /api/orders": () => json(orders),
+  });
+  openApp("/checkout");
+  await screen.findByText("Arrives in about 25 min, 2 km away");
+  screen.getByText("Arrives in about 40 min, 5 km away");
+  screen.getByText(/you'll get 2 orders/);
+  await user.click(screen.getByRole("button", { name: "Place order" }));
+  await screen.findByRole("heading", { name: "Your orders" });
+  await screen.findByRole("link", { name: "Chaat Hub" });
+  expect(count("POST /api/orders")).toBe(1);
+});
+
 test("a large order asks again and only then uses the second id", async () => {
   const user = userEvent.setup();
   const { calls } = fakeBackend({
@@ -34,7 +64,7 @@ test("a large order asks again and only then uses the second id", async () => {
     "POST /api/orders": (body) =>
       (body as { confirmation_id: string }).confirmation_id === "first"
         ? refusal(409, "second_confirmation_required", "Ask again", { confirmation_id: "second" })
-        : json(order, 201),
+        : json([order], 201),
     "GET /api/orders/o1/events": () => stream({ ...order, status: "DELIVERED" }),
   });
   openApp("/checkout");
