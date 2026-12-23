@@ -5,7 +5,7 @@ import { useCart } from "../cart";
 import type { ChatMessage } from "../types";
 import { button, field, muted } from "./ui";
 
-const bubble = "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm wrap-anywhere whitespace-pre-wrap";
+const bubble = "animate-rise max-w-[85%] rounded-2xl px-4 py-2.5 text-sm wrap-anywhere whitespace-pre-wrap";
 const fromGenie = `${bubble} self-start rounded-es-sm bg-sunken`;
 const fromUser = `${bubble} self-end rounded-ee-sm bg-brand text-on-brand`;
 
@@ -79,7 +79,7 @@ export function GenieChat() {
       </button>
       {open && (
         <section
-          className="fixed inset-0 z-30 flex flex-col overflow-hidden bg-surface sm:inset-auto sm:end-6 sm:bottom-20 sm:h-136 sm:max-h-[calc(100dvh-10rem)] sm:w-96 sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
+          className="fixed inset-0 z-30 flex animate-rise flex-col overflow-hidden bg-surface sm:inset-auto sm:end-6 sm:bottom-20 sm:h-136 sm:max-h-[calc(100dvh-10rem)] sm:w-96 sm:rounded-2xl sm:border sm:border-line sm:shadow-2xl"
           role="dialog"
           aria-label="Genie chat"
           onKeyDown={(event) => event.key === "Escape" && close()}
@@ -99,7 +99,16 @@ export function GenieChat() {
                 {message.content}
               </p>
             ))}
-            {waiting && <p className={muted}>Genie is thinking…</p>}
+            {waiting && (
+              <p className={muted}>
+                Genie is thinking
+                {[0, 1, 2].map((dot) => (
+                  <span key={dot} className="inline-block animate-steam" style={{ animationDelay: `${dot * 200}ms` }}>
+                    .
+                  </span>
+                ))}
+              </p>
+            )}
             {problem && (
               <div className="grid justify-items-start gap-3 text-sm">
                 <p>{problem}</p>

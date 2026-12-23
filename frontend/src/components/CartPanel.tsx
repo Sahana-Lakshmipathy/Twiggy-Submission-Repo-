@@ -27,7 +27,10 @@ export function CartPanel() {
       <button type="button" className={button.secondary} onClick={show}>
         <ShoppingBagIcon aria-hidden /> <span className="max-sm:sr-only">Cart</span>{" "}
         {count > 0 && (
-          <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-on-brand tabular-nums">
+          <span
+            key={count}
+            className="animate-pop rounded-full bg-brand px-2 py-0.5 text-xs text-on-brand tabular-nums"
+          >
             {count} <span className="sr-only">{count === 1 ? "item" : "items"}</span>
           </span>
         )}
@@ -35,7 +38,7 @@ export function CartPanel() {
       <dialog
         ref={drawer}
         aria-label="Cart"
-        className="ms-auto h-dvh max-h-none w-full max-w-md flex-col bg-surface text-ink backdrop:bg-black/50 open:flex sm:border-s sm:border-line"
+        className="ms-auto h-dvh max-h-none w-full max-w-md flex-col bg-surface text-ink backdrop:animate-fade backdrop:bg-black/50 open:flex open:animate-slide-in sm:border-s sm:border-line"
         onClick={(event) => event.target === drawer.current && close()}
         onClose={() => setOpen(false)}
       >

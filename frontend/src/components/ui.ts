@@ -1,7 +1,7 @@
 /** Tailwind classes shared by more than one screen. */
 
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition enabled:active:scale-97 [a]:active:scale-97 disabled:opacity-50";
 
 export const button = {
   primary: `${base} h-11 bg-brand px-5 text-on-brand enabled:hover:bg-brand/90 [a]:hover:bg-brand/90`,
