@@ -1,8 +1,10 @@
+from itertools import groupby
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.cart.models import MAX_QUANTITY, Cart, CartItem
-from app.cart.schemas import AddItemIn, CartLine, CartOut
+from app.cart.schemas import AddItemIn, CartLine, CartOut, RestaurantLines
 from app.catalogue.models import Dish, Restaurant
 from app.delivery.service import MAX_DELIVERY_KM, can_deliver, distance_km
 from app.errors import AppError, not_found
@@ -21,6 +23,24 @@ def load_cart(db: Session, profile: Profile, lock: bool = False) -> Cart:
 
 
 def view(cart: Cart, profile: Profile) -> CartOut:
+    restaurants = [_restaurant_lines(restaurant, items) for restaurant, items in by_restaurant(cart)]
+    total = sum(part.total for part in restaurants)
+    return CartOut(
+        restaurants=restaurants,
+        total=total,
+        budget=profile.budget,
+        over_budget=profile.budget is not None and total > profile.budget,
+    )
+
+
+def by_restaurant(cart: Cart) -> list[tuple[Restaurant, list[CartItem]]]:
+    """The items grouped by restaurant, always in the same order."""
+    items = sorted(cart.items, key=lambda item: (item.dish.restaurant_id, item.dish_id))
+    groups = [list(group) for _, group in groupby(items, key=lambda item: item.dish.restaurant_id)]
+    return [(group[0].dish.restaurant, group) for group in groups]
+
+
+def _restaurant_lines(restaurant: Restaurant, items: list[CartItem]) -> RestaurantLines:
     lines = [
         CartLine(
             dish_id=item.dish_id,
@@ -29,22 +49,14 @@ def view(cart: Cart, profile: Profile) -> CartOut:
             quantity=item.quantity,
             line_total=item.dish.price * item.quantity,
         )
-        for item in cart.items
+        for item in items
     ]
-    restaurant = restaurant_of(cart)
-    total = sum(line.line_total for line in lines)
-    return CartOut(
-        restaurant_id=restaurant and restaurant.id,
-        restaurant_name=restaurant and restaurant.name,
+    return RestaurantLines(
+        restaurant_id=restaurant.id,
+        restaurant_name=restaurant.name,
         items=lines,
-        total=total,
-        budget=profile.budget,
-        over_budget=profile.budget is not None and total > profile.budget,
+        total=sum(line.line_total for line in lines),
     )
-
-
-def restaurant_of(cart: Cart) -> Restaurant | None:
-    return cart.items[0].dish.restaurant if cart.items else None
 
 
 def ensure_orderable(dish: Dish, profile: Profile) -> None:
@@ -63,9 +75,6 @@ def add_item(db: Session, profile: Profile, data: AddItemIn) -> CartOut:
         raise not_found("Dish")
     ensure_orderable(dish, profile)
     cart = load_cart(db, profile, lock=True)
-    current = restaurant_of(cart)
-    if current and current.id != dish.restaurant_id:
-        raise AppError(409, "other_restaurant", f"Your cart holds dishes from {current.name}; clear it first")
     item = _find(cart, dish.id)
     if item is None:
         cart.items.append(CartItem(dish=dish, dish_id=dish.id, quantity=data.quantity))

@@ -20,10 +20,17 @@ class CartLine(BaseModel):
     line_total: int
 
 
-class CartOut(BaseModel):
-    restaurant_id: str | None
-    restaurant_name: str | None
+class RestaurantLines(BaseModel):
+    """The part of a cart that one restaurant cooks."""
+
+    restaurant_id: str
+    restaurant_name: str
     items: list[CartLine]
+    total: int
+
+
+class CartOut(BaseModel):
+    restaurants: list[RestaurantLines]
     total: int
     budget: int | None
     over_budget: bool
