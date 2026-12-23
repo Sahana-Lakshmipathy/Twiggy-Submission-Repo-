@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import { api } from "../api";
 import { LoadState } from "../components/LoadState";
-import { countItems, formatDay, formatPrice, plural, STATUS_LABELS } from "../format";
+import { FoodPhoto } from "../components/FoodPhoto";
+import { dishPhoto } from "../food";
+import { countItems, formatDay, formatPrice, isFinal, plural, STATUS_LABELS } from "../format";
 import { useLoad } from "../useLoad";
 
 export function OrdersPage() {
@@ -18,15 +20,16 @@ export function OrdersPage() {
           ) : (
             <ul className="rows" aria-label="Orders">
               {list.map((order) => (
-                <li key={order.id} className="row restaurant">
-                  <div className="row-text">
-                    <h3>
+                <li key={order.id} className="row">
+                  <FoodPhoto src={dishPhoto(order.items[0]?.name ?? "")} />
+                  <div>
+                    <h2>
                       <Link to={`/orders/${order.id}`}>{order.restaurant_name}</Link>
-                    </h3>
+                    </h2>
                     <p className="muted">
                       {formatDay(order.placed_at)} · {plural(countItems(order.items), "item")}
                     </p>
-                    <p>{STATUS_LABELS[order.status]}</p>
+                    <p className={isFinal(order.status) ? "badge" : "badge live"}>{STATUS_LABELS[order.status]}</p>
                   </div>
                   <span className="amount">{formatPrice(order.total)}</span>
                 </li>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { ApiError, api } from "../api";
 import { useCart } from "../cart";
 import { LoadState } from "../components/LoadState";
+import { OrderLines } from "../components/OrderLines";
 import { formatPrice, formatTime } from "../format";
 import type { Preview } from "../types";
 import { useLoad } from "../useLoad";
@@ -64,22 +65,9 @@ function Confirm({ preview, stale, onPreviewAgain }: ConfirmProps) {
   }
 
   return (
-    <section className="quote">
+    <section className="panel">
       <h2>{preview.restaurant_name}</h2>
-      <ul className="quote-lines">
-        {preview.items.map((item) => (
-          <li key={item.dish_id}>
-            <span>
-              {item.quantity} × {item.name}
-            </span>
-            <span className="amount">{formatPrice(item.line_total)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="cart-total">
-        <span>Total</span>
-        <span className="amount">{formatPrice(preview.total)}</span>
-      </p>
+      <OrderLines items={preview.items} total={preview.total} />
       <dl>
         <dt>Deliver to</dt>
         <dd>
