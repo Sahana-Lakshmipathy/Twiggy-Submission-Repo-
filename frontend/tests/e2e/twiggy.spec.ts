@@ -114,6 +114,24 @@ test("a menu shows why dishes are blocked, and two restaurants share a cart", as
   await expect(page.getByRole("button", { name: "Cart", exact: true })).toBeVisible();
 });
 
+test("moving to another city explains what can't be delivered and lets you go on", async ({ page }) => {
+  await openAs(page);
+  await addFirstDish(page);
+  await expect(page.getByRole("button", { name: "Cart 1 item" })).toBeVisible();
+  await page.goto("/profile");
+  await page.getByLabel("City").selectOption("Hyderabad");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText(/^Saved/)).toBeVisible();
+  await page.goto("/checkout");
+  await expect(page.getByRole("heading", { name: "Service unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /is too far away$/ })).toBeVisible();
+  await page.getByRole("button", { name: "Empty the cart" }).click();
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
+  await page.goto("/restaurants/R001");
+  await expect(page.getByRole("heading", { name: "Chaat Hub 1 is too far away" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Add / })).toHaveCount(0);
+});
+
 test("works on a phone without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openAs(page, { budget: 50 });

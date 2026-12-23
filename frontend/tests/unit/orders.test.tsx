@@ -92,6 +92,47 @@ test("an expired preview has to be checked again", async () => {
   expect(previews).toBe(2);
 });
 
+const problem = (dish_id: string, code: string) => ({ dish_id, code, message: "No" });
+
+test("checkout names the restaurant that is too far away and goes on without it", async () => {
+  const user = userEvent.setup();
+  let removed = false;
+  const { count } = fakeBackend({
+    "GET /api/cart": () => json(cartOfTwo),
+    "POST /api/orders/preview": () =>
+      removed ? json(preview) : refusal(422, "out_of_range", "No", { problems: [problem("D2", "out_of_range")] }),
+    "DELETE /api/cart/items/D2": () => {
+      removed = true;
+      return json(cartOfOne);
+    },
+  });
+  openApp("/checkout");
+  await screen.findByRole("heading", { name: "Some of your order is unavailable" });
+  screen.getByRole("heading", { name: "Chaat Hub is too far away" });
+  screen.getByText("It doesn't deliver to FC Road.");
+  expect(screen.queryByText(/Masala Dosa/)).toBeNull();
+  screen.getByRole("link", { name: "Change address" });
+  await user.click(screen.getByRole("button", { name: "Remove these and continue" }));
+  await screen.findByRole("button", { name: "Place order" });
+  expect(count("DELETE /api/cart/items/D1")).toBe(0);
+});
+
+test("checkout says when nothing in the cart can be ordered", async () => {
+  const user = userEvent.setup();
+  fakeBackend({
+    "GET /api/cart": () => json(cartOfOne),
+    "POST /api/orders/preview": () =>
+      refusal(409, "restaurant_closed", "No", { problems: [problem("D1", "restaurant_closed")] }),
+    "DELETE /api/cart/items/D1": () => json(emptyCart),
+  });
+  openApp("/checkout");
+  await screen.findByRole("heading", { name: "Service unavailable" });
+  screen.getByRole("heading", { name: "Dosa House is closed" });
+  expect(screen.queryByRole("link", { name: "Change address" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Empty the cart" }));
+  await screen.findByText(/Your cart is empty/);
+});
+
 test("an order can be cancelled while the restaurant hasn't started", async () => {
   const user = userEvent.setup();
   const cancelled = {
