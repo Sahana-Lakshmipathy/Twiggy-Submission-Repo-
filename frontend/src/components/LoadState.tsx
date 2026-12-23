@@ -23,9 +23,9 @@ export function LoadState<T>({ of, label, children }: Props<T>) {
     return (
       <div className="skeleton" role="status">
         <span className="visually-hidden">{label}</span>
-        <i />
-        <i />
-        <i />
+        {Array.from({ length: 6 }, (_, i) => (
+          <i key={i} />
+        ))}
       </div>
     );
   }

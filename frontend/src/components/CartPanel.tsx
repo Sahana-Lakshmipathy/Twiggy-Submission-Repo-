@@ -1,7 +1,10 @@
+import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useCart } from "../cart";
+import { dishPhoto } from "../food";
 import { countItems, formatPrice, plural } from "../format";
+import { FoodPhoto } from "./FoodPhoto";
 import { Stepper } from "./Stepper";
 
 /** Beside the page on wide screens; a bar that opens into a sheet on narrow ones. */
@@ -20,7 +23,12 @@ export function CartPanel() {
       <div className="cart-body">
         <h2>Your cart</h2>
         {!cart && <p className="muted">Loading your cart…</p>}
-        {cart && count === 0 && <p className="muted">Nothing here yet. Add a dish and it shows up here.</p>}
+        {cart && count === 0 && (
+          <div className="cart-empty">
+            <ShoppingBag aria-hidden />
+            <p className="muted">Nothing here yet. Add a dish and it shows up here.</p>
+          </div>
+        )}
         {cart && count > 0 && (
           <>
             <p className="cart-from">
@@ -29,13 +37,14 @@ export function CartPanel() {
             <ul className="cart-lines">
               {cart.items.map((item) => (
                 <li key={item.dish_id}>
+                  <FoodPhoto src={dishPhoto(item.name)} />
                   <span>{item.name}</span>
                   <Stepper dishId={item.dish_id} name={item.name} quantity={item.quantity} />
                   <span className="amount">{formatPrice(item.line_total)}</span>
                 </li>
               ))}
             </ul>
-            <p className="cart-total">
+            <p className="total">
               <span>Total</span>
               <span className="amount">{formatPrice(cart.total)}</span>
             </p>
