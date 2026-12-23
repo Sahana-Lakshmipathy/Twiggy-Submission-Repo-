@@ -65,7 +65,8 @@ class Shopper:
     def order(self, dish: dict, quantity: int = 1) -> dict:
         self.add(dish, quantity)
         preview = self.call("POST", "/api/orders/preview")
-        return self.call("POST", "/api/orders", 201, json={"confirmation_id": preview["confirmation_id"]})
+        [order] = self.call("POST", "/api/orders", 201, json={"confirmation_id": preview["confirmation_id"]})
+        return order
 
 
 @pytest.fixture
@@ -90,6 +91,12 @@ def pick(city="Bengaluru", is_open=True, where=lambda dish: True) -> dict:
         and RESTAURANTS[d["restaurant_id"]]["is_open"] == is_open
         and where(d)
     )
+
+
+def pick_two_restaurants(**kwargs) -> tuple[dict, dict]:
+    """A dish from each of two open restaurants, in restaurant order."""
+    first = pick(**kwargs)
+    return first, pick(where=lambda d: d["restaurant_id"] > first["restaurant_id"], **kwargs)
 
 
 def signup_body() -> dict:

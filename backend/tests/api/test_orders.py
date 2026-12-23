@@ -10,11 +10,11 @@ from app.auth.service import find_account
 from app.catalogue.models import Restaurant
 from app.orders.models import Order, OrderPreview
 from app.orders.stream import order_events
-from tests.api.conftest import pick
+from tests.api.conftest import pick, pick_two_restaurants
 
 
-def place(user, confirmation_id, status=201):
-    return user.call("POST", "/api/orders", status, json={"confirmation_id": confirmation_id})
+def place(user, confirmation_id):
+    return user.call("POST", "/api/orders", 201, json={"confirmation_id": confirmation_id})
 
 
 def refuse(user, confirmation_id, code):
@@ -37,16 +37,45 @@ def test_preview_then_place(shopper):
     user.add(dish, 2)
     preview = user.call("POST", "/api/orders/preview")
     assert preview["total"] == 2 * dish["price"] and preview["address"] == "Bengaluru city centre"
-    assert preview["eta_minutes"] > dish["prep_minutes"] and preview["second_yes_for"] == []
+    assert preview["deliveries"][0]["eta_minutes"] > dish["prep_minutes"] and preview["second_yes_for"] == []
     assert user.call("GET", "/api/orders") == []  # a preview orders nothing
 
-    order = place(user, preview["confirmation_id"])
+    [order] = place(user, preview["confirmation_id"])
     assert (order["status"], order["total"]) == ("PLACED", preview["total"])
     assert order["items"][0]["name"] == dish["name"]
-    assert user.call("GET", "/api/cart")["items"] == []
+    assert user.call("GET", "/api/cart")["restaurants"] == []
     assert [o["id"] for o in user.call("GET", "/api/orders")] == [order["id"]]
     user.add(dish, 2)
     refuse(user, preview["confirmation_id"], "confirmation_used")
+
+
+def test_each_restaurant_gets_its_own_order(shopper):
+    user = shopper()
+    first, second = pick_two_restaurants()
+    user.add(second)
+    user.add(first)
+    preview = user.call("POST", "/api/orders/preview")
+    assert preview["total"] == first["price"] + second["price"]
+    orders = place(user, preview["confirmation_id"])
+    for dish, delivery, order in zip((first, second), preview["deliveries"], orders, strict=True):
+        assert order["restaurant_id"] == delivery["restaurant_id"] == dish["restaurant_id"]
+        assert order["eta_minutes"] == delivery["eta_minutes"]
+        assert ([i["dish_id"] for i in order["items"]], order["total"]) == ([dish["id"]], dish["price"])
+
+    user.call("POST", f"/api/orders/{orders[0]['id']}/cancel")
+    assert [o["status"] for o in user.call("GET", "/api/orders")] == ["CANCELLED", "PLACED"]
+
+
+def test_splitting_across_restaurants_does_not_avoid_the_second_yes(shopper):
+    first, second = pick_two_restaurants()
+    user = shopper(budget=first["price"] + second["price"] - 1)
+    user.add(first)
+    user.add(second)
+    preview = user.call("POST", "/api/orders/preview")
+    assert "budget" in preview["second_yes_for"][0]
+    again = refuse(user, preview["confirmation_id"], "second_confirmation_required")
+    assert user.call("GET", "/api/orders") == []
+    assert len(place(user, again["confirmation_id"])) == 2
 
 
 def test_place_needs_a_real_confirmation_id(shopper, db):
@@ -115,7 +144,7 @@ def test_large_orders_need_two_yeses(shopper):
     again = refuse(user, preview["confirmation_id"], "second_confirmation_required")
     assert user.call("GET", "/api/orders") == []
     refuse(user, preview["confirmation_id"], "confirmation_used")
-    assert place(user, again["confirmation_id"])["total"] == preview["total"]
+    assert place(user, again["confirmation_id"])[0]["total"] == preview["total"]
 
 
 def test_over_budget_orders_need_two_yeses(shopper):
