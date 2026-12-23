@@ -1,16 +1,17 @@
 import { CaretDownIcon, ClockIcon, MagnifyingGlassIcon, MapPinIcon } from "@phosphor-icons/react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { DishCard, Rating } from "../components/DishCard";
 import { FoodPhoto } from "../components/FoodPhoto";
 import { LoadState } from "../components/LoadState";
+import { MoreOnScroll } from "../components/MoreOnScroll";
 import { button, cardGrid, link, muted } from "../components/ui";
 import { cuisinePhoto } from "../food";
 import { formatPrice, plural } from "../format";
 import { ALLERGENS, CUISINES, DIETS, type Profile, type RestaurantMatch } from "../types";
-import { useLoad } from "../useLoad";
+import { PAGE_SIZE, type Pages, usePages } from "../usePages";
 
 const PRICES = [150, 200, 300, 500];
 const ETAS = [30, 45, 60];
@@ -189,7 +190,7 @@ function Filter({ label, value, any = "Any", onChange, children }: FilterProps) 
 
 /** Translates the page's URL into the backend's filters. */
 export function toFilters(params: URLSearchParams, forRestaurants: boolean): URLSearchParams {
-  const filters = new URLSearchParams({ limit: "30" });
+  const filters = new URLSearchParams({ limit: String(PAGE_SIZE) });
   for (const name of ["q", "cuisine", "max_price", "max_eta", "min_rating", "sort"]) {
     const value = params.get(name);
     if (value) filters.set(name, value);
@@ -199,40 +200,50 @@ export function toFilters(params: URLSearchParams, forRestaurants: boolean): URL
   return filters;
 }
 
+/** The filters for one page of results. */
+function pageOf(filters: URLSearchParams, offset: number): URLSearchParams {
+  const page = new URLSearchParams(filters);
+  if (offset > 0) page.set("offset", String(offset));
+  return page;
+}
+
 function Dishes({ params }: { params: URLSearchParams }) {
   const filters = toFilters(params, false);
-  const dishes = useLoad(`dishes?${filters}`, (signal) => api.dishes(filters, signal));
+  const dishes = usePages(`dishes?${filters}`, (offset, signal) => api.dishes(pageOf(filters, offset), signal));
   return (
-    <LoadState of={dishes} label="Finding dishes">
-      {(found) =>
-        found.length === 0 ? (
-          <NothingFound />
-        ) : (
-          <ul className={cardGrid} aria-label="Dishes">
-            {found.map((dish) => (
-              <DishCard key={dish.id} dish={dish} restaurantName={dish.restaurant_name} etaMinutes={dish.eta_minutes} />
-            ))}
-          </ul>
-        )
-      }
-    </LoadState>
+    <Results of={dishes} noun="dishes">
+      {(dish) => (
+        <DishCard key={dish.id} dish={dish} restaurantName={dish.restaurant_name} etaMinutes={dish.eta_minutes} />
+      )}
+    </Results>
   );
 }
 
 function Restaurants({ params }: { params: URLSearchParams }) {
   const filters = toFilters(params, true);
-  const restaurants = useLoad(`restaurants?${filters}`, (signal) => api.restaurants(filters, signal));
+  const restaurants = usePages(`restaurants?${filters}`, (offset, signal) =>
+    api.restaurants(pageOf(filters, offset), signal),
+  );
   return (
-    <LoadState of={restaurants} label="Finding restaurants">
+    <Results of={restaurants} noun="restaurants">
+      {(restaurant) => <RestaurantCard key={restaurant.id} restaurant={restaurant} />}
+    </Results>
+  );
+}
+
+function Results<T>({ of, noun, children }: { of: Pages<T>; noun: string; children: (item: T) => ReactNode }) {
+  return (
+    <LoadState of={of} label={`Finding ${noun}`}>
       {(found) =>
         found.length === 0 ? (
           <NothingFound />
         ) : (
-          <ul className={cardGrid} aria-label="Restaurants">
-            {found.map((restaurant) => (
-              <RestaurantCard key={restaurant.id} restaurant={restaurant} />
-            ))}
-          </ul>
+          <>
+            <ul className={`${cardGrid} stagger`} aria-label={noun}>
+              {found.map(children)}
+            </ul>
+            <MoreOnScroll of={of} noun={noun} />
+          </>
         )
       }
     </LoadState>
