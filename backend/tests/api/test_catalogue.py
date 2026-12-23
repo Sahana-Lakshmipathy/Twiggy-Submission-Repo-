@@ -90,7 +90,7 @@ def test_menu_hides_or_explains_blocked_dishes(shopper):
     user = shopper(diet="veg", allergens=["gluten"])
     menu = user.call("GET", "/api/restaurants/R001/menu")
     everything = user.call("GET", "/api/restaurants/R001/menu", params={"include_blocked": True})
-    assert menu["restaurant"]["id"] == "R001" and len(everything["dishes"]) == 25
+    assert menu["restaurant"]["id"] == "R001" and menu["in_range"] and len(everything["dishes"]) == 25
     assert menu["dishes"] == [d for d in everything["dishes"] if not d["blocked_by"]]
     assert all(d["veg_type"] == "veg" and "gluten" not in d["allergens"] for d in menu["dishes"])
     user.fails("GET", "/api/restaurants/R999/menu", 404, "not_found")
@@ -109,6 +109,7 @@ def test_far_away_restaurants_are_not_offered(shopper):
     user = shopper()
     user.call("PUT", "/api/profile", json={"diet": "nonveg", "city": "Bengaluru", "lat": 13.5, "lng": 77.6})
     assert user.call("GET", "/api/restaurants") == []
+    assert not user.call("GET", "/api/restaurants/R001/menu")["in_range"]
     error = user.fails("POST", "/api/cart/items", 422, "out_of_range", json={"dish_id": pick()["id"]})
     assert "20 km" in error["message"]
 

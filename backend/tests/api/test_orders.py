@@ -108,6 +108,22 @@ def test_changes_after_the_preview_void_it(shopper):
     refuse(user, second, "cart_changed")
 
 
+def test_moving_away_lists_every_dish_that_cannot_come(shopper):
+    user = shopper()
+    dishes = pick_two_restaurants()
+    for dish in dishes:
+        user.add(dish)
+    user.call("PUT", "/api/profile", json={"diet": "nonveg", "city": "Hyderabad"})
+    nearby = pick(city="Hyderabad")
+    user.add(nearby)
+    error = user.fails("POST", "/api/orders/preview", 422, "out_of_range")
+    assert {(p["dish_id"], p["code"]) for p in error["problems"]} == {(d["id"], "out_of_range") for d in dishes}
+
+    for dish in dishes:
+        user.call("DELETE", f"/api/cart/items/{dish['id']}")
+    assert user.call("POST", "/api/orders/preview")["total"] == nearby["price"]
+
+
 def test_new_allergy_blocks_checkout(shopper):
     dish = pick(where=lambda d: "dairy" in d["allergens"])
     user = shopper()
