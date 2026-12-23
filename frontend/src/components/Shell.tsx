@@ -57,12 +57,7 @@ function CartNotice() {
     <div role="status" className="notice-area">
       {notice && (
         <div className="notice">
-          <span>{notice.message}</span>
-          {notice.action && (
-            <button type="button" onClick={notice.action.run}>
-              {notice.action.label}
-            </button>
-          )}
+          <span>{notice}</span>
           <button type="button" className="quiet" onClick={dismissNotice}>
             Dismiss
           </button>

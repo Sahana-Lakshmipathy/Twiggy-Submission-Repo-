@@ -2,7 +2,7 @@ import { Clock, Flame, Plus, Star } from "lucide-react";
 import { Link } from "react-router";
 import { useCart } from "../cart";
 import { dishPhoto } from "../food";
-import { formatPrice } from "../format";
+import { cartItems, formatPrice } from "../format";
 import { ALLERGENS, type Dish } from "../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { Stepper } from "./Stepper";
@@ -57,7 +57,7 @@ export function DishCard({ dish, restaurantName, etaMinutes, blockedBy = [] }: P
 
 function AddButton({ dish }: { dish: Dish }) {
   const { cart, add, isPending } = useCart();
-  const line = cart?.items.find((item) => item.dish_id === dish.id);
+  const line = cart && cartItems(cart).find((item) => item.dish_id === dish.id);
   if (line) return <Stepper dishId={dish.id} name={dish.name} quantity={line.quantity} />;
   const pending = isPending(dish.id);
   return (
