@@ -5,7 +5,7 @@ Who the user is as an eater: diet, allergens, delivery address and default budge
 | Route | Input | Output |
 | --- | --- | --- |
 | `GET /api/profile` | | the profile |
-| `PUT /api/profile` | the full profile | the saved profile |
+| `PUT /api/profile` | the full profile | the saved profile; the first call creates it |
 
 | Field | Rule |
 | --- | --- |
@@ -21,4 +21,5 @@ Who the user is as an eater: diet, allergens, delivery address and default budge
 - An allergen the dataset does not label, such as sesame, is refused with 422. Accepting it would promise a check we
   cannot make.
 - `lat` and `lng` come together or not at all.
+- A new account has no profile, and `GET` answers `409 profile_needed` until it is saved once.
 - `PUT` replaces everything, so the whole profile is validated each time.

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.auth.dependencies import CurrentProfile
+from app.auth.dependencies import CurrentAccount, CurrentProfile
 from app.db import Db
 from app.profile import service
 from app.profile.schemas import ProfileIn, ProfileOut
@@ -14,5 +14,5 @@ def read_profile(profile: CurrentProfile) -> ProfileOut:
 
 
 @router.put("")
-def replace_profile(data: ProfileIn, profile: CurrentProfile, db: Db) -> ProfileOut:
-    return service.replace_profile(db, profile, data)
+def save_profile(data: ProfileIn, account: CurrentAccount, db: Db) -> ProfileOut:
+    return service.save_profile(db, account.user_id, data)
