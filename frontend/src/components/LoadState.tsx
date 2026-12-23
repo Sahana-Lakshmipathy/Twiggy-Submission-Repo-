@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Loaded } from "../useLoad";
-import { alert, button, cardGrid } from "./ui";
+import { Loader } from "./Loader";
+import { alert, button } from "./ui";
 
 interface Props<T> {
   of: Loaded<T>;
@@ -8,7 +9,7 @@ interface Props<T> {
   children: (data: T) => ReactNode;
 }
 
-/** Shows a skeleton, an error with a retry, or the data (dimmed while newer data loads). */
+/** Shows the loader, an error with a retry, or the data (dimmed while newer data loads). */
 export function LoadState<T>({ of, label, children }: Props<T>) {
   if (of.error && !of.loading) {
     return (
@@ -22,11 +23,8 @@ export function LoadState<T>({ of, label, children }: Props<T>) {
   }
   if (of.data === undefined) {
     return (
-      <div className={cardGrid} role="status">
-        <span className="sr-only">{label}</span>
-        {Array.from({ length: 8 }, (_, i) => (
-          <span key={i} className="h-72 animate-pulse rounded-xl bg-sunken" />
-        ))}
+      <div className="grid min-h-80 place-content-center" data-loading>
+        <Loader label={label} />
       </div>
     );
   }
