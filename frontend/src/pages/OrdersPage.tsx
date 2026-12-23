@@ -1,7 +1,9 @@
+import { CaretRightIcon } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { api } from "../api";
 import { LoadState } from "../components/LoadState";
 import { FoodPhoto } from "../components/FoodPhoto";
+import { amount, link, muted } from "../components/ui";
 import { dishPhoto } from "../food";
 import { countItems, formatDay, formatPrice, isFinal, plural, STATUS_LABELS } from "../format";
 import { useLoad } from "../useLoad";
@@ -14,24 +16,33 @@ export function OrdersPage() {
       <LoadState of={orders} label="Loading your orders">
         {(list) =>
           list.length === 0 ? (
-            <p className="empty">
-              No orders yet. <Link to="/">Find something to eat</Link>
+            <p className={muted}>
+              No orders yet.{" "}
+              <Link to="/" className={link}>
+                Find something to eat
+              </Link>
             </p>
           ) : (
-            <ul className="rows" aria-label="Orders">
+            <ul className="divide-y divide-line rounded-xl border border-line bg-surface" aria-label="Orders">
               {list.map((order) => (
-                <li key={order.id} className="row">
-                  <FoodPhoto src={dishPhoto(order.items[0]?.name ?? "")} />
-                  <div>
-                    <h2>
-                      <Link to={`/orders/${order.id}`}>{order.restaurant_name}</Link>
+                <li key={order.id} className="relative flex items-center gap-4 p-4 hover:bg-sunken sm:px-5">
+                  <FoodPhoto src={dishPhoto(order.items[0]?.name ?? "")} className="size-16 rounded-lg" />
+                  <div className="grid min-w-0 flex-1 gap-1">
+                    <h2 className="text-base">
+                      <Link to={`/orders/${order.id}`} className="after:absolute after:inset-0">
+                        {order.restaurant_name}
+                      </Link>
                     </h2>
-                    <p className="muted">
+                    <p className={muted}>
                       {formatDay(order.placed_at)} · {plural(countItems(order.items), "item")}
                     </p>
-                    <p className={isFinal(order.status) ? "badge" : "badge live"}>{STATUS_LABELS[order.status]}</p>
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <span className={`size-2 rounded-full ${isFinal(order.status) ? "bg-muted" : "bg-brand"}`} />
+                      {STATUS_LABELS[order.status]}
+                    </p>
                   </div>
-                  <span className="amount">{formatPrice(order.total)}</span>
+                  <span className={amount}>{formatPrice(order.total)}</span>
+                  <CaretRightIcon size={16} className="text-muted" aria-hidden />
                 </li>
               ))}
             </ul>

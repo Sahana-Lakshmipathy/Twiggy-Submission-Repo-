@@ -1,7 +1,9 @@
+import { ArrowLeftIcon, CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api";
 import { OrderLines, Total } from "../components/OrderLines";
+import { alert, button, muted, panel } from "../components/ui";
 import { canCancel, formatTime, isFinal, STATUS_LABELS } from "../format";
 import { useOrderTracking } from "../tracking";
 import type { Order, Status } from "../types";
@@ -15,8 +17,11 @@ export function OrderPage() {
 
   if (!order) {
     return error ? (
-      <p className="problem" role="alert">
-        {error.message} <Link to="/orders">See all orders</Link>
+      <p className={alert} role="alert">
+        {error.message}{" "}
+        <Link to="/orders" className="underline">
+          See all orders
+        </Link>
       </p>
     ) : (
       <p role="status">Loading your order…</p>
@@ -36,29 +41,36 @@ export function OrderPage() {
 
   return (
     <>
-      <p>
-        <Link to="/orders">All orders</Link>
-      </p>
-      <h1 aria-live="polite">{STATUS_LABELS[order.status]}</h1>
-      <p className="lede">
-        {order.restaurant_name} to {order.address}
-        {!isFinal(order.status) && `, about ${order.eta_minutes} min in all`}
-      </p>
-      {error && <p className="warning">Live updates paused. Reconnecting…</p>}
-      <div className="order">
-        <section className="panel" aria-label="Progress">
+      <Link to="/orders" className={`${muted} flex items-center gap-2 justify-self-start hover:text-ink`}>
+        <ArrowLeftIcon size={16} aria-hidden /> All orders
+      </Link>
+      <div className="grid gap-2">
+        <h1 aria-live="polite">{STATUS_LABELS[order.status]}</h1>
+        <p className="text-muted">
+          {order.restaurant_name} to {order.address}
+          {!isFinal(order.status) && `, about ${order.eta_minutes} min in all`}
+        </p>
+      </div>
+      {error && <p className={alert}>Live updates paused. Reconnecting…</p>}
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.4fr]">
+        <section className={panel} aria-label="Progress">
           <Timeline order={order} />
         </section>
-        <section className="panel" aria-label="Items">
+        <section className={`${panel} grid gap-5`} aria-label="Items">
           <OrderLines items={order.items} />
           <Total amount={order.total} />
           {problem && (
-            <p className="warning" role="alert">
+            <p className={alert} role="alert">
               {problem}
             </p>
           )}
           {canCancel(order.status) && (
-            <button type="button" className="danger" disabled={cancelling} onClick={() => void cancel(order.id)}>
+            <button
+              type="button"
+              className={`${button.danger} justify-self-start`}
+              disabled={cancelling}
+              onClick={() => void cancel(order.id)}
+            >
               {cancelling ? "Cancelling…" : "Cancel order"}
             </button>
           )}
@@ -72,13 +84,28 @@ function Timeline({ order }: { order: Order }) {
   const times = new Map(order.events.map((event) => [event.status, event.at]));
   const steps = order.status === "CANCELLED" ? order.events.map((event) => event.status) : STEPS;
   return (
-    <ol className="timeline">
+    <ol>
       {steps.map((status) => {
         const at = times.get(status);
+        const isCurrent = status === order.status;
         return (
-          <li key={status} className={at ? "done" : ""} aria-current={status === order.status ? "step" : undefined}>
-            <span>{STATUS_LABELS[status]}</span>
-            {at && <time dateTime={at}>{formatTime(at)}</time>}
+          <li key={status} className="group flex gap-4" aria-current={isCurrent ? "step" : undefined}>
+            <span className="flex flex-col items-center" aria-hidden>
+              <span
+                className={`grid size-6 place-items-center rounded-full border-2 ${at ? "border-brand bg-brand text-on-brand" : "border-line"}`}
+              >
+                {at && <CheckIcon size={12} weight="bold" />}
+              </span>
+              <span className={`min-h-6 w-0.5 flex-1 group-last:hidden ${at && !isCurrent ? "bg-brand" : "bg-line"}`} />
+            </span>
+            <span className={`flex flex-1 justify-between gap-3 pb-6 group-last:pb-0 ${at ? "" : "text-muted"}`}>
+              <span className={isCurrent ? "font-semibold" : ""}>{STATUS_LABELS[status]}</span>
+              {at && (
+                <time dateTime={at} className={`${muted} whitespace-nowrap`}>
+                  {formatTime(at)}
+                </time>
+              )}
+            </span>
           </li>
         );
       })}
