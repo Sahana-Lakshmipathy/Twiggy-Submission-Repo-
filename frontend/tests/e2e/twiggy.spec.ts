@@ -99,6 +99,8 @@ test("a menu shows why dishes are blocked, and two restaurants share a cart", as
   await addFirstDish(page);
   await expect(page.getByRole("button", { name: "Cart 1 item" })).toBeVisible();
 
+  await page.getByRole("link", { name: "Orders" }).click(); // in the header, without opening the profile menu
+  await expect(page.getByText("No orders yet")).toBeVisible();
   await page.goto("/restaurants/R007");
   await expect(page.getByText("cooked fresh.")).toBeVisible();
   await expect(page.getByText("only we are open")).toHaveCount(0);

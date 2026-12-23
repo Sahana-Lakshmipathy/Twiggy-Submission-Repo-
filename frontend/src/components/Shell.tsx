@@ -74,7 +74,7 @@ export function Shell() {
   );
 }
 
-/** A tab bar at the bottom of phones. Wide screens keep only Browse, because the profile menu has the rest. */
+/** A tab bar at the bottom of phones. On wide screens Profile is only in the profile menu. */
 function MainNav() {
   return (
     <nav
@@ -86,7 +86,7 @@ function MainNav() {
           key={to}
           to={to}
           end={to === "/"}
-          className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted not-first:sm:hidden hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:text-ink max-sm:h-16 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:bg-transparent! max-sm:text-xs max-sm:aria-[current=page]:text-brand"
+          className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted last:sm:hidden hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:text-ink max-sm:h-16 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:bg-transparent! max-sm:text-xs max-sm:aria-[current=page]:text-brand"
         >
           <Icon aria-hidden /> {label}
         </NavLink>
