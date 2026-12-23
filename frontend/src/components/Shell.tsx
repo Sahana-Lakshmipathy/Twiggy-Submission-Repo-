@@ -1,4 +1,4 @@
-import { ForkKnifeIcon, type Icon, MapPinIcon, ReceiptIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
+import { ForkKnifeIcon, type Icon, MapPinIcon, ReceiptIcon, UserIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 import { useAuth } from "../auth";
@@ -7,8 +7,7 @@ import { Brand } from "./Brand";
 import { CartPanel } from "./CartPanel";
 import { Doodles } from "./Doodles";
 import { GenieChat } from "./GenieChat";
-import { ThemeToggle } from "./ThemeToggle";
-import { button } from "./ui";
+import { ProfileMenu } from "./ProfileMenu";
 
 const PAGES: { to: string; label: string; Icon: Icon }[] = [
   { to: "/", label: "Browse", Icon: ForkKnifeIcon },
@@ -18,7 +17,7 @@ const PAGES: { to: string; label: string; Icon: Icon }[] = [
 
 /** Header with the cart, the current page, and the chat above everything. */
 export function Shell() {
-  const { logout, profile } = useAuth();
+  const { profile } = useAuth();
   const { pathname } = useLocation();
   const isGoingBack = useNavigationType() === "POP";
   useEffect(() => {
@@ -46,11 +45,8 @@ export function Shell() {
             </Link>
           )}
           <span className="ms-auto lg:hidden" />
-          <ThemeToggle />
-          <button type="button" className={button.icon} aria-label="Log out" title="Log out" onClick={logout}>
-            <SignOutIcon aria-hidden />
-          </button>
           <CartPanel />
+          <ProfileMenu />
         </div>
       </header>
       <div className="relative isolate">
@@ -78,7 +74,7 @@ export function Shell() {
   );
 }
 
-/** In the header on wide screens, and a tab bar at the bottom of phones. */
+/** A tab bar at the bottom of phones. Wide screens keep only Browse, because the profile menu has the rest. */
 function MainNav() {
   return (
     <nav
@@ -90,7 +86,7 @@ function MainNav() {
           key={to}
           to={to}
           end={to === "/"}
-          className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:text-ink max-sm:h-16 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:bg-transparent! max-sm:text-xs max-sm:aria-[current=page]:text-brand"
+          className="flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted not-first:sm:hidden hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:text-ink max-sm:h-16 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-1 max-sm:bg-transparent! max-sm:text-xs max-sm:aria-[current=page]:text-brand"
         >
           <Icon aria-hidden /> {label}
         </NavLink>

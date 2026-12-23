@@ -27,9 +27,10 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 | `/profile` | edit the profile |
 | `/credits` | who took the food photos, and their licences |
 
-The header's cart button opens the cart in a drawer on every signed-in screen. On a phone the main links move to a tab
-bar at the bottom. The Genie chat floats over every screen. The theme button starts from the system's theme and
-remembers the choice. Dishes and restaurants load 12 at a time as you scroll.
+The header's cart button opens the cart in a drawer on every signed-in screen. The profile icon beside it opens a menu
+with the profile, orders, theme and log out. Phones also have a tab bar at the bottom. The Genie chat floats over
+every screen. The theme button starts from the system's theme and remembers the choice. Dishes and restaurants load 12
+at a time as you scroll.
 
 ## How it fits together
 
