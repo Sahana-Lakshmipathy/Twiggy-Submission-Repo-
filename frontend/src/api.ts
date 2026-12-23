@@ -1,4 +1,14 @@
-import type { Cart, DishMatch, Menu, Order, Preview, Profile, ProfileInput, RestaurantMatch } from "./types";
+import type {
+  Cart,
+  ChatMessage,
+  DishMatch,
+  Menu,
+  Order,
+  Preview,
+  Profile,
+  ProfileInput,
+  RestaurantMatch,
+} from "./types";
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8001";
 
@@ -66,8 +76,8 @@ interface Token {
 }
 
 export const api = {
-  signup: (username: string, password: string, profile: ProfileInput) =>
-    call<Token>("POST", "/api/auth/signup", { username, password, profile }),
+  signup: (username: string, email: string, password: string) =>
+    call<Token>("POST", "/api/auth/signup", { username, email, password }),
   login: (username: string, password: string) => call<Token>("POST", "/api/auth/login", { username, password }),
   logout: () => call<void>("POST", "/api/auth/logout"),
 
@@ -96,4 +106,7 @@ export const api = {
   placeOrder: (confirmationId: string) => call<Order>("POST", "/api/orders", { confirmation_id: confirmationId }),
   orders: (signal?: AbortSignal) => call<Order[]>("GET", "/api/orders", undefined, signal),
   cancelOrder: (id: string) => call<Order>("POST", `/api/orders/${id}/cancel`),
+
+  /** The whole conversation in, the next reply out. The backend does not have this route yet. */
+  chat: (messages: ChatMessage[]) => call<{ reply: string }>("POST", "/api/chat", { messages }),
 };

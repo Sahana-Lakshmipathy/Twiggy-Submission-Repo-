@@ -5,6 +5,8 @@ export interface Loaded<T> {
   error: Error | undefined;
   loading: boolean;
   reload: () => void;
+  /** Shows data that a save returned, without loading it again. */
+  replace: (data: T) => void;
 }
 
 /**
@@ -29,5 +31,11 @@ export function useLoad<T>(key: string | null, load: (signal: AbortSignal) => Pr
   }, [request]);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return { data: state.data, error: state.error, loading: request !== null && state.settled !== request, reload };
+  return {
+    data: state.data,
+    error: state.error,
+    loading: request !== null && state.settled !== request,
+    reload,
+    replace: (data) => setState({ data, settled: request ?? undefined }),
+  };
 }
