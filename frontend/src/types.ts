@@ -82,6 +82,8 @@ export interface DishMatch extends Dish {
 
 export interface Menu {
   restaurant: Restaurant;
+  /** Whether it delivers to the user's address. */
+  in_range: boolean;
   dishes: (Dish & { blocked_by: string[] })[];
 }
 
@@ -121,6 +123,15 @@ export interface Preview {
   total: number;
   address: string;
   second_yes_for: string[];
+}
+
+export type UnavailableCode = "out_of_range" | "restaurant_closed" | "dish_blocked";
+
+/** A dish in the cart that can't be ordered any more. */
+export interface CartProblem {
+  dish_id: string;
+  code: UnavailableCode;
+  message: string;
 }
 
 export interface ChatMessage {
