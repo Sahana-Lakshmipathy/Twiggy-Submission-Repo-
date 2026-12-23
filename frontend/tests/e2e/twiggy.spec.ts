@@ -35,11 +35,14 @@ test("sign up, get started, change the profile, log out and back in", async ({ p
   await page.getByRole("button", { name: "Start ordering" }).click();
   await expect(page.getByText("Jain food in Pune, nothing with peanut")).toBeVisible();
 
+  const openMenu = () => page.getByRole("button", { name: "Your account" }).click();
+  await openMenu();
   await page.getByRole("link", { name: "Profile" }).click();
   await page.getByLabel("Soy").check();
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText(/^Saved/)).toBeVisible();
 
+  await openMenu();
   await page.getByRole("button", { name: "Log out" }).click();
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password", { exact: true }).fill("correct horse");
