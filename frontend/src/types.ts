@@ -93,24 +93,33 @@ export interface CartLine {
   line_total: number;
 }
 
-export interface Cart {
-  restaurant_id: string | null;
-  restaurant_name: string | null;
+/** The part of a cart that one restaurant cooks. */
+export interface RestaurantLines {
+  restaurant_id: string;
+  restaurant_name: string;
   items: CartLine[];
+  total: number;
+}
+
+export interface Cart {
+  restaurants: RestaurantLines[];
   total: number;
   budget: number | null;
   over_budget: boolean;
 }
 
+/** One restaurant's part of the cart. Placing it makes one order. */
+export interface Delivery extends RestaurantLines {
+  distance_km: number;
+  eta_minutes: number;
+}
+
 export interface Preview {
   confirmation_id: string;
   expires_at: string;
-  restaurant_name: string;
-  items: CartLine[];
+  deliveries: Delivery[];
   total: number;
   address: string;
-  distance_km: number;
-  eta_minutes: number;
   second_yes_for: string[];
 }
 

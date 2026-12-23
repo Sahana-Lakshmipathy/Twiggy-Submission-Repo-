@@ -103,7 +103,7 @@ export const api = {
   clearCart: () => call<Cart>("DELETE", "/api/cart"),
 
   preview: (signal?: AbortSignal) => call<Preview>("POST", "/api/orders/preview", undefined, signal),
-  placeOrder: (confirmationId: string) => call<Order>("POST", "/api/orders", { confirmation_id: confirmationId }),
+  placeOrder: (confirmationId: string) => call<Order[]>("POST", "/api/orders", { confirmation_id: confirmationId }),
   orders: (signal?: AbortSignal) => call<Order[]>("GET", "/api/orders", undefined, signal),
   cancelOrder: (id: string) => call<Order>("POST", `/api/orders/${id}/cancel`),
 

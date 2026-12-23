@@ -1,4 +1,4 @@
-import type { Status } from "./types";
+import type { Cart, Status } from "./types";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const time = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -19,5 +19,6 @@ export const STATUS_LABELS: Record<Status, string> = {
 
 export const isFinal = (status: Status) => status === "DELIVERED" || status === "CANCELLED";
 export const canCancel = (status: Status) => status === "PLACED" || status === "ACCEPTED";
+export const cartItems = (cart: Cart) => cart.restaurants.flatMap((restaurant) => restaurant.items);
 export const countItems = (items: { quantity: number }[]) => items.reduce((sum, item) => sum + item.quantity, 0);
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
