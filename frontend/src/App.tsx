@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { AuthProvider, useAuth } from "./auth";
 import { CartProvider } from "./cart";
+import { ErrorScreen } from "./components/ErrorScreen";
 import { Shell } from "./components/Shell";
 import { AuthPage } from "./pages/AuthPage";
 import { BrowsePage } from "./pages/BrowsePage";
@@ -14,12 +15,14 @@ import { ProfilePage } from "./pages/ProfilePage";
 
 export function App() {
   return (
-    <AuthProvider>
-      <Routes>
-        <Route path="/credits" element={<CreditsPage />} />
-        <Route path="*" element={<Screens />} />
-      </Routes>
-    </AuthProvider>
+    <ErrorScreen>
+      <AuthProvider>
+        <Routes>
+          <Route path="/credits" element={<CreditsPage />} />
+          <Route path="*" element={<Screens />} />
+        </Routes>
+      </AuthProvider>
+    </ErrorScreen>
   );
 }
 

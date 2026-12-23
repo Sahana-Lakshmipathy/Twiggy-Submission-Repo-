@@ -818,6 +818,16 @@ progress::-moz-progress-bar {
   justify-items: start;
 }
 
+.crash {
+  display: grid;
+  gap: 1rem;
+  place-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
 /* Cart */
 
 .cart {
