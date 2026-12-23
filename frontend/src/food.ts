@@ -5,9 +5,9 @@ const CUISINE_DISHES: Record<string, string[]> = {
   Biryani: ["Veg Dum Biryani", "Paneer Biryani"],
   Chinese: ["Veg Hakka Noodles", "Chilli Paneer", "Veg Manchurian"],
   Desserts: ["Gulab Jamun", "Rasmalai", "Fruit Custard"],
-  Healthy: ["Quinoa Salad", "Sprouts Chaat", "Millet Khichdi"],
+  Healthy: ["Quinoa Salad", "Paneer Tikka Salad"],
   "North Indian": ["Chole Bhature", "Paneer Butter Masala", "Dal Makhani", "Aloo Paratha"],
-  Seafood: ["Prawn Curry", "Fish Fry", "Crab Masala"],
+  Seafood: ["Prawn Curry", "Crab Masala"],
   "South Indian": ["Masala Dosa", "Idli Sambar", "Medu Vada", "Lemon Rice"],
   "Street Food": ["Pani Puri", "Pav Bhaji", "Vada Pav", "Bhel Puri"],
 };

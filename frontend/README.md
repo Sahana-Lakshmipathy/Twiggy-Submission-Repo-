@@ -1,6 +1,6 @@
 # Twiggy web app
 
-React and TypeScript, built with Vite. It uses the API in [backend](../backend/README.md).
+React and TypeScript, built with Vite, styled with Tailwind CSS, with Phosphor icons. It uses the API in [backend](../backend/README.md).
 
 ## Run
 
@@ -27,8 +27,9 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 | `/profile` | edit the profile |
 | `/credits` | who took the food photos, and their licences |
 
-The cart panel sits beside every signed-in screen, and becomes a bottom sheet on a phone. The Genie chat floats over
-them. The theme button starts from the system's theme and remembers the choice.
+The header's cart button opens the cart in a drawer on every signed-in screen. On a phone the main links move to a tab
+bar at the bottom. The Genie chat floats over every screen. The theme button starts from the system's theme and
+remembers the choice.
 
 ## How it fits together
 
@@ -44,6 +45,12 @@ them. The theme button starts from the system's theme and remembers the choice.
 
 Diet, allergen, price and confirmation rules are the backend's. The app shows its answers and never works around them.
 
+## Styling
+
+Colours are Tailwind theme tokens in `src/styles.css`, such as `bg-surface` and `text-muted`. Each holds a light and a
+dark value, so components never need `dark:`. Class lists used by more than one screen, such as buttons and panels, are
+in `src/components/ui.ts`.
+
 ## Connecting Genie
 
 `src/components/GenieChat.tsx` is finished on this side, but no AI model is behind it yet, and it says so when asked
@@ -55,7 +62,7 @@ POST /api/chat
 -> {"reply": "..."}
 ```
 
-`messages` is the whole conversation. After each reply the cart panel reloads, because Genie may have changed the cart.
+`messages` is the whole conversation. After each reply the cart reloads, because Genie may have changed the cart.
 
 ## Food photos
 
