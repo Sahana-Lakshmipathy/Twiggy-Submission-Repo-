@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth";
+import { PasswordField } from "../components/PasswordField";
 import { alert, button, field, label, link, muted } from "../components/ui";
 import { WelcomeLayout } from "../components/WelcomeLayout";
 
@@ -63,11 +64,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             />
           </label>
         )}
-        <label className={label}>
-          Password
-          <input
-            className={field}
-            type="password"
+        <div className="grid gap-1.5">
+          <PasswordField
             value={password}
             required
             minLength={isSignup ? 8 : undefined}
@@ -75,8 +73,8 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             autoComplete={isSignup ? "new-password" : "current-password"}
             onChange={(e) => setPassword(e.target.value)}
           />
-          {isSignup && <span className={`${muted} font-normal`}>At least 8 characters</span>}
-        </label>
+          {isSignup && <p className={muted}>At least 8 characters</p>}
+        </div>
         {error && (
           <p className={alert} role="alert">
             {error}
@@ -98,9 +96,6 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
           </Link>
         )}
       </p>
-      <Link to="/credits" className={`${muted} justify-self-start underline underline-offset-4`}>
-        Photo credits
-      </Link>
     </WelcomeLayout>
   );
 }

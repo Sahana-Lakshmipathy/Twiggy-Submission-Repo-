@@ -109,3 +109,18 @@ test("moving city drops the old coordinates, editing the budget keeps them", asy
   await screen.findByText(/^Saved/);
   expect(saved()).toMatchObject({ city: "Mumbai", lat: null, lng: null, address: null });
 });
+
+test.each(["/", "/signup"])("the eye shows and hides the password on %s", async (path) => {
+  const user = userEvent.setup();
+  fakeBackend({});
+  openApp(path, null);
+  const password = screen.getByLabelText<HTMLInputElement>("Password");
+  await user.type(password, "password123");
+  expect(password.type).toBe("password");
+  await user.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password.type).toBe("text");
+  expect(password.value).toBe("password123");
+  await user.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(password.type).toBe("password");
+  expect(screen.queryByRole("link", { name: "Photo credits" })).toBeNull();
+});
