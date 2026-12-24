@@ -41,9 +41,14 @@ at a time as you scroll.
 | `src/cart.tsx` | dish and quantity | sends one cart change at a time | `useCart()` |
 | `src/useLoad.ts` | a key and a loader | loads when the key changes, drops late answers | data, error, loading, reload |
 | `src/usePages.ts` | a key and a page loader | adds the next page to the list, drops pages of an old search | data, hasMore, loadMore |
+| `src/search.ts` | the page's URL | reads and changes the search, and turns it into the backend's filters | `useSearch()` |
+| `src/usePlaceOrder.ts` | a previewed order | places it, or asks for a second yes | place, busy, error |
 | `src/theme.ts` | a click | sets the page's `color-scheme`, which every colour follows | `useTheme()` |
 | `src/food.ts` | dish name, or cuisine | finds the photo in `src/assets/food` | an image address |
 | `src/tracking.ts` | order id | reads server-sent events, reconnects when dropped | the latest order |
+
+A file in `src/pages` only lays out its screen. Parts used by one screen are in a folder of `src/components` named after
+it (`browse`, `checkout`, `order`, `profile`), and shared parts are in `src/components` itself.
 
 Diet, allergen, price and confirmation rules are the backend's. The app shows its answers and never works around them.
 
