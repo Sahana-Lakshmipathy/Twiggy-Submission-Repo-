@@ -1,6 +1,9 @@
 import { Link } from "react-router";
-import credits from "../assets/food/credits.json";
+import dishCredits from "../assets/food/credits.json";
+import welcomeCredits from "../assets/welcome/credits.json";
 import { link } from "../components/ui";
+
+const credits = [...welcomeCredits, ...dishCredits];
 
 /** The photo licences ask for the author, the source, the licence and a note of any change. */
 export function CreditsPage() {
@@ -10,7 +13,9 @@ export function CreditsPage() {
         Back to Twiggy
       </Link>
       <h1>Photo credits</h1>
-      <p className="text-muted">The food photos come from Wikimedia Commons. We cropped and resized each one.</p>
+      <p className="text-muted">
+        The food photos come from Wikimedia Commons. We cropped, rotated or resized each one.
+      </p>
       <ul className="divide-y divide-line">
         {credits.map((photo) => (
           <li key={photo.dish} className="py-3 text-sm wrap-anywhere">

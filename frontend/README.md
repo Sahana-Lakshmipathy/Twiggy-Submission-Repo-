@@ -75,6 +75,7 @@ POST /api/chat
 `src/assets/food` holds one photo for each dish in the dataset, from Wikimedia Commons. `credits.json` lists the author
 and licence of each and feeds `/credits`. A new photo needs a file named after the dish, such as `masala-dosa.webp`
 (640 by 480), and an entry in `credits.json`. Restaurants are shown with a dish of their cuisine.
+`src/assets/welcome` holds the two bowls beside the login form, credited the same way.
 
 ## Tests
 
