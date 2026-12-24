@@ -125,3 +125,49 @@ test.each(["/", "/signup"])("the eye shows and hides the password on %s", async 
   expect(password.type).toBe("password");
   expect(screen.queryByRole("link", { name: "Photo credits" })).toBeNull();
 });
+
+test("the sign-up form says what is wrong under each field", async () => {
+  const user = userEvent.setup();
+  const { count } = fakeBackend({
+    "POST /api/auth/signup": () => refusal(409, "username_taken", "Username already taken"),
+  });
+  openApp("/signup", null);
+  const username = screen.getByLabelText("Username");
+  const submit = screen.getByRole("button", { name: "Create account" });
+
+  await user.click(submit);
+  for (const text of ["Enter your username", "Enter your email", "Enter your password"]) screen.getByText(text);
+  expect(document.activeElement).toBe(username);
+  expect(username.getAttribute("aria-invalid")).toBe("true");
+
+  await user.type(username, "test user1");
+  screen.getByText("Usernames can't have spaces");
+  await user.clear(username);
+  await user.type(username, "asha");
+  expect(username.getAttribute("aria-invalid")).toBeNull();
+  await user.type(screen.getByLabelText("Email"), "asha@example");
+  screen.getByText("Enter an email like name@example.com");
+  await user.type(screen.getByLabelText("Email"), ".com");
+  await user.type(screen.getByLabelText("Password"), "short");
+  await user.click(submit);
+  screen.getByText("Use at least 8 characters");
+  expect(count("POST /api/auth/signup")).toBe(0);
+
+  await user.type(screen.getByLabelText("Password"), "er password");
+  await user.click(submit);
+  await screen.findByText("Username already taken");
+  await user.type(username, "2");
+  expect(screen.queryByText("Username already taken")).toBeNull();
+});
+
+test("a field is only checked once it is filled in and left", async () => {
+  const user = userEvent.setup();
+  openApp("/login", null);
+  await user.click(screen.getByLabelText("Username"));
+  await user.tab();
+  expect(screen.queryByText("Enter your username")).toBeNull();
+  await user.type(screen.getByLabelText("Username"), "a!");
+  expect(screen.queryByText(/^Use only letters/)).toBeNull();
+  await user.tab();
+  screen.getByText("Use only letters, digits and underscores");
+});

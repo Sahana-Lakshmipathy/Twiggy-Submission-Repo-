@@ -1,30 +1,59 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
+import { ApiError } from "../api";
 import { useAuth } from "../auth";
 import { PasswordField } from "../components/PasswordField";
-import { alert, button, field, label, link, muted } from "../components/ui";
+import { TextField } from "../components/TextField";
+import { alert, button, link } from "../components/ui";
 import { WelcomeLayout } from "../components/WelcomeLayout";
+import { checkCredentials, type Credentials, type FieldErrors } from "../validation";
+
+type Field = keyof Credentials;
+const FIELDS: Field[] = ["username", "email", "password"];
+/** Refusals that belong under a field. */
+const REFUSED_FIELD: Record<string, Field> = { username_taken: "username", email_taken: "email" };
 
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const { login, signup } = useAuth();
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [values, setValues] = useState<Credentials>({ username: "", email: "", password: "" });
+  const [checked, setChecked] = useState<Field[]>([]);
+  const [refused, setRefused] = useState<FieldErrors>({});
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const isSignup = mode === "signup";
+  const errors = checkCredentials(values, isSignup);
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setChecked(FIELDS);
+    const wrong = FIELDS.find((name) => errors[name]);
+    if (wrong) return event.currentTarget.querySelector<HTMLInputElement>(`[name=${wrong}]`)?.focus();
     setBusy(true);
     setError(undefined);
+    const username = values.username.trim();
     try {
-      await (isSignup ? signup(username, email, password) : login(username, password));
+      await (isSignup ? signup(username, values.email.trim(), values.password) : login(username, values.password));
     } catch (problem) {
-      setError((problem as Error).message);
+      const { message } = problem as Error;
+      const field = problem instanceof ApiError && REFUSED_FIELD[problem.code];
+      if (field) setRefused({ [field]: message });
+      else setError(message);
       setBusy(false);
     }
   }
+
+  /** A field is checked once it is filled in and left, then on every change. */
+  const bind = (name: Field) => ({
+    name,
+    value: values[name],
+    required: true,
+    error: refused[name] ?? (checked.includes(name) ? errors[name] : undefined),
+    onChange: (event: { target: HTMLInputElement }) => {
+      setValues({ ...values, [name]: event.target.value });
+      setRefused({ ...refused, [name]: undefined });
+    },
+    onBlur: () => values[name] && setChecked([...checked, name]),
+  });
 
   return (
     <WelcomeLayout>
@@ -36,45 +65,15 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
             : "Log in to pick up your cart where you left it."}
         </p>
       </div>
-      <form className="grid gap-5" onSubmit={submit}>
-        <label className={label}>
-          Username
-          <input
-            className={field}
-            value={username}
-            required
-            pattern="[A-Za-z0-9_]{3,32}"
-            title="3 to 32 letters, digits or underscores"
-            autoComplete="username"
-            autoCapitalize="none"
-            onChange={(e) => setUsername(e.target.value)}
-          />
-        </label>
-        {isSignup && (
-          <label className={label}>
-            Email
-            <input
-              className={field}
-              type="email"
-              value={email}
-              required
-              maxLength={254}
-              autoComplete="email"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </label>
-        )}
-        <div className="grid gap-1.5">
-          <PasswordField
-            value={password}
-            required
-            minLength={isSignup ? 8 : undefined}
-            maxLength={128}
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {isSignup && <p className={muted}>At least 8 characters</p>}
-        </div>
+      <form className="grid gap-2" onSubmit={submit} noValidate>
+        <TextField label="Username" autoComplete="username" autoCapitalize="none" {...bind("username")} />
+        {isSignup && <TextField label="Email" type="email" maxLength={254} autoComplete="email" {...bind("email")} />}
+        <PasswordField
+          hint={isSignup ? "At least 8 characters" : undefined}
+          maxLength={128}
+          autoComplete={isSignup ? "new-password" : "current-password"}
+          {...bind("password")}
+        />
         {error && (
           <p className={alert} role="alert">
             {error}
