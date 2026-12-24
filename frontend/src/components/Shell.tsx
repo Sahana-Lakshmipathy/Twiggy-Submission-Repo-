@@ -1,4 +1,4 @@
-import { ForkKnifeIcon, type Icon, MapPinIcon, ReceiptIcon, UserIcon } from "@phosphor-icons/react";
+import { ForkKnifeIcon, type Icon, MapPinIcon, ReceiptIcon, SparkleIcon, UserIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 import { useAuth } from "../auth";
@@ -6,19 +6,26 @@ import { useCart } from "../cart";
 import { Brand } from "./Brand";
 import { CartPanel } from "./CartPanel";
 import { Doodles } from "./Doodles";
-import { GenieChat } from "./GenieChat";
 import { ProfileMenu } from "./ProfileMenu";
+import { button } from "./ui";
 
 const PAGES: { to: string; label: string; Icon: Icon }[] = [
   { to: "/", label: "Browse", Icon: ForkKnifeIcon },
+  { to: "/genie", label: "Genie", Icon: SparkleIcon },
   { to: "/orders", label: "Orders", Icon: ReceiptIcon },
   { to: "/profile", label: "Profile", Icon: UserIcon },
 ];
 
-/** Header with the cart, the current page, and the chat above everything. */
+const pageMain =
+  "mx-auto grid min-h-[80dvh] max-w-7xl animate-rise grid-cols-1 content-start gap-6 px-4 py-6 outline-none sm:px-6 sm:py-10";
+/** The screen without the header, and on phones without the tab bar. */
+const chatMain = "h-[calc(100dvh-4rem-1px)] animate-fade outline-none max-sm:h-[calc(100dvh-8rem-2px)]";
+
+/** Header with the cart, and the current page. The chat page fills the rest of the screen. */
 export function Shell() {
   const { profile } = useAuth();
   const { pathname } = useLocation();
+  const isChat = pathname === "/genie";
   const isGoingBack = useNavigationType() === "POP";
   useEffect(() => {
     if (!isGoingBack) scrollTo(0, 0);
@@ -50,26 +57,30 @@ export function Shell() {
         </div>
       </header>
       <div className="relative isolate">
-        <Doodles className="left-1/2! h-96 mask-b-from-20% text-brand/12 max-sm:hidden" />
-        <main
-          key={pathname}
-          id="content"
-          tabIndex={-1}
-          className="mx-auto grid animate-rise min-h-[80dvh] max-w-7xl grid-cols-1 content-start gap-6 px-4 py-6 outline-none sm:px-6 sm:py-10"
-        >
+        {!isChat && <Doodles className="left-1/2! h-96 mask-b-from-20% text-brand/12 max-sm:hidden" />}
+        <main key={pathname} id="content" tabIndex={-1} className={isChat ? chatMain : pageMain}>
           <Outlet />
         </main>
       </div>
-      <footer className="border-t border-line text-sm text-muted">
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-8 gap-y-2 px-4 pt-6 pb-36 sm:px-6 sm:pb-10">
-          <p>Twiggy is a demo. No real food is cooked or delivered.</p>
-          <Link to="/credits" className="underline underline-offset-4 hover:text-ink">
-            Photo credits
-          </Link>
-        </div>
-      </footer>
-      <CartNotice />
-      <GenieChat />
+      {!isChat && (
+        <footer className="border-t border-line text-sm text-muted">
+          <div className="mx-auto flex max-w-7xl flex-wrap gap-x-8 gap-y-2 px-4 pt-6 pb-36 sm:px-6 sm:pb-10">
+            <p>Twiggy is a demo. No real food is cooked or delivered.</p>
+            <Link to="/credits" className="underline underline-offset-4 hover:text-ink">
+              Photo credits
+            </Link>
+          </div>
+        </footer>
+      )}
+      {!isChat && (
+        <Link
+          to="/genie"
+          className={`${button.primary} fixed end-6 bottom-6 z-10 rounded-full! shadow-lg max-sm:hidden`}
+        >
+          <SparkleIcon weight="fill" aria-hidden /> Ask Genie
+        </Link>
+      )}
+      <CartNotice raised={isChat} />
     </>
   );
 }
@@ -95,12 +106,13 @@ function MainNav() {
   );
 }
 
-function CartNotice() {
+/** `raised` keeps it clear of the chat's message box. */
+function CartNotice({ raised }: { raised: boolean }) {
   const { notice, dismissNotice } = useCart();
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 bottom-36 z-20 grid justify-items-center sm:bottom-6"
+      className={`pointer-events-none fixed inset-x-4 bottom-36 z-20 grid justify-items-center ${raised ? "" : "sm:bottom-6"}`}
     >
       {notice && (
         <div className="pointer-events-auto flex animate-rise items-center gap-4 rounded-xl bg-ink py-2 ps-5 pe-2 text-sm text-ground shadow-lg">
