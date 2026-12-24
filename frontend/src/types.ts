@@ -138,6 +138,16 @@ export interface CartProblem {
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  dishes?: DishMatch[];
+  suggestions?: string[];
+}
+
+export interface GenieReply {
+  reply: string;
+  /** Shown as cards, with the backend's own names and prices. */
+  dishes?: DishMatch[];
+  /** Things the user may want to say next. */
+  suggestions?: string[];
 }
 
 export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";

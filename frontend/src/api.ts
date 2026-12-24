@@ -2,6 +2,7 @@ import type {
   Cart,
   ChatMessage,
   DishMatch,
+  GenieReply,
   Menu,
   Order,
   Preview,
@@ -108,5 +109,6 @@ export const api = {
   cancelOrder: (id: string) => call<Order>("POST", `/api/orders/${id}/cancel`),
 
   /** The whole conversation in, the next reply out. The backend does not have this route yet. */
-  chat: (messages: ChatMessage[]) => call<{ reply: string }>("POST", "/api/chat", { messages }),
+  chat: (messages: ChatMessage[]) =>
+    call<GenieReply>("POST", "/api/chat", { messages: messages.map(({ role, content }) => ({ role, content })) }),
 };
