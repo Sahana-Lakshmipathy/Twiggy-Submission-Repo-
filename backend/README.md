@@ -1,6 +1,7 @@
 # Twiggy Commerce API
 
-FastAPI backend for Twiggy: accounts, restaurants, carts, orders and a delivery simulator, on Postgres (Neon).
+FastAPI backend for Twiggy: accounts, restaurants, carts, orders, a delivery simulator and the Genie chat, on Postgres
+(Neon).
 
 ## Setup
 
@@ -9,7 +10,7 @@ Needs Python 3.14 and a Postgres database. Run every command from this `backend/
 ```bash
 python -m venv ../.venv
 ../.venv/Scripts/python -m pip install -r requirements.txt
-cp .env.example .env    # then set DATABASE_URL
+cp .env.example .env    # then set DATABASE_URL, and GROQ_API_KEY for the chat
 ../.venv/Scripts/python -m app.seed
 ../.venv/Scripts/python -m uvicorn app.main:app --reload --port 8001
 ```
@@ -38,6 +39,7 @@ Each module documents its inputs, business logic and outputs.
 | [guardrails](app/guardrails/README.md) | allergen, diet and spending rules |
 | [cart](app/cart/README.md) | one cart per user |
 | [orders](app/orders/README.md) | preview, confirmation id, lifecycle, live tracking |
+| [genie](app/genie/README.md) | the chat: models, read-only tools, versioned prompt, streaming |
 
 In a module, `router.py` is HTTP, `schemas.py` is input and output, `service.py` is the logic and `models.py` is the
 tables. Business errors are always `{"error": {"code": "...", "message": "..."}}`; malformed input is FastAPI's 422.
@@ -51,7 +53,8 @@ tables. Business errors are always `{"error": {"code": "...", "message": "..."}}
 ```
 
 `tests/unit` checks pure logic. `tests/api` calls the real API against a throwaway `twiggy_test_*` schema in the same
-database and drops it at the end.
+database and drops it at the end. No test calls a real model; `python -m evals.run` does, see
+[genie](app/genie/README.md).
 
 ## Known limits
 
