@@ -145,7 +145,16 @@ test("works on a phone without sideways scrolling", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Place order" })).toBeVisible();
   const header = await page.getByRole("banner").boundingBox();
   expect(header!.height).toBeLessThan(70); // one line
-  for (const path of ["/", "/credits", "/?show=restaurants", "/restaurants/R001", "/checkout", "/profile", "/orders"]) {
+  for (const path of [
+    "/",
+    "/credits",
+    "/?show=restaurants",
+    "/restaurants/R001",
+    "/checkout",
+    "/profile",
+    "/orders",
+    "/genie",
+  ]) {
     await page.goto(path);
     await expect(page.locator("[data-loading]")).toHaveCount(0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -192,12 +201,16 @@ test("every photo on the page loads", async ({ page }) => {
   expect(await photos.count()).toBeGreaterThanOrEqual(20); // eight cuisines and twelve dishes
 });
 
-test("Genie opens over the page and is honest about having no model", async ({ page }) => {
+test("Genie fills the screen and is honest about having no model", async ({ page }) => {
   await openAs(page);
-  await page.getByRole("button", { name: "Ask Genie" }).click();
+  await page.getByRole("link", { name: "Ask Genie" }).click();
+  await expect(page.getByRole("complementary", { name: "Your cart" })).toContainText("Your cart is empty");
   await page.getByLabel("Message Genie").fill("Something spicy");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("log")).toContainText("isn't connected to an AI model yet");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const overflow = () => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  expect(await overflow()).toBeLessThanOrEqual(0); // only the conversation scrolls
+  await page.setViewportSize({ width: 375, height: 700 });
+  await expect(page.getByLabel("Message Genie")).toBeInViewport();
+  expect(await overflow()).toBeLessThanOrEqual(0);
 });

@@ -21,6 +21,7 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 | `/signup`, `/login` | username, email and password |
 | any, until the profile is saved | Get started: diet, then allergies, then delivery |
 | `/` | search dishes or restaurants; filters live in the URL |
+| `/genie` | the chat with Genie, full screen, with the live cart beside it |
 | `/restaurants/:id` | menu, with blocked dishes and the reason on request |
 | `/checkout` | one preview for every restaurant in the cart, then one yes, or two when the backend asks |
 | `/orders`, `/orders/:id` | history and live tracking, with cancel |
@@ -28,8 +29,8 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 | `/credits` | who took the food photos, and their licences |
 
 The header's cart button opens the cart in a drawer on every signed-in screen. The profile icon beside it opens a menu
-with the profile, orders, theme and log out. Phones also have a tab bar at the bottom. The Genie chat floats over
-every screen. The theme button starts from the system's theme and remembers the choice. Dishes and restaurants load 12
+with the profile, orders, theme and log out. Phones also have a tab bar at the bottom. The Ask Genie
+button on wide screens opens the chat. The theme button starts from the system's theme and remembers the choice. Dishes and restaurants load 12
 at a time as you scroll.
 
 ## How it fits together
@@ -39,6 +40,7 @@ at a time as you scroll.
 | `src/api.ts` | method, path, body | adds the token, turns failures into `ApiError` | typed data |
 | `src/auth.tsx` | login or signup details | keeps the token, ends the session on a 401, knows when a profile is needed | `useAuth()` |
 | `src/cart.tsx` | dish and quantity | sends one cart change at a time | `useCart()` |
+| `src/genie.tsx` | what the user says | keeps the conversation, asks the backend, refreshes the cart | `useGenie()` |
 | `src/useLoad.ts` | a key and a loader | loads when the key changes, drops late answers | data, error, loading, reload |
 | `src/usePages.ts` | a key and a page loader | adds the next page to the list, drops pages of an old search | data, hasMore, loadMore |
 | `src/search.ts` | the page's URL | reads and changes the search, and turns it into the backend's filters | `useSearch()` |
@@ -48,7 +50,7 @@ at a time as you scroll.
 | `src/tracking.ts` | order id | reads server-sent events, reconnects when dropped | the latest order |
 
 A file in `src/pages` only lays out its screen. Parts used by one screen are in a folder of `src/components` named after
-it (`browse`, `checkout`, `order`, `profile`), and shared parts are in `src/components` itself.
+it (`browse`, `checkout`, `genie`, `order`, `profile`), and shared parts are in `src/components` itself.
 
 Diet, allergen, price and confirmation rules are the backend's. The app shows its answers and never works around them.
 
@@ -64,16 +66,18 @@ The font is Plus Jakarta Sans from Google Fonts, served with the app rather than
 
 ## Connecting Genie
 
-`src/components/GenieChat.tsx` is finished on this side, but no AI model is behind it yet, and it says so when asked
+The page is `src/pages/GeniePage.tsx`, with its parts in `src/components/genie`. It is finished on this side, but no AI model is behind it yet, and it says so when asked
 anything. It becomes live once the backend answers this route:
 
 ```
 POST /api/chat
 {"messages": [{"role": "user", "content": "Paneer biryani under 300"}]}
--> {"reply": "..."}
+-> {"reply": "...", "dishes": [...], "suggestions": ["Something milder"]}
 ```
 
-`messages` is the whole conversation. After each reply the cart reloads, because Genie may have changed the cart.
+`messages` is the whole conversation. `dishes` and `suggestions` may be left out. A dish has the fields that
+`GET /api/dishes` returns and becomes a card with an Add button, so its name and price must come from the database and
+never from the model. After each reply the cart reloads, because Genie may have changed the cart.
 
 ## Food photos
 
