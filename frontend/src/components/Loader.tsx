@@ -22,3 +22,15 @@ export function Loader({ label }: { label: string }) {
     </div>
   );
 }
+
+/** The loader in the middle of the page, or of what is left under a heading. Lower down, it stays near the top. */
+export function PageLoader({ label }: { label: string }) {
+  return (
+    <div
+      className="grid min-h-40 place-content-center sm:min-h-80 [h1+&]:min-h-[55dvh] only:min-h-[calc(80dvh-5rem)]"
+      data-loading
+    >
+      <Loader label={label} />
+    </div>
+  );
+}

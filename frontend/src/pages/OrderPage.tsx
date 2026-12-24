@@ -2,7 +2,7 @@ import { ArrowLeftIcon, CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../api";
-import { Loader } from "../components/Loader";
+import { PageLoader } from "../components/Loader";
 import { OrderLines, Total } from "../components/OrderLines";
 import { alert, button, muted, panel } from "../components/ui";
 import { canCancel, formatTime, isFinal, STATUS_LABELS } from "../format";
@@ -25,7 +25,7 @@ export function OrderPage() {
         </Link>
       </p>
     ) : (
-      <Loader label="Loading your order" />
+      <PageLoader label="Loading your order" />
     );
   }
 

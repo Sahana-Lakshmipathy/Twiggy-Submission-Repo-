@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Loaded } from "../useLoad";
-import { Loader } from "./Loader";
+import { PageLoader } from "./Loader";
 import { alert, button } from "./ui";
 
 interface Props<T> {
@@ -22,11 +22,7 @@ export function LoadState<T>({ of, label, children }: Props<T>) {
     );
   }
   if (of.data === undefined) {
-    return (
-      <div className="grid min-h-80 place-content-center" data-loading>
-        <Loader label={label} />
-      </div>
-    );
+    return <PageLoader label={label} />;
   }
   return (
     <div className="grid grid-cols-1 gap-6 transition-opacity aria-busy:opacity-50" aria-busy={of.loading}>
