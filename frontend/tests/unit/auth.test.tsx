@@ -171,3 +171,22 @@ test("a field is only checked once it is filled in and left", async () => {
   await user.tab();
   screen.getByText("Use only letters, digits and underscores");
 });
+
+test("without Remember me the login lasts as long as the tab", async () => {
+  const user = userEvent.setup();
+  fakeBackend({
+    "POST /api/auth/login": () => json({ access_token: "fresh" }),
+    "POST /api/auth/logout": () => new Response(null, { status: 204 }),
+  });
+  openApp("/", null);
+  await user.type(screen.getByLabelText("Username"), "asha");
+  await user.type(screen.getByLabelText("Password"), "password123");
+  await user.click(screen.getByLabelText("Remember me"));
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+  await screen.findByRole("heading", { name: "What are you hungry for?" });
+  expect(localStorage.getItem("twiggy.token")).toBeNull();
+  expect(sessionStorage.getItem("twiggy.token")).toBe("fresh");
+  await openProfileMenu(user);
+  await user.click(screen.getByRole("button", { name: "Log out" }));
+  expect(sessionStorage.getItem("twiggy.token")).toBeNull();
+});

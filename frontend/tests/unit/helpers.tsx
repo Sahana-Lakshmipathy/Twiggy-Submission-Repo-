@@ -108,6 +108,7 @@ export const openProfileMenu = (user: UserEvent) => user.click(screen.getByRole(
 
 export function openApp(path = "/", token: string | null = "secret") {
   localStorage.clear();
+  sessionStorage.clear();
   if (token) localStorage.setItem("twiggy.token", token);
   return render(
     <MemoryRouter initialEntries={[path]}>
