@@ -1,0 +1,18 @@
+[
+  {
+    "dish": "Curry bowl",
+    "title": "Butter Chicken, City Grill Kottayam",
+    "author": "Vis M",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Butter_Chicken,_City_Grill_Kottayam.jpg"
+  },
+  {
+    "dish": "Rice bowl",
+    "title": "A bowl of rice",
+    "author": "Douglas Perkins",
+    "licence": "CC0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:A_bowl_of_rice.jpg"
+  }
+]
