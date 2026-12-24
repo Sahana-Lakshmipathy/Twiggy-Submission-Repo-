@@ -1,9 +1,10 @@
+import { UserCircleIcon } from "@phosphor-icons/react";
 import { type FormEvent, useState } from "react";
 import { useAuth } from "../auth";
 import { useCart } from "../cart";
 import { LoadState } from "../components/LoadState";
 import { AllergyFields, DeliveryFields, DietFields } from "../components/ProfileFields";
-import { alert, button, panel } from "../components/ui";
+import { alert, button, muted, panel } from "../components/ui";
 import type { Profile, ProfileInput } from "../types";
 
 export function ProfilePage() {
@@ -46,6 +47,13 @@ function ProfileForm({ initial }: { initial: Profile }) {
 
   return (
     <form className={`${panel} grid max-w-2xl gap-8`} onSubmit={save}>
+      <div className="flex items-center gap-3 border-b border-line pb-6">
+        <UserCircleIcon size={48} weight="light" className="shrink-0 text-brand" aria-hidden />
+        <p className="grid">
+          <span className={muted}>Username</span>
+          <span className="text-lg font-semibold wrap-anywhere">{initial.username}</span>
+        </p>
+      </div>
       <DietFields value={value} onChange={change} />
       <AllergyFields value={value} onChange={change} />
       <div className="grid gap-5">

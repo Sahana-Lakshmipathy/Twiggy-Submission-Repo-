@@ -26,6 +26,7 @@ export type Diet = keyof typeof DIETS;
 export type Allergen = keyof typeof ALLERGENS;
 
 export interface Profile {
+  username: string;
   diet: Diet;
   allergens: Allergen[];
   city: string;
@@ -35,8 +36,8 @@ export interface Profile {
   budget: number | null;
 }
 
-/** Without coordinates or an address, the backend uses the city centre. */
-export type ProfileInput = Omit<Profile, "address" | "lat" | "lng"> & {
+/** What the user can change. Without coordinates or an address, the backend uses the city centre. */
+export type ProfileInput = Omit<Profile, "username" | "address" | "lat" | "lng"> & {
   address: string | null;
   lat: number | null;
   lng: number | null;

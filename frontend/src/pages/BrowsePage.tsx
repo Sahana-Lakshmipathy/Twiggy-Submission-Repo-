@@ -36,6 +36,7 @@ export function BrowsePage() {
     <>
       <header className="grid grid-cols-1 gap-5">
         <div className="grid gap-2">
+          {profile.data && <p className="font-semibold wrap-anywhere text-brand">Hi {profile.data.username}</p>}
           <h1 className="sm:text-4xl">What are you hungry for?</h1>
           {profile.data && <ProfileSummary profile={profile.data} />}
         </div>
