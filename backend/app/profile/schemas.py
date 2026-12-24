@@ -79,6 +79,7 @@ class ProfileIn(Preferences):
 class ProfileOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    username: str
     diet: Diet
     allergens: list[str]
     city: str

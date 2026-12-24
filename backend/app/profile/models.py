@@ -1,10 +1,14 @@
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+
+if TYPE_CHECKING:
+    from app.auth.models import User
 
 
 class Profile(Base):
@@ -18,3 +22,8 @@ class Profile(Base):
     lat: Mapped[float]
     lng: Mapped[float]
     budget: Mapped[int | None]
+    user: Mapped[User] = relationship()
+
+    @property
+    def username(self) -> str:
+        return self.user.username

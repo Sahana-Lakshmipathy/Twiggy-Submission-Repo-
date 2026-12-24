@@ -4,7 +4,7 @@ Who the user is as an eater: diet, allergens, delivery address and default budge
 
 | Route | Input | Output |
 | --- | --- | --- |
-| `GET /api/profile` | | the profile |
+| `GET /api/profile` | | the profile, with the username |
 | `PUT /api/profile` | the full profile | the saved profile; the first call creates it |
 
 | Field | Rule |
@@ -23,3 +23,4 @@ Who the user is as an eater: diet, allergens, delivery address and default budge
 - `lat` and `lng` come together or not at all.
 - A new account has no profile, and `GET` answers `409 profile_needed` until it is saved once.
 - `PUT` replaces everything, so the whole profile is validated each time.
+- The username belongs to the account. `PUT` ignores one that is sent.
