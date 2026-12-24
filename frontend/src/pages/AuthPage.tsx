@@ -1,3 +1,4 @@
+import { EnvelopeSimpleIcon, UserIcon } from "@phosphor-icons/react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../api";
@@ -16,6 +17,7 @@ const REFUSED_FIELD: Record<string, Field> = { username_taken: "username", email
 export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const { login, signup } = useAuth();
   const [values, setValues] = useState<Credentials>({ username: "", email: "", password: "" });
+  const [remember, setRemember] = useState(true);
   const [checked, setChecked] = useState<Field[]>([]);
   const [refused, setRefused] = useState<FieldErrors>({});
   const [error, setError] = useState<string>();
@@ -32,7 +34,9 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
     setError(undefined);
     const username = values.username.trim();
     try {
-      await (isSignup ? signup(username, values.email.trim(), values.password) : login(username, values.password));
+      await (isSignup
+        ? signup(username, values.email.trim(), values.password)
+        : login(username, values.password, remember));
     } catch (problem) {
       const { message } = problem as Error;
       const field = problem instanceof ApiError && REFUSED_FIELD[problem.code];
@@ -66,14 +70,38 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
         </p>
       </div>
       <form className="grid gap-2" onSubmit={submit} noValidate>
-        <TextField label="Username" autoComplete="username" autoCapitalize="none" {...bind("username")} />
-        {isSignup && <TextField label="Email" type="email" maxLength={254} autoComplete="email" {...bind("email")} />}
+        <TextField
+          label="Username"
+          Icon={UserIcon}
+          placeholder="Enter your username"
+          autoComplete="username"
+          autoCapitalize="none"
+          {...bind("username")}
+        />
+        {isSignup && (
+          <TextField
+            label="Email"
+            Icon={EnvelopeSimpleIcon}
+            placeholder="name@example.com"
+            type="email"
+            maxLength={254}
+            autoComplete="email"
+            {...bind("email")}
+          />
+        )}
         <PasswordField
+          placeholder={isSignup ? "Choose a password" : "Enter your password"}
           hint={isSignup ? "At least 8 characters" : undefined}
           maxLength={128}
           autoComplete={isSignup ? "new-password" : "current-password"}
           {...bind("password")}
         />
+        {!isSignup && (
+          <label className="mb-3 flex items-center gap-2 justify-self-start text-sm">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            Remember me
+          </label>
+        )}
         {error && (
           <p className={alert} role="alert">
             {error}
@@ -83,7 +111,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
           {isSignup ? (busy ? "Creating your account…" : "Create account") : busy ? "Logging in…" : "Log in"}
         </button>
       </form>
-      <p className="text-sm">
+      <p className="text-center text-sm">
         {isSignup ? "Have an account? " : "New here? "}
         {isSignup ? (
           <Link to="/login" className={link}>

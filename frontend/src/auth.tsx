@@ -10,7 +10,8 @@ interface Auth {
   profile: Loaded<Profile>;
   /** True until a new account has a profile. The backend refuses everything else before that. */
   needsProfile: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  /** Without `remember`, closing the browser tab logs out. */
+  login: (username: string, password: string, remember: boolean) => Promise<void>;
   signup: (username: string, email: string, password: string) => Promise<void>;
   saveProfile: (profile: ProfileInput) => Promise<Profile>;
   logout: () => void;
@@ -19,12 +20,13 @@ interface Auth {
 const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const [token, setToken] = useState(() => localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem(STORAGE_KEY));
   const [justSignedUp, setJustSignedUp] = useState(false);
 
-  const keep = useCallback((next: string | null) => {
-    if (next) localStorage.setItem(STORAGE_KEY, next);
-    else localStorage.removeItem(STORAGE_KEY);
+  const keep = useCallback((next: string | null, remember = true) => {
+    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
+    if (next) (remember ? localStorage : sessionStorage).setItem(STORAGE_KEY, next);
     setToken(next);
   }, []);
 
@@ -36,10 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signedIn: token !== null,
     profile,
     needsProfile: isProfileNeeded(profile.error) || (justSignedUp && !profile.data),
-    login: async (username, password) => {
+    login: async (username, password, remember) => {
       const { access_token } = await api.login(username, password);
       setJustSignedUp(false);
-      keep(access_token);
+      keep(access_token, remember);
     },
     signup: async (username, email, password) => {
       const { access_token } = await api.signup(username, email, password);
