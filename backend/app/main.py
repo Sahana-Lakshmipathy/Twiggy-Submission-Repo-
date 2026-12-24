@@ -8,6 +8,7 @@ from app.cart.router import router as cart_router
 from app.catalogue.router import router as catalogue_router
 from app.config import get_settings
 from app.errors import AppError, app_error_handler
+from app.genie.router import router as genie_router
 from app.orders.router import router as orders_router
 from app.profile.router import router as profile_router
 
@@ -19,7 +20,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
-for router in (auth_router, profile_router, catalogue_router, cart_router, orders_router):
+for router in (auth_router, profile_router, catalogue_router, cart_router, orders_router, genie_router):
     app.include_router(router)
 
 
