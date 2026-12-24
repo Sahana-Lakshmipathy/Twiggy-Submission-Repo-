@@ -40,7 +40,8 @@ at a time as you scroll.
 | `src/api.ts` | method, path, body | adds the token, turns failures into `ApiError` | typed data |
 | `src/auth.tsx` | login or signup details | keeps the token, ends the session on a 401, knows when a profile is needed | `useAuth()` |
 | `src/cart.tsx` | dish and quantity | sends one cart change at a time | `useCart()` |
-| `src/genie.tsx` | what the user says | keeps the conversation, asks the backend, refreshes the cart | `useGenie()` |
+| `src/genie.tsx` | what the user says | keeps the conversation, shows the reply as it streams in | `useGenie()` |
+| `src/serverEvents.ts` | a response | reads server-sent events | one event at a time |
 | `src/useLoad.ts` | a key and a loader | loads when the key changes, drops late answers | data, error, loading, reload |
 | `src/usePages.ts` | a key and a page loader | adds the next page to the list, drops pages of an old search | data, hasMore, loadMore |
 | `src/search.ts` | the page's URL | reads and changes the search, and turns it into the backend's filters | `useSearch()` |
@@ -64,20 +65,12 @@ The font is Plus Jakarta Sans from Google Fonts, served with the app rather than
 `--animate-*` tokens in the same file, and all of them stop for people who ask their system for less motion.
 `Loader.tsx` is the steaming bowl shown while waiting, and `Doodles.tsx` draws the faint food icons behind pages.
 
-## Connecting Genie
+## Genie
 
-The page is `src/pages/GeniePage.tsx`, with its parts in `src/components/genie`. It is finished on this side, but no AI model is behind it yet, and it says so when asked
-anything. It becomes live once the backend answers this route:
-
-```
-POST /api/chat
-{"messages": [{"role": "user", "content": "Paneer biryani under 300"}]}
--> {"reply": "...", "dishes": [...], "suggestions": ["Something milder"]}
-```
-
-`messages` is the whole conversation. `dishes` and `suggestions` may be left out. A dish has the fields that
-`GET /api/dishes` returns and becomes a card with an Add button, so its name and price must come from the database and
-never from the model. After each reply the cart reloads, because Genie may have changed the cart.
+The page is `src/pages/GeniePage.tsx`, with its parts in `src/components/genie`. Replies come from `POST /api/chat` as
+server-sent events, described in the backend's `app/genie/README.md`. The chat shows each step, then the text as it is
+written, then the dishes as cards with an Add button. Names and prices on a card come from the database, never from the
+model. Only the latest nine messages are sent.
 
 ## Food photos
 
