@@ -190,3 +190,14 @@ test("without Remember me the login lasts as long as the tab", async () => {
   await user.click(screen.getByRole("button", { name: "Log out" }));
   expect(sessionStorage.getItem("twiggy.token")).toBeNull();
 });
+
+test("the home and profile pages show the username, which can't be edited", async () => {
+  fakeBackend({});
+  const { unmount } = openApp();
+  await screen.findByText("Hi asha");
+  unmount();
+  openApp("/profile");
+  await screen.findByText("asha");
+  expect(screen.queryByLabelText("Username")).toBeNull();
+  expect(screen.queryByDisplayValue("asha")).toBeNull();
+});

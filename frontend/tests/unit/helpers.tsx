@@ -6,6 +6,7 @@ import { App } from "../../src/App";
 import type { Cart, DishMatch, Order, Preview, Profile } from "../../src/types";
 
 export const profile: Profile = {
+  username: "asha",
   diet: "veg",
   allergens: ["peanut"],
   city: "Pune",

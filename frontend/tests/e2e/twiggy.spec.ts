@@ -34,6 +34,7 @@ test("sign up, get started, change the profile, log out and back in", async ({ p
   await page.getByLabel("City").selectOption("Pune");
   await page.getByRole("button", { name: "Start ordering" }).click();
   await expect(page.getByText("Jain food in Pune, nothing with peanut")).toBeVisible();
+  await expect(page.getByText(`Hi ${username}`)).toBeVisible();
 
   const openMenu = () => page.getByRole("button", { name: "Your account" }).click();
   await openMenu();
