@@ -5,7 +5,7 @@ import { GenieBubble, Message } from "./Message";
 
 /** Everything said so far, scrolled so the latest question and its answer are in view. */
 export function Conversation() {
-  const { messages, waiting, problem, retry } = useGenie();
+  const { messages, waiting, status, draft, problem, retry } = useGenie();
   const question = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // The braces matter: some browsers return a promise here, and React would call it as a cleanup.
@@ -22,7 +22,7 @@ export function Conversation() {
             <Message message={message} />
           </div>
         ))}
-        {waiting && <Thinking />}
+        {waiting && (draft ? <GenieBubble>{draft}</GenieBubble> : <Thinking status={status} />)}
         {problem && (
           <GenieBubble>
             <p>{problem}</p>
@@ -36,14 +36,15 @@ export function Conversation() {
   );
 }
 
-function Thinking() {
+function Thinking({ status }: { status: string | undefined }) {
   return (
     <GenieBubble>
-      <span className="sr-only">Genie is thinking</span>
-      <span className="flex h-6 items-center gap-1.5" aria-hidden>
+      <span className="flex h-6 items-center gap-1.5">
+        <span className={status ? "me-1 text-muted" : "sr-only"}>{status ?? "Genie is thinking"}</span>
         {[0, 1, 2].map((dot) => (
           <span
             key={dot}
+            aria-hidden
             className="size-2 animate-steam rounded-full bg-brand"
             style={{ animationDelay: `${dot * 200}ms` }}
           />

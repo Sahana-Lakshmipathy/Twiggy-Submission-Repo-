@@ -1,4 +1,4 @@
-import { type Icon, LeafIcon, LightningIcon, PepperIcon, ShoppingBagIcon, SparkleIcon } from "@phosphor-icons/react";
+import { type Icon, LeafIcon, LightningIcon, PepperIcon, ShoppingBagIcon } from "@phosphor-icons/react";
 import { useGenie } from "../../genie";
 
 const IDEAS: { Icon: Icon; text: string }[] = [
@@ -8,14 +8,12 @@ const IDEAS: { Icon: Icon; text: string }[] = [
   { Icon: ShoppingBagIcon, text: "What's in my cart?" },
 ];
 
-/** Things to say with one tap: Genie's own ideas when its last reply had some. */
+/** Things to say with one tap. */
 export function Suggestions() {
-  const { messages, waiting, say } = useGenie();
-  const fromGenie = messages.at(-1)?.suggestions?.map((text) => ({ Icon: SparkleIcon, text }));
-  const ideas = fromGenie?.length ? fromGenie : IDEAS;
+  const { waiting, say } = useGenie();
   return (
     <div className="flex gap-2 overflow-x-auto py-1 [scrollbar-width:none]" role="group" aria-label="Suggestions">
-      {ideas.map(({ Icon, text }) => (
+      {IDEAS.map(({ Icon, text }) => (
         <button
           key={text}
           type="button"
