@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { toFilters } from "../../src/pages/BrowsePage";
+import { toFilters } from "../../src/search";
 import type { Cart } from "../../src/types";
 import { cartOfOne, cartOfTwo, dish, emptyCart, fakeBackend, json, openApp, openCart, refusal } from "./helpers";
 import { scrollToEnd } from "./setup";
