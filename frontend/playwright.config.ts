@@ -23,7 +23,11 @@ export default defineConfig({
     {
       command: `${python} -m app.seed && ${python} -m uvicorn app.main:app --port ${API_PORT}`,
       cwd: "../backend",
-      env: { TWIGGY_CORS_ORIGINS: `["http://localhost:${WEB_PORT}"]`, TWIGGY_SIMULATOR_SPEED: "20" },
+      env: {
+        TWIGGY_CORS_ORIGINS: `["http://localhost:${WEB_PORT}"]`,
+        TWIGGY_SIMULATOR_SPEED: "20",
+        TWIGGY_GENIE_ENABLED: "false", // no test may spend real model calls
+      },
       url: `http://localhost:${API_PORT}/health`,
       timeout: 120_000,
     },

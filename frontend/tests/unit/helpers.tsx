@@ -75,6 +75,11 @@ export const json = (body: unknown, status = 200) => Response.json(body, { statu
 export const refusal = (status: number, code: string, message: string, extra = {}) =>
   json({ error: { code, message, ...extra } }, status);
 
+/** Genie's reply as the backend streams it. */
+export const stream = (...events: [name: string, data: object][]) =>
+  new Response(events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join(""));
+export const reply = (text: string, dishes: DishMatch[] = []) => stream(["done", { reply: text, dishes }]);
+
 export type Routes = Record<string, (body: unknown, query: URLSearchParams) => Response | Promise<Response>>;
 
 /** Replaces fetch with a table of "METHOD /path" handlers and records the calls. */
