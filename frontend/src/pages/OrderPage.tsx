@@ -1,20 +1,15 @@
-import { ArrowLeftIcon, CheckIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Link, useParams } from "react-router";
-import { api } from "../api";
 import { PageLoader } from "../components/Loader";
+import { CancelOrder } from "../components/order/CancelOrder";
+import { Timeline } from "../components/order/Timeline";
 import { OrderLines, Total } from "../components/OrderLines";
-import { alert, button, muted, panel } from "../components/ui";
-import { canCancel, formatTime, isFinal, STATUS_LABELS } from "../format";
+import { alert, muted, panel } from "../components/ui";
+import { isFinal, STATUS_LABELS } from "../format";
 import { useOrderTracking } from "../tracking";
-import type { Order, Status } from "../types";
-
-const STEPS: Status[] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 
 export function OrderPage() {
   const { order, error, setOrder } = useOrderTracking(useParams().id!);
-  const [cancelling, setCancelling] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
   if (!order) {
     return error ? (
@@ -27,17 +22,6 @@ export function OrderPage() {
     ) : (
       <PageLoader label="Loading your order" />
     );
-  }
-
-  async function cancel(id: string) {
-    setCancelling(true);
-    setProblem(undefined);
-    try {
-      setOrder(await api.cancelOrder(id));
-    } catch (reason) {
-      setProblem((reason as Error).message);
-    }
-    setCancelling(false);
   }
 
   return (
@@ -60,59 +44,9 @@ export function OrderPage() {
         <section className={`${panel} grid gap-5`} aria-label="Items">
           <OrderLines items={order.items} />
           <Total amount={order.total} />
-          {problem && (
-            <p className={alert} role="alert">
-              {problem}
-            </p>
-          )}
-          {canCancel(order.status) && (
-            <button
-              type="button"
-              className={`${button.danger} justify-self-start`}
-              disabled={cancelling}
-              onClick={() => void cancel(order.id)}
-            >
-              {cancelling ? "Cancelling…" : "Cancel order"}
-            </button>
-          )}
+          <CancelOrder order={order} onCancelled={setOrder} />
         </section>
       </div>
     </>
-  );
-}
-
-function Timeline({ order }: { order: Order }) {
-  const times = new Map(order.events.map((event) => [event.status, event.at]));
-  const steps = order.status === "CANCELLED" ? order.events.map((event) => event.status) : STEPS;
-  return (
-    <ol>
-      {steps.map((status) => {
-        const at = times.get(status);
-        const isCurrent = status === order.status;
-        return (
-          <li key={status} className="group flex gap-4" aria-current={isCurrent ? "step" : undefined}>
-            <span className="flex flex-col items-center" aria-hidden>
-              <span
-                className={`relative grid size-6 place-items-center rounded-full border-2 transition-colors duration-500 ${at ? "border-brand bg-brand text-on-brand" : "border-line"}`}
-              >
-                {isCurrent && !isFinal(status) && (
-                  <span className="absolute inset-0 animate-ping rounded-full bg-brand/40 [animation-duration:2s]" />
-                )}
-                {at && <CheckIcon size={12} weight="bold" />}
-              </span>
-              <span className={`min-h-6 w-0.5 flex-1 group-last:hidden ${at && !isCurrent ? "bg-brand" : "bg-line"}`} />
-            </span>
-            <span className={`flex flex-1 justify-between gap-3 pb-6 group-last:pb-0 ${at ? "" : "text-muted"}`}>
-              <span className={isCurrent ? "font-semibold" : ""}>{STATUS_LABELS[status]}</span>
-              {at && (
-                <time dateTime={at} className={`${muted} whitespace-nowrap`}>
-                  {formatTime(at)}
-                </time>
-              )}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
