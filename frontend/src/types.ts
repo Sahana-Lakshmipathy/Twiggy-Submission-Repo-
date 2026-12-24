@@ -138,17 +138,15 @@ export interface CartProblem {
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
-  dishes?: DishMatch[];
-  suggestions?: string[];
-}
-
-export interface GenieReply {
-  reply: string;
   /** Shown as cards, with the backend's own names and prices. */
   dishes?: DishMatch[];
-  /** Things the user may want to say next. */
-  suggestions?: string[];
 }
+
+/** One step of a reply: what Genie is doing, a piece of text, and then the whole reply or a failure. */
+export type GenieEvent =
+  | { name: "status" | "text"; data: { text: string } }
+  | { name: "done"; data: { reply: string; dishes: DishMatch[] } }
+  | { name: "error"; data: { code: string; message: string } };
 
 export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 

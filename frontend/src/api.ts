@@ -2,7 +2,7 @@ import type {
   Cart,
   ChatMessage,
   DishMatch,
-  GenieReply,
+  GenieEvent,
   Menu,
   Order,
   Preview,
@@ -10,6 +10,7 @@ import type {
   ProfileInput,
   RestaurantMatch,
 } from "./types";
+import { serverEvents } from "./serverEvents";
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8001";
 
@@ -107,8 +108,13 @@ export const api = {
   placeOrder: (confirmationId: string) => call<Order[]>("POST", "/api/orders", { confirmation_id: confirmationId }),
   orders: (signal?: AbortSignal) => call<Order[]>("GET", "/api/orders", undefined, signal),
   cancelOrder: (id: string) => call<Order>("POST", `/api/orders/${id}/cancel`),
-
-  /** The whole conversation in, the next reply out. The backend does not have this route yet. */
-  chat: (messages: ChatMessage[]) =>
-    call<GenieReply>("POST", "/api/chat", { messages: messages.map(({ role, content }) => ({ role, content })) }),
 };
+
+const REMEMBERED_MESSAGES = 9; // odd, so it starts with something the user said
+
+/** The latest part of the conversation in, Genie's reply out, bit by bit. */
+export async function* chat(conversation: ChatMessage[]): AsyncGenerator<GenieEvent> {
+  const messages = conversation.slice(-REMEMBERED_MESSAGES).map(({ role, content }) => ({ role, content }));
+  const response = await send("/api/chat", { method: "POST", body: JSON.stringify({ messages }) });
+  for await (const { name, data } of serverEvents<GenieEvent["data"]>(response)) yield { name, data } as GenieEvent;
+}

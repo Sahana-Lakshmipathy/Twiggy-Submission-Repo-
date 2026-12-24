@@ -1,11 +1,14 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
-import { ApiError, api } from "./api";
-import { useCart } from "./cart";
+import { ApiError, chat } from "./api";
 import type { ChatMessage } from "./types";
 
 interface Genie {
   messages: ChatMessage[];
   waiting: boolean;
+  /** What Genie is doing right now, such as "Searching dishes". */
+  status: string | undefined;
+  /** The reply so far, while it is being written. */
+  draft: string;
   /** Why the last message got no reply. */
   problem: string | undefined;
   say: (text: string) => void;
@@ -18,9 +21,10 @@ const GenieContext = createContext<Genie | null>(null);
 
 /** The conversation. It lives above the pages, so looking at a menu and coming back keeps it. */
 export function GenieProvider({ children }: { children: ReactNode }) {
-  const { refresh } = useCart();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [waiting, setWaiting] = useState(false);
+  const [status, setStatus] = useState<string>();
+  const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string>();
 
   async function ask(conversation: ChatMessage[]) {
@@ -28,18 +32,35 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     setProblem(undefined);
     setWaiting(true);
     try {
-      const { reply, dishes, suggestions } = await api.chat(conversation);
-      setMessages([...conversation, { role: "assistant", content: reply, dishes, suggestions }]);
-      void refresh(); // Genie may have changed the cart
+      const { reply, dishes } = await listen(conversation);
+      setMessages([...conversation, { role: "assistant", content: reply, dishes }]);
     } catch (error) {
-      setProblem(explain(error as Error));
+      setProblem((error as Error).message);
     }
+    setStatus(undefined);
+    setDraft("");
     setWaiting(false);
+  }
+
+  /** Shows the reply as it comes in and returns it once it is whole. */
+  async function listen(conversation: ChatMessage[]) {
+    for await (const { name, data } of chat(conversation)) {
+      if (name === "done") return data;
+      if (name === "error") throw new ApiError(503, data.code, data.message);
+      if (name === "text") setDraft((text) => text + data.text);
+      if (name === "status") {
+        setStatus(data.text);
+        setDraft(""); // what was written before a new step isn't the answer
+      }
+    }
+    throw new ApiError(0, "cut_off", "Genie was cut off. Try again.");
   }
 
   const genie: Genie = {
     messages,
     waiting,
+    status,
+    draft,
     problem,
     say: (text) => {
       const content = text.trim();
@@ -52,13 +73,6 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     },
   };
   return <GenieContext value={genie}>{children}</GenieContext>;
-}
-
-function explain(error: Error) {
-  const isMissing = error instanceof ApiError && error.status === 404;
-  return isMissing
-    ? "Genie isn't connected to an AI model yet, so it can't answer. Search and filters work as usual."
-    : error.message;
 }
 
 export function useGenie(): Genie {
