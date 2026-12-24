@@ -35,16 +35,16 @@ export function Shell() {
             <Brand />
           </Link>
           <MainNav />
+          <span className="ms-auto" />
           {profile.data && (
             <Link
               to="/profile"
-              className="ms-auto flex min-w-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-muted hover:bg-sunken max-lg:hidden"
+              className="flex min-w-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-muted hover:bg-sunken max-lg:hidden"
             >
               <MapPinIcon size={18} className="shrink-0" aria-hidden />
               <span className="max-w-56 truncate">{profile.data.address}</span>
             </Link>
           )}
-          <span className="ms-auto lg:hidden" />
           <CartPanel />
           <ProfileMenu />
         </div>
