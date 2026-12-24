@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.auth.router import eval_limit, login_limit, signup_limit
 from app.config import DATA_DIR, get_settings
 from app.db import get_engine
+from app.genie.router import chat_limit
 from app.main import app
 from app.seed import seed
 
@@ -26,7 +27,7 @@ def http():
         connection.execute(select(func.pg_advisory_xact_lock(SEED_LOCK)))
         if not connection.scalar(select(func.to_regclass(f"{schema}.dishes"))):
             seed()
-    for limit in (login_limit, signup_limit, eval_limit):
+    for limit in (login_limit, signup_limit, eval_limit, chat_limit):
         app.dependency_overrides[limit] = lambda: None
     with TestClient(app) as client:
         yield client

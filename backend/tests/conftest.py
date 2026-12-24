@@ -10,6 +10,8 @@ from sqlalchemy.schema import DropSchema
 
 IS_WORKER = "PYTEST_XDIST_WORKER" in os.environ
 if not IS_WORKER:
+    # No test may spend real model calls.
+    os.environ["TWIGGY_GENIE_ENABLED"] = "false"
     os.environ["TWIGGY_DB_SCHEMA"] = f"twiggy_test_{secrets.token_hex(4)}"
 
 
