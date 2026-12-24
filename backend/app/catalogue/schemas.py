@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.profile.schemas import Allergens
+
 Limit = Annotated[int, Field(ge=1, le=50)]
 
 
@@ -15,17 +17,21 @@ class RestaurantFilters(BaseModel):
     min_rating: float | None = Field(None, ge=0, le=5)
     max_eta: int | None = Field(None, ge=0, description="Minutes, prep plus travel")
     open_only: bool = True
-    sort: Literal["rating", "price", "eta"] = "rating"
+    sort: Literal["rating", "price", "eta", "distance"] = "rating"
     limit: Limit = 10
     offset: int = Field(0, ge=0, le=10_000, description="How many results to skip")
 
 
 class DishFilters(RestaurantFilters):
     q: str | None = Field(None, max_length=100, description="Words in the dish name")
+    names: list[str] = Field([], max_length=12, description="Dish names or parts of them; any one may match")
+    avoid_allergens: Allergens = Field([], description="On top of the ones in the profile")
+    jain: bool = Field(False, description="Only Jain-friendly dishes")
     max_price: int | None = Field(None, ge=0)
     min_spice: int | None = Field(None, ge=0, le=5)
     max_spice: int | None = Field(None, ge=0, le=5)
     restaurant_id: str | None = Field(None, max_length=8)
+    sort: Literal["rating", "price", "eta"] = "rating"
 
 
 class RestaurantOut(BaseModel):

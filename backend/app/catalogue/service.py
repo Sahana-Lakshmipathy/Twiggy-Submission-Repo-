@@ -1,6 +1,6 @@
 from itertools import groupby
 
-from sqlalchemy import func, select
+from sqlalchemy import func, not_, or_, select
 from sqlalchemy.orm import Session, contains_eager
 
 from app.catalogue.models import Dish, Restaurant
@@ -22,6 +22,12 @@ from app.profile.models import Profile
 
 def search_dishes(db: Session, profile: Profile, filters: DishFilters) -> list[DishMatch]:
     clauses = [*_name_clauses(Dish.name, filters.q)]
+    if filters.names:
+        clauses.append(or_(*(Dish.name.icontains(name, autoescape=True) for name in filters.names)))
+    if filters.avoid_allergens:
+        clauses.append(not_(Dish.allergens.overlap(filters.avoid_allergens)))
+    if filters.jain:
+        clauses.append(Dish.jain_friendly)
     if filters.min_rating is not None:
         clauses.append(Dish.rating >= filters.min_rating)
     if filters.min_spice is not None:
@@ -69,6 +75,7 @@ def search_restaurants(db: Session, profile: Profile, filters: RestaurantFilters
         "rating": lambda m: (-m.rating, m.eta_minutes, m.id),
         "price": lambda m: (m.price_from, -m.rating, m.id),
         "eta": lambda m: (m.eta_minutes, -m.rating, m.id),
+        "distance": lambda m: (m.distance_km, -m.rating, m.id),
     }
     return sorted(matches, key=order[filters.sort])[filters.offset :][: filters.limit]
 

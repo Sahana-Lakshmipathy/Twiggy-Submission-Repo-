@@ -38,6 +38,9 @@ def normalise_allergens(values: object) -> object:
     return sorted(found)
 
 
+Allergens = Annotated[list[str], BeforeValidator(normalise_allergens)]
+
+
 def normalise_city(value: object) -> object:
     if not isinstance(value, str):
         return value
@@ -52,7 +55,7 @@ class Preferences(BaseModel):
     """The part of a profile the evaluation contract sends."""
 
     diet: Diet
-    allergens: Annotated[list[str], BeforeValidator(normalise_allergens)] = Field([], max_length=20)
+    allergens: Allergens = Field([], max_length=20)
     city: Annotated[str, BeforeValidator(normalise_city)]
     budget: int | None = Field(None, gt=0, le=100_000, description="Default budget per order, in rupees")
 
