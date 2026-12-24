@@ -21,6 +21,15 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     eval_tokens_enabled: bool = True
 
+    genie_enabled: bool = True
+    groq_api_key: SecretStr | None = Field(None, validation_alias="GROQ_API_KEY")
+    groq_models: list[str] = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+    gemini_api_key: SecretStr | None = Field(None, validation_alias="GEMINI_API_KEY")
+    gemini_model: str = "gemini-3.8-flash"
+    vertex_project: str | None = Field(None, description="Google Cloud project; uses Vertex AI, not the Gemini API key")
+    vertex_location: str = "global"
+    genie_prompt: str = Field("v3", pattern=r"^v\d+$", description="File name in app/genie/prompts")
+
 
 @lru_cache
 def get_settings() -> Settings:
