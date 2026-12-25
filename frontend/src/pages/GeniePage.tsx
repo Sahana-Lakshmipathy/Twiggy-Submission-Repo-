@@ -2,7 +2,6 @@ import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { CartContents } from "../components/cart/CartContents";
 import { Conversation } from "../components/genie/Conversation";
 import { MessageBox } from "../components/genie/MessageBox";
-import { ModelPicker } from "../components/genie/ModelPicker";
 import { Suggestions } from "../components/genie/Suggestions";
 import { button } from "../components/ui";
 import { Waves } from "../components/Waves";
@@ -16,12 +15,11 @@ export function GeniePage() {
       <div className="flex min-h-0 flex-col">
         <header className="relative isolate overflow-hidden border-b border-line bg-linear-to-r from-transparent to-brand-soft">
           <Waves className="h-full! text-brand/8" />
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-4 sm:px-8 sm:py-6">
-            <div className="me-auto">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-8 sm:py-6">
+            <div>
               <h1>Ask Genie</h1>
               <p className="text-muted">Tell me what you feel like eating</p>
             </div>
-            <ModelPicker />
             {messages.length > 0 && (
               <button type="button" className={button.secondary} disabled={waiting} onClick={startOver}>
                 <ArrowCounterClockwiseIcon aria-hidden /> <span className="max-sm:sr-only">New chat</span>
