@@ -14,11 +14,11 @@ export function ModelPicker() {
       <select
         aria-label="Model"
         value={model}
-        className="h-full field-sizing-content cursor-pointer appearance-none rounded-lg bg-transparent ps-3 pe-8 font-medium"
+        className="h-full menu-select field-sizing-content rounded-lg bg-transparent ps-3 pe-8 font-medium"
         onChange={(event) => setModel(event.target.value)}
       >
         {["", ...models].map((name) => (
-          <option key={name} value={name} className="bg-surface text-ink">
+          <option key={name} value={name}>
             {name ? modelName(name) : "Automatic"}
           </option>
         ))}

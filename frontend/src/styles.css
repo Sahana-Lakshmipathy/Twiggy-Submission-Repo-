@@ -122,6 +122,39 @@
   }
 }
 
+/* A dropdown whose open list matches the app. Browsers that can't style the list show their own. */
+@utility menu-select {
+  appearance: none;
+
+  @supports (appearance: base-select) {
+    @apply inline-flex items-center;
+
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+    &::picker-icon {
+      display: none;
+    }
+    &::picker(select) {
+      @apply my-2 rounded-xl border border-line bg-surface p-1.5 text-ink shadow-lg;
+    }
+    & option {
+      @apply flex h-10 cursor-pointer items-center gap-6 rounded-lg px-3 text-sm font-medium outline-none;
+    }
+    & option:is(:hover, :focus-visible) {
+      @apply bg-sunken;
+    }
+    & option:checked {
+      @apply bg-brand-soft text-brand;
+    }
+    & option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+    }
+  }
+}
+
 @layer base {
   html {
     color-scheme: light dark;
