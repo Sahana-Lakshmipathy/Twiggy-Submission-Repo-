@@ -11,9 +11,9 @@ from app.ratelimit import RateLimit
 
 router = APIRouter(tags=["auth"])
 
-login_limit = RateLimit(10)
-signup_limit = RateLimit(10)
-eval_limit = RateLimit(120)
+login_limit = RateLimit("login", 10)
+signup_limit = RateLimit("signup", 10)
+eval_limit = RateLimit("eval", 120)
 
 
 @router.post("/api/auth/signup", status_code=201, dependencies=[Depends(signup_limit)])

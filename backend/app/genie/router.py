@@ -12,7 +12,7 @@ from app.genie.schemas import ChatIn
 from app.ratelimit import RateLimit
 
 router = APIRouter(prefix="/api", tags=["genie"])
-chat_limit = RateLimit(20)
+chat_limit = RateLimit("chat", 20)
 
 
 @router.get("/chat/models")
