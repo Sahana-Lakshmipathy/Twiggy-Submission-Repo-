@@ -20,10 +20,10 @@ The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 In the Amplify console, `VITE_API_URL` must be the backend's `ApiUrl`, without the slash at the end. Then, from this folder:
 
 ```powershell
-aws amplifygen3 deploy --env production --region us-east-1
+aws amplifygen3 deploy --env production --region us-east-1 --cli-connect-timeout 300
 ```
 
-Amplify builds the source itself. Don't upload a local `dist`: it holds the address of your local backend. The backend must
+The timeout gives a slow connection time to upload the photos. Amplify builds the source itself. Don't upload a local `dist`: it holds the address of your local backend. The backend must
 [allow the web app's address](../backend/deploy/README.md#link-the-web-app).
 
 `VITE_API_URL` is read during the build, so deploy again after changing it.
