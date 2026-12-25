@@ -2,10 +2,11 @@ import { useEffect, useRef } from "react";
 import { useGenie } from "../../genie";
 import { button } from "../ui";
 import { GenieBubble, Message } from "./Message";
+import { ToolCalls } from "./ToolCalls";
 
 /** Everything said so far, scrolled so the latest question and its answer are in view. */
 export function Conversation() {
-  const { messages, waiting, status, draft, problem, retry } = useGenie();
+  const { messages, waiting, status, toolCalls, draft, problem, retry } = useGenie();
   const question = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // The braces matter: some browsers return a promise here, and React would call it as a cleanup.
@@ -22,6 +23,7 @@ export function Conversation() {
             <Message message={message} />
           </div>
         ))}
+        <ToolCalls calls={toolCalls} />
         {waiting && (draft ? <GenieBubble>{draft}</GenieBubble> : <Thinking status={status} />)}
         {problem && (
           <GenieBubble>

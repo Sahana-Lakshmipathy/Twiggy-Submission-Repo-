@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { modelName } from "../../format";
 import type { ChatMessage } from "../../types";
 import { DishCard } from "../DishCard";
+import { ToolCalls } from "./ToolCalls";
 
-/** One side's turn: a bubble with an icon, and below it any dishes Genie picked. */
-export function Message({ message: { role, content, dishes = [], model } }: { message: ChatMessage }) {
+/** One side's turn: a bubble with an icon, with what Genie looked up above it and any dishes it picked below. */
+export function Message({ message: { role, content, dishes = [], tool_calls = [], model } }: { message: ChatMessage }) {
   if (role === "user") return <UserBubble>{content}</UserBubble>;
   return (
     <>
+      <ToolCalls calls={tool_calls} />
       <div className="grid gap-1">
         <GenieBubble>{content}</GenieBubble>
         {model && <p className="ms-13 text-xs text-muted">Answered by {modelName(model)}</p>}
