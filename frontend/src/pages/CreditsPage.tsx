@@ -14,7 +14,8 @@ export function CreditsPage() {
       </Link>
       <h1>Photo credits</h1>
       <p className="text-muted">
-        The food photos come from Wikimedia Commons. We cropped, rotated or resized each one.
+        The food photos come from Wikimedia Commons. We cropped, rotated or resized each one, adjusted its colours and
+        light, and set many of the dishes on a new background.
       </p>
       <ul className="divide-y divide-line">
         {credits.map((photo) => (
