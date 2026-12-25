@@ -1,11 +1,14 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
+
+DishId = Annotated[str, Field(pattern=r"^D\d{1,7}$")]
 
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=2000)
+    dish_ids: list[DishId] = Field([], max_length=6, description="The cards shown with it, for 'add it'")
 
 
 class ChatIn(BaseModel):

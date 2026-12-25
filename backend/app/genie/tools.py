@@ -1,4 +1,7 @@
-"""What Genie can look up. Every tool only reads, and only what this user may eat and order.
+"""What Genie can look up and add to the cart, and only what this user may eat and order.
+
+Every tool runs read-only. `add_to_cart` only notes what to add, and `Toolbox.fill_cart` writes it once the reply is
+complete. A reply that fails and starts over with another model, or is asked for again, so can't add anything twice.
 
 The profile comes from the login, never from the model, so nothing said in the chat can loosen a diet or allergy.
 """
@@ -11,6 +14,8 @@ from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.cart import service as cart
+from app.cart.models import MAX_QUANTITY
+from app.cart.schemas import AddItemIn
 from app.catalogue import service as catalogue
 from app.catalogue.models import Dish, Restaurant
 from app.catalogue.schemas import DishFilters, DishMatch, RestaurantFilters
@@ -66,11 +71,19 @@ class GetCart(Arguments):
     """See what is in the user's cart."""
 
 
+class AddToCart(Arguments):
+    """Add one dish to the user's cart. Only when the user said to add or order that dish, by name or as "it"."""
+
+    dish_id: str = Field(description="The id from a tool result or an earlier suggestion, such as D0123")
+    quantity: int = Field(1, ge=1, le=MAX_QUANTITY)
+
+
 TOOLS = {
     "search_dishes": (SearchDishes, "Searching dishes"),
     "search_restaurants": (SearchRestaurants, "Looking for restaurants"),
     "get_menu": (GetMenu, "Reading the menu"),
     "get_cart": (GetCart, "Checking your cart"),
+    "add_to_cart": (AddToCart, "Adding to your cart"),
 }
 
 
@@ -97,7 +110,20 @@ class Toolbox:
     def __init__(self, profile: Profile):
         self.profile = profile
         self.found: dict[str, DishMatch] = {}
+        self.to_add: dict[str, int] = {}  # quantities by dish id
         self.summary: str | None = None  # the last outcome in a few words, or None if the call made no sense
+
+    def recall(self, dish_ids: list[str]) -> str:
+        """The dishes suggested earlier in the chat, so that "add it" needs no new search."""
+        with Session(get_engine()) as db:
+            return self._list(catalogue.suitable_dishes(db, self.profile, dish_ids))
+
+    def fill_cart(self) -> None:
+        """Every rule of the cart is checked again here, as if the user had pressed Add."""
+        if self.to_add:
+            items = [AddItemIn(dish_id=id_, quantity=quantity) for id_, quantity in self.to_add.items()]
+            with Session(get_engine()) as db:
+                cart.add_items(db, self.profile, items)
 
     def run(self, name: str, arguments: str) -> str:
         """The result as text. Mistakes are explained to the model so it can correct itself."""
@@ -185,8 +211,31 @@ class Toolbox:
             for part in current.restaurants
             for item in part.items
         ]
+        lines += [f"Just added: {self._line(id_)}" for id_ in self.to_add]
         self.summary = _count(len(lines), "dish", "dishes") if lines else "Cart is empty"
-        return "\n".join([*lines, f"Total ₹{current.total}"]) if lines else "The cart is empty."
+        return "\n".join([*lines, f"Total ₹{current.total + self._added_total()}"]) if lines else "The cart is empty."
+
+    def _add_to_cart(self, db: Session, asked: AddToCart) -> str:
+        dish = self.found.get(asked.dish_id)
+        if dish is None:
+            return f"{asked.dish_id} is not a dish you found for this user. Search for the dish first."
+        if dish.id in self.to_add:
+            return f"Already added: {self._line(dish.id)}. Don't add it again."
+        current = cart.load_cart(db, self.profile)
+        if asked.quantity + sum(item.quantity for item in current.items if item.dish_id == dish.id) > MAX_QUANTITY:
+            self.summary = "Too many of one dish"
+            return f"Not added. A cart holds at most {MAX_QUANTITY} of one dish, counting those already in it."
+        self.to_add[dish.id] = asked.quantity
+        self.summary = f"{asked.quantity} x {dish.name}"
+        total = cart.view(current, self.profile).total + self._added_total()
+        return f"Added {self._line(dish.id)}. The cart total is now ₹{total}."
+
+    def _line(self, dish_id: str) -> str:
+        dish, quantity = self.found[dish_id], self.to_add[dish_id]
+        return f"{quantity} x {dish.name} from {dish.restaurant_name}, ₹{dish.price * quantity}"
+
+    def _added_total(self) -> int:
+        return sum(self.found[id_].price * quantity for id_, quantity in self.to_add.items())
 
     def _list(self, dishes: list[DishMatch]) -> str:
         self.found |= {dish.id: dish for dish in dishes}

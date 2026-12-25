@@ -1,4 +1,4 @@
-"""Catches prices the model made up. Every amount in a reply must come from the database or from the user."""
+"""Catches prices the model made up, and dishes it says it added but did not."""
 
 import re
 
@@ -6,6 +6,15 @@ MAX_PLATES = 100
 
 _AMOUNT = re.compile(r"₹\s*(\d[\d,]*)")
 _NUMBER = re.compile(r"\d[\d,]*")
+_SAYS_ADDED = re.compile(
+    r"\b(i('ve| have)?|have been|has been|is|are)( just| now)? added\b|\badded\b[^.?!]*\bcart\b", re.IGNORECASE
+)
+_SAYS_NOT = re.compile(r"(\b(not|nothing|never)|n't)\b[^.?!]*\badded\b", re.IGNORECASE)
+
+
+def says_added(reply: str) -> bool:
+    text = reply.replace("’", "'")
+    return bool(_SAYS_ADDED.search(text)) and not _SAYS_NOT.search(text)
 
 
 def invented_amounts(reply: str, evidence: str, prices: list[int]) -> list[int]:
