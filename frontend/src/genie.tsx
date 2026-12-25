@@ -1,12 +1,14 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { ApiError, chat } from "./api";
-import type { ChatMessage } from "./types";
+import type { ChatMessage, ToolCall } from "./types";
 
 interface Genie {
   messages: ChatMessage[];
   waiting: boolean;
   /** What Genie is doing right now, such as "Searching dishes". */
   status: string | undefined;
+  /** What it has looked up so far for the reply being written. */
+  toolCalls: ToolCall[];
   /** The reply so far, while it is being written. */
   draft: string;
   /** Why the last message got no reply. */
@@ -27,6 +29,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [waiting, setWaiting] = useState(false);
   const [status, setStatus] = useState<string>();
+  const [toolCalls, setToolCalls] = useState<ToolCall[]>([]);
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string>();
   const [model, setModel] = useState("");
@@ -42,6 +45,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
       setProblem((error as Error).message);
     }
     setStatus(undefined);
+    setToolCalls([]);
     setDraft("");
     setWaiting(false);
   }
@@ -51,6 +55,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     for await (const { name, data } of chat(conversation, model || undefined)) {
       if (name === "done") return data;
       if (name === "error") throw new ApiError(503, data.code, data.message);
+      if (name === "tool") setToolCalls((calls) => [...calls, data]);
       if (name === "text") setDraft((text) => text + data.text);
       if (name === "status") {
         setStatus(data.text);
@@ -64,6 +69,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     messages,
     waiting,
     status,
+    toolCalls,
     draft,
     problem,
     model,

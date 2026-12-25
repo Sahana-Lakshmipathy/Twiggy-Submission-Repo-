@@ -135,19 +135,29 @@ export interface CartProblem {
   message: string;
 }
 
+/** One lookup Genie made: which tool, what it asked for, and the text that came back. */
+export interface ToolCall {
+  name: string;
+  arguments: Record<string, unknown>;
+  result: string;
+}
+
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   /** Shown as cards, with the backend's own names and prices. */
   dishes?: DishMatch[];
+  /** What it looked up, for Genie's messages. */
+  tool_calls?: ToolCall[];
   /** The model that wrote it, for Genie's messages. */
   model?: string;
 }
 
-/** One step of a reply: what Genie is doing, a piece of text, and then the whole reply or a failure. */
+/** One step of a reply: what Genie is doing, a finished lookup, a piece of text, and then the whole reply or a failure. */
 export type GenieEvent =
   | { name: "status" | "text"; data: { text: string } }
-  | { name: "done"; data: { reply: string; dishes: DishMatch[]; model: string } }
+  | { name: "tool"; data: ToolCall }
+  | { name: "done"; data: { reply: string; dishes: DishMatch[]; tool_calls: ToolCall[]; model: string } }
   | { name: "error"; data: { code: string; message: string } };
 
 export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
