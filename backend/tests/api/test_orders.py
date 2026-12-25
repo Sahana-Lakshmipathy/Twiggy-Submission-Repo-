@@ -8,6 +8,7 @@ from sqlalchemy import update
 
 from app.auth.service import find_account
 from app.catalogue.models import Restaurant
+from app.config import get_settings
 from app.orders.models import Order, OrderPreview
 from app.orders.stream import order_events
 from tests.api.conftest import pick, pick_two_restaurants
@@ -235,6 +236,15 @@ def test_live_tracking_streams_until_final(shopper, db):
         assert response.headers["content-type"].startswith("text/event-stream")
         text = "".join(response.iter_text())
     assert text.startswith("event: status\ndata: ") and '"status":"DELIVERED"' in text
+
+
+def test_live_tracking_ends_when_time_is_up(shopper, monkeypatch):
+    monkeypatch.setattr("app.orders.stream.POLL_SECONDS", 0.01)
+    monkeypatch.setattr(get_settings(), "tracking_seconds", 0.5)
+    user = shopper()
+    order = user.order(pick())
+    events = user.http.get(f"/api/orders/{order['id']}/events", headers=user.headers).text
+    assert '"status":"PLACED"' in events and events.endswith("\n\n")
 
 
 def test_live_tracking_sends_each_change(shopper, db, monkeypatch):

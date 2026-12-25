@@ -9,7 +9,7 @@ Preview, place, track and cancel.
 | `GET /api/orders` | `limit` | the user's orders, newest first |
 | `GET /api/orders/{id}` | | the order with its status history |
 | `POST /api/orders/{id}/cancel` | | the cancelled order |
-| `GET /api/orders/{id}/events` | | server-sent `status` events until the order is final |
+| `GET /api/orders/{id}/events` | | server-sent `status` events until the order is final or `TWIGGY_TRACKING_SECONDS` pass; then connect again |
 
 ## Placing an order
 
