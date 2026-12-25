@@ -265,3 +265,14 @@ def test_live_tracking_sends_each_change(shopper, db, monkeypatch):
         first, idle, rest = pool.submit(asyncio.run, watch()).result()
     assert '"status":"PLACED"' in first and idle == ": keep-alive\n\n"
     assert len(rest) == 1 and '"status":"DELIVERED"' in rest[0]
+
+
+def test_limits_for_one_order_stop_its_preview(shopper):
+    user, dish = shopper(), pick(where=lambda d: "dairy" in d["allergens"])
+    user.add(dish)
+    preview = "/api/orders/preview"
+    user.fails("POST", preview, 409, "over_limit", json={"max_total": dish["price"] - 1})
+    error = user.fails("POST", preview, 422, "dish_blocked", json={"avoid_allergens": ["milk"]})
+    assert error["dish_id"] == dish["id"] and "contains dairy" in error["message"]
+    limits = {"max_total": dish["price"], "avoid_allergens": []}
+    assert user.call("POST", preview, json=limits)["total"] == dish["price"]

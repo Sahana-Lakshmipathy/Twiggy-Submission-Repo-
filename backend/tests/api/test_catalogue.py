@@ -173,3 +173,32 @@ def test_seeding_again_keeps_the_catalogue(db):
 
     assert seed() == {"restaurants": 120, "dishes": 3000}
     assert db.get(Restaurant, "R007").description == "Desserts favourites in Bengaluru, cooked fresh."
+
+
+def test_restaurants_can_come_with_their_matching_dishes(shopper):
+    user = shopper(allergens=["egg"])
+    params = {"q": "dosas", "dishes_each": 3, "sort": "price", "avoid_allergens": ["tree_nut"], "max_spice": 3}
+    found = user.call("GET", "/api/restaurants", params=params)
+    assert found
+    for restaurant in found:
+        dishes = restaurant["dishes"]
+        assert 0 < len(dishes) <= 3 and len(dishes) <= restaurant["suitable_dishes"]
+        assert [d["price"] for d in dishes] == sorted(d["price"] for d in dishes)
+        for d in dishes:
+            assert "Dosa" in d["name"] and d["restaurant_id"] == restaurant["id"] and d["spice_level"] <= 3
+            assert not {"egg", "tree_nut"} & set(d["allergens"])
+    assert user.call("GET", "/api/restaurants", params={"q": "dosas"})[0]["dishes"] == []
+
+
+def test_what_was_left_out_says_why(shopper):
+    user = shopper(allergens=["shellfish"], city="Chennai")
+    left_out = user.call("GET", "/api/dishes/left-out", params={"q": "prawn curry"})
+    assert left_out == {"Prawn Curry": "contains shellfish"}
+    cheap = user.call("GET", "/api/dishes/left-out", params={"q": "dosa", "max_price": 1})
+    assert "does not fit the price" in cheap["Masala Dosa"]
+    assert user.call("GET", "/api/dishes/left-out", params={"q": "pizza"}) == {}
+
+
+def test_a_menu_has_delivery_times(shopper):
+    dishes = shopper().call("GET", "/api/restaurants/R001/menu")["dishes"]
+    assert dishes and all(d["eta_minutes"] >= d["prep_minutes"] for d in dishes)
