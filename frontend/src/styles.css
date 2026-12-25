@@ -32,6 +32,7 @@
   --animate-roll-in: roll-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   --animate-sway: sway 12s ease-in-out infinite;
   --animate-swell: swell 10s ease-in-out infinite;
+  --animate-listen: listen 1.4s ease-out infinite;
   --animate-draw: draw 0.7s ease-out 0.6s backwards;
 
   @keyframes rise {
@@ -53,6 +54,14 @@
   @keyframes pop {
     50% {
       scale: 1.25;
+    }
+  }
+  @keyframes listen {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand) 45%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 0.6rem transparent;
     }
   }
   @keyframes steam {
