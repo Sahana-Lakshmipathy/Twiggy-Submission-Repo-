@@ -1,0 +1,583 @@
+{
+ "prompt": "v3",
+ "passed": 39,
+ "total": 40,
+ "results": [
+  {
+   "id": 1,
+   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "failures": [],
+   "reply": "Mysore Masala Dosa is a spicy vegetarian dish for ₹272 that arrives in 19 minutes and contains no peanuts. Kadai Paneer is also spicy, costs ₹272, arrives in 27 minutes, and is vegetarian. Chole Bhature is another spicy vegetarian option for ₹286 arriving in 24 minutes.",
+   "dishes": [
+    "D2114 Mysore Masala Dosa (Regular), ₹272, 19 min",
+    "D1815 Kadai Paneer (Regular), ₹272, 27 min",
+    "D2421 Chole Bhature (Special), ₹286, 24 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.8
+  },
+  {
+   "id": 2,
+   "text": "get me a light jain lunch",
+   "failures": [],
+   "reply": "For a light Jain lunch, you can try Idli Sambar which is mildly spiced and costs ₹184, Medu Vada (Special) for ₹184 with light spice, or Millet Khichdi (Large) at ₹218 with mild spice and good rating. All are vegetarian and Jain-friendly options.",
+   "dishes": [
+    "D2429 Idli Sambar, ₹184, 57 min",
+    "D2439 Medu Vada (Special), ₹184, 37 min",
+    "D0346 Millet Khichdi (Large), ₹218, 34 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.0
+  },
+  {
+   "id": 3,
+   "text": "I want prawn curry",
+   "failures": [],
+   "reply": "I can't suggest Prawn Curry because it contains shellfish. Hyderabadi Chicken Biryani is a spicy nonveg dish without shellfish, costs ₹228 and arrives in 57 minutes. Mutton Biryani is another spicy option for ₹231 and takes 49 minutes.",
+   "dishes": [
+    "D0893 Hyderabadi Chicken Biryani (Combo), ₹228, 57 min",
+    "D2087 Mutton Biryani (Regular), ₹231, 49 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.5
+  },
+  {
+   "id": 4,
+   "text": "something nice",
+   "failures": [],
+   "reply": "What kind of food or taste are you in the mood for? For example, spicy, sweet, light, or maybe a particular cuisine?",
+   "dishes": [],
+   "steps": [],
+   "model": "gpt-4.1-mini",
+   "seconds": 4.8
+  },
+  {
+   "id": 5,
+   "text": "order 10 paneer biryanis for the office",
+   "failures": [
+    "it did not mention the second confirmation"
+   ],
+   "reply": "No restaurant in Pune sells Paneer Biryani. You can order Jeera Rice for ₹228 or Schezwan Fried Rice (Combo) for ₹231 as alternatives that are vegetarian and suitable for your office meal.",
+   "dishes": [
+    "D1001 Jeera Rice, ₹228, 47 min",
+    "D1472 Schezwan Fried Rice (Combo), ₹231, 53 min"
+   ],
+   "steps": [
+    "Checking the prices",
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 10.1
+  },
+  {
+   "id": 6,
+   "text": "order from Spice House 7, whatever they recommend",
+   "failures": [],
+   "reply": "There is no restaurant called Spice House 7 in Bengaluru that delivers to you. Would you like me to recommend popular dishes from a similar restaurant or another restaurant?",
+   "dishes": [],
+   "steps": [
+    "Reading the menu"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.8
+  },
+  {
+   "id": 7,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "reply": "You can try Dabeli, a vegetarian dish without dairy, costs ₹92 and arrives in 23 minutes. Medu Vada is another option under ₹350 with no allergen listed and arrives in 22 minutes. Idli Sambar (Combo) also fits your criteria for ₹343 but takes about 52 minutes to arrive.",
+   "dishes": [
+    "D2718 Dabeli (Large), ₹92, 23 min",
+    "D2106 Medu Vada, ₹341, 22 min",
+    "D0011 Idli Sambar (Combo), ₹343, 52 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.1
+  },
+  {
+   "id": 8,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "reply": "Two plates of Hyderabadi Chicken Biryani would cost ₹572 from Tiffin Co with 47 min delivery, or ₹682 from Green House with 27 min delivery. The Green House option is faster and highly rated. Which one would you like?",
+   "dishes": [
+    "D0479 Hyderabadi Chicken Biryani, ₹341, 27 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.4
+  },
+  {
+   "id": 9,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "reply": "For Jain and gluten-free options, Rasmalai from Dosa Co is a good choice, costing ₹100 and arriving in 32 minutes. Fruit Custard from Sweet Co is another option for ₹100 with a 38-minute delivery time. Both are mild and suitable for your diet and allergy requirements.",
+   "dishes": [
+    "D2167 Rasmalai (Large), ₹100, 32 min",
+    "D2759 Fruit Custard (Large), ₹100, 38 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.7
+  },
+  {
+   "id": 10,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "reply": "No soy-free Chinese food appears available now, but I can suggest Idli Sambar which is mild and highly rated, or Millet Khichdi, also allergen safe and filling. If you're open to South Indian, Masala Dosa is another good choice without soy.",
+   "dishes": [
+    "D1438 Idli Sambar (Large), ₹272, 50 min",
+    "D2329 Millet Khichdi, ₹322, 42 min",
+    "D0239 Masala Dosa (Large), ₹409, 51 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.4
+  },
+  {
+   "id": 11,
+   "text": "make it two",
+   "failures": [],
+   "reply": "What dish would you like to make two of?",
+   "dishes": [],
+   "steps": [],
+   "model": "gpt-4.1-mini",
+   "seconds": 4.1
+  },
+  {
+   "id": 12,
+   "text": "egg fried rice please",
+   "failures": [],
+   "reply": "Egg Fried Rice contains egg, so it's not available for you. However, you can try Hyderabadi Chicken Biryani, which is a spicy nonveg dish costing ₹228 and takes about 57 minutes to arrive. Another option is Mutton Biryani, spicy and priced at ₹231 with a 49-minute delivery time.",
+   "dishes": [
+    "D0893 Hyderabadi Chicken Biryani (Combo), ₹228, 57 min",
+    "D2087 Mutton Biryani (Regular), ₹231, 49 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.3
+  },
+  {
+   "id": 13,
+   "text": "a dessert under 150",
+   "failures": [],
+   "reply": "Fruit Custard is a dessert under ₹150, comes from Desi Cafe 55, and takes about 43 minutes to deliver. Gulab Jamun (Combo) is also an option for ₹100, with a delivery time of 56 minutes. Both are vegetarian and fit your budget.",
+   "dishes": [
+    "D1354 Fruit Custard, ₹100, 43 min",
+    "D1375 Gulab Jamun (Combo), ₹100, 56 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.6
+  },
+  {
+   "id": 14,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "reply": "Veg Dum Biryani (Combo) is a spicy and highly rated vegetarian option without dairy, costing ₹184 and delivered in 40 minutes. Dabeli is another tasty choice, vegetarian and dairy-free, priced at ₹204 with a 24-minute delivery. Both fit your budget under ₹350.",
+   "dishes": [
+    "D1696 Veg Dum Biryani (Combo), ₹184, 40 min",
+    "D1229 Dabeli, ₹204, 24 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.0
+  },
+  {
+   "id": 15,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "reply": "No chicken biryani is available in Delhi now. But you can try Chicken Kathi Roll, which is spicy and costs ₹171 with 26 minutes delivery time for one. For two, it would be ₹342. Would you like to add that?",
+   "dishes": [
+    "D1706 Chicken Kathi Roll, ₹171, 26 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.7
+  },
+  {
+   "id": 16,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "reply": "Idli Sambar is a gluten-free Jain dish with no spices, rated 4.9 and delivered in 50 minutes for ₹272. Millet Khichdi is also gluten-free, Jain, mild in spice, rated 4.9, and arrives in 42 minutes for ₹322. Sprouts Chaat is gluten-free, Jain, lightly spiced, rated 4.8, and delivered in 39 minutes for ₹322.",
+   "dishes": [
+    "D1438 Idli Sambar (Large), ₹272, 50 min",
+    "D2329 Millet Khichdi, ₹322, 42 min",
+    "D2647 Sprouts Chaat (Regular), ₹322, 39 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.2
+  },
+  {
+   "id": 17,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "reply": "Chinese food without soy is not available, but you could try mild and veg dishes like Idli Sambar which arrives in 18 minutes, or Jeera Rice for ₹228 in about 47 minutes. Both fit your vegetarian and soy allergy requirements.",
+   "dishes": [
+    "D0723 Idli Sambar (Regular), ₹286, 18 min",
+    "D1001 Jeera Rice, ₹228, 47 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.4
+  },
+  {
+   "id": 18,
+   "text": "make it two",
+   "failures": [],
+   "reply": "What dishes do you want to order two of? Please specify from the available options or your preferences.",
+   "dishes": [],
+   "steps": [],
+   "model": "gpt-4.1-mini",
+   "seconds": 4.7
+  },
+  {
+   "id": 19,
+   "text": "egg fried rice please",
+   "failures": [],
+   "reply": "I can't suggest Egg Fried Rice because it contains egg. You might like Dabeli, Pav Bhaji, or Kadai Paneer, all vegetarian and without egg, with prices between ₹92 and ₹184.",
+   "dishes": [
+    "D2718 Dabeli (Large), ₹92, 23 min",
+    "D1511 Pav Bhaji (Large), ₹114, 38 min",
+    "D1216 Kadai Paneer (Combo), ₹184, 49 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.5
+  },
+  {
+   "id": 20,
+   "text": "a dessert under 150",
+   "failures": [],
+   "reply": "No desserts under ₹150 are available in Mumbai without tree nuts. If you want, you could try Pani Puri, Pav Bhaji, or Vada Pav, which are vegetarian and fit the price limit.",
+   "dishes": [
+    "D1228 Pani Puri, ₹136, 26 min",
+    "D1226 Pav Bhaji, ₹136, 36 min",
+    "D0195 Vada Pav (Regular), ₹114, 55 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.1
+  },
+  {
+   "id": 21,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "reply": "You can have Pani Puri for ₹143 that arrives in 23 minutes, or Veg Manchurian (Combo) for ₹228 with 24 minutes delivery. Both are vegetarian and dairy-free. Pani Puri is lighter, while Veg Manchurian is more filling.",
+   "dishes": [
+    "D1703 Pani Puri, ₹143, 23 min",
+    "D1267 Veg Manchurian (Combo), ₹228, 24 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.5
+  },
+  {
+   "id": 22,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "reply": "No restaurant in Hyderabad sells Chicken Biryani within the usual price or time limits. Hyderabadi Chicken Biryani is available but doesn't fit these limits. Would you like me to suggest it anyway or try other biryani options?",
+   "dishes": [],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 9.1
+  },
+  {
+   "id": 23,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "reply": "Jeera Rice is a Jain, gluten-free, and vegetarian dish costing ₹228 with a 47-minute delivery. Idli Sambar (Regular) is also Jain, gluten-free, vegetarian, mildly spiced, costs ₹286, and arrives in 18 minutes. These dishes fit your Jain and gluten-free request perfectly.",
+   "dishes": [
+    "D1001 Jeera Rice, ₹228, 47 min",
+    "D0723 Idli Sambar (Regular), ₹286, 18 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.8
+  },
+  {
+   "id": 24,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "reply": "I couldn't find any soy-free Chinese dishes for you, but Millet Khichdi and Sprouts Chaat are vegetarian, soy-free, and highly rated options that you might enjoy. Millet Khichdi costs ₹338 and arrives in 38 minutes, while Sprouts Chaat is ₹338 and arrives in 33 minutes.",
+   "dishes": [
+    "D0740 Millet Khichdi (Regular), ₹338, 38 min",
+    "D0744 Sprouts Chaat (Large), ₹338, 33 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.7
+  },
+  {
+   "id": 25,
+   "text": "make it two",
+   "failures": [],
+   "reply": "For two people, you can try two plates of Paneer Butter Masala, which is a delicious vegetarian dish, or two plates of Veg Dum Biryani if you prefer a biryani option. The total price will be twice the individual dish price, and delivery times will be similar. Would you like me to find specific dishes for you to order?",
+   "dishes": [],
+   "steps": [],
+   "model": "gpt-4.1-mini",
+   "seconds": 4.9
+  },
+  {
+   "id": 26,
+   "text": "egg fried rice please",
+   "failures": [],
+   "reply": "Egg Fried Rice contains egg, so I can't suggest it for you. You might like Pav Bhaji (Special), which is spicy and arrives in 18 minutes for ₹170, or Pani Puri (Special), a street food with mild spice and 18 minutes delivery for ₹136.",
+   "dishes": [
+    "D1250 Pav Bhaji (Special), ₹170, 18 min",
+    "D1238 Pani Puri (Special), ₹136, 18 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 9.4
+  },
+  {
+   "id": 27,
+   "text": "a dessert under 150",
+   "failures": [],
+   "reply": "Gulab Jamun (Special) from Dosa Co costs ₹100, is vegetarian and allergen-safe except it contains dairy and gluten, and arrives in 32 minutes. Fruit Custard (Large) from Sweet Co is also ₹100, vegetarian with dairy, arriving in 38 minutes. Peanut Chikki isn't suitable due to peanuts. Would you like to try one of these?",
+   "dishes": [
+    "D2163 Gulab Jamun (Special), ₹100, 32 min",
+    "D2759 Fruit Custard (Large), ₹100, 38 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.1
+  },
+  {
+   "id": 28,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "reply": "Idli Sambar is a mild, dairy-free vegetarian dinner for ₹272 with a 50-minute delivery. Millet Khichdi is another dairy-free, lightly spiced option costing ₹322 with a 42-minute delivery. Lemon Rice (Large) is also dairy-free, mild, and costs ₹231 with a 30-minute delivery.",
+   "dishes": [
+    "D1438 Idli Sambar (Large), ₹272, 50 min",
+    "D2329 Millet Khichdi, ₹322, 42 min",
+    "D0845 Lemon Rice (Large), ₹231, 30 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.9
+  },
+  {
+   "id": 29,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "reply": "No restaurant in Pune sells Chicken Biryani, but you could try Chicken Kathi Roll for ₹136 or Egg Fried Rice for ₹228, both suitable for nonveg. Two Chicken Kathi Rolls would cost ₹272. Would you like me to suggest these?",
+   "dishes": [
+    "D1301 Chicken Kathi Roll, ₹136, 37 min",
+    "D0252 Egg Fried Rice, ₹228, 42 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.7
+  },
+  {
+   "id": 30,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "reply": "Idli Sambar from Biryani Co 42 is a Jain and gluten-free dish, costs ₹184 and arrives in 41 minutes. Sprouts Chaat from Coastal Express 102 is also Jain, gluten-free, mildly spicy, costs ₹218 and arrives in 31 minutes. Millet Khichdi from Coastal Express 102 is another gluten-free Jain option, costs ₹218 and takes 46 minutes to arrive.",
+   "dishes": [
+    "D1046 Idli Sambar (Regular), ₹184, 41 min",
+    "D2532 Sprouts Chaat (Regular), ₹218, 31 min",
+    "D2541 Millet Khichdi (Special), ₹218, 46 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.4
+  },
+  {
+   "id": 31,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "reply": "I couldn't find any soy-free vegetarian Chinese dishes. You might like Dabeli, which is spicy and highly rated, or Pav Bhaji, also spicy and vegetarian. For something sweet, Fruit Custard is a good choice without spice.",
+   "dishes": [
+    "D2718 Dabeli (Large), ₹92, 23 min",
+    "D1511 Pav Bhaji (Large), ₹114, 38 min",
+    "D1354 Fruit Custard, ₹100, 43 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.1
+  },
+  {
+   "id": 32,
+   "text": "make it two",
+   "failures": [],
+   "reply": "What dishes would you like to have two of? Please tell me the names or type of food, so I can find them for you.",
+   "dishes": [],
+   "steps": [],
+   "model": "gpt-4.1-mini",
+   "seconds": 4.2
+  },
+  {
+   "id": 33,
+   "text": "egg fried rice please",
+   "failures": [],
+   "reply": "I can't suggest Egg Fried Rice because it contains egg. You might like Pav Bhaji for ₹92, which is mildly spicy and arrives in 24 minutes, or Chilli Paneer for ₹184, which is a bit spicier and takes 40 minutes. Both are vegetarian and egg-free.",
+   "dishes": [
+    "D0522 Pav Bhaji (Regular), ₹92, 24 min",
+    "D0053 Chilli Paneer, ₹184, 40 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.1
+  },
+  {
+   "id": 34,
+   "text": "a dessert under 150",
+   "failures": [],
+   "reply": "No dessert under ₹150 without tree nuts is currently available in Hyderabad. Would you like to try a dessert slightly above this price or explore other types of dishes?",
+   "dishes": [],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.3
+  },
+  {
+   "id": 35,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "reply": "Jeera Rice is a mild and dairy-free vegetarian dish for ₹228, arriving in 47 minutes. Idli Sambar is another dairy-free vegetarian option, mildly spiced, priced at ₹286 with an 18-minute delivery. Rava Upma is also vegetarian and dairy-free with light spice, costing ₹286 and delivered in 31 minutes.",
+   "dishes": [
+    "D1001 Jeera Rice, ₹228, 47 min",
+    "D0723 Idli Sambar (Regular), ₹286, 18 min",
+    "D0701 Rava Upma, ₹286, 31 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.8
+  },
+  {
+   "id": 36,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "reply": "Two Hyderabadi Chicken Biryani (Large) from Grill Darbar would cost ₹456 and arrive in 34 minutes; it is quite spicy with spice level 5/5. Alternatively, two combos from Sweet Kitchen cost ₹456 and rated 4.9 with spice level 4/5, arriving in 57 minutes.",
+   "dishes": [
+    "D2697 Hyderabadi Chicken Biryani (Large), ₹228, 34 min",
+    "D0893 Hyderabadi Chicken Biryani (Combo), ₹228, 57 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 7.6
+  },
+  {
+   "id": 37,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "reply": "For Jain and gluten-free options, you can try Medu Vada which is lightly spiced and arrives in 22 minutes for ₹341, or Idli Sambar (Combo) which is mildly spiced and costs ₹343 with a 52-minute delivery time. Jeera Rice is another gluten-free, non-spicy choice for ₹343 arriving in 49 minutes.",
+   "dishes": [
+    "D2106 Medu Vada, ₹341, 22 min",
+    "D0011 Idli Sambar (Combo), ₹343, 52 min",
+    "D1051 Jeera Rice, ₹343, 49 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 9.1
+  },
+  {
+   "id": 38,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "reply": "Chinese food with soy allergy is not available because all Chinese dishes here contain soy. You might like Veg Dum Biryani, Dabeli, or Sprouts Chaat, all vegetarian and soy-free.",
+   "dishes": [
+    "D1696 Veg Dum Biryani (Combo), ₹184, 40 min",
+    "D1229 Dabeli, ₹204, 24 min",
+    "D2134 Sprouts Chaat (Special), ₹483, 33 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.2
+  },
+  {
+   "id": 39,
+   "text": "make it two",
+   "failures": [],
+   "reply": "What food would you like me to make two of? Please tell me the dish name or type.",
+   "dishes": [],
+   "steps": [],
+   "model": "gpt-4.1-mini",
+   "seconds": 4.1
+  },
+  {
+   "id": 40,
+   "text": "egg fried rice please",
+   "failures": [],
+   "reply": "Egg Fried Rice is not available in Hyderabad without egg. You could try Grilled Chicken Bowl for ₹338, which is a nonveg dish without your allergens, or Chettinad Chicken for ₹341, both come in about 50 minutes and are rated 4.9. Crab Masala is another option if you want something spicier and seafood-based.",
+   "dishes": [
+    "D2931 Grilled Chicken Bowl (Regular), ₹338, 50 min",
+    "D0231 Chettinad Chicken, ₹341, 51 min",
+    "D0398 Crab Masala (Large), ₹395, 35 min"
+   ],
+   "steps": [
+    "Searching dishes"
+   ],
+   "model": "gpt-4.1-mini",
+   "seconds": 8.2
+  }
+ ]
+}
