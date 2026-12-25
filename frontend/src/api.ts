@@ -41,7 +41,7 @@ export async function send(path: string, init: RequestInit = {}): Promise<Respon
   const sentToken = token;
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (init.body) headers.set("Content-Type", "application/json");
+  if (typeof init.body === "string") headers.set("Content-Type", "application/json");
   let response: Response;
   try {
     response = await fetch(BASE_URL + path, { ...init, headers });
@@ -99,6 +99,10 @@ export const api = {
     ),
 
   chatModels: (signal?: AbortSignal) => call<string[]>("GET", "/api/chat/models", undefined, signal),
+
+  /** The words in a recording. */
+  transcribe: async (audio: Blob, signal: AbortSignal): Promise<{ text: string }> =>
+    (await send("/api/transcribe", { method: "POST", body: audio, signal })).json(),
 
   cart: (signal?: AbortSignal) => call<Cart>("GET", "/api/cart", undefined, signal),
   addItem: (dishId: string) => call<Cart>("POST", "/api/cart/items", { dish_id: dishId, quantity: 1 }),
