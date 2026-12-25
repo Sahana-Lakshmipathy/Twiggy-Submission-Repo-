@@ -7,15 +7,15 @@ from fastapi.responses import StreamingResponse
 from app.auth.dependencies import CurrentProfile
 from app.db import Db
 from app.orders import service
-from app.orders.schemas import OrderOut, PlaceOrderIn, PreviewOut
+from app.orders.schemas import OrderOut, PlaceOrderIn, PreviewIn, PreviewOut
 from app.orders.stream import order_events
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 
 @router.post("/preview")
-def preview_order(profile: CurrentProfile, db: Db) -> PreviewOut:
-    return service.preview(db, profile)
+def preview_order(profile: CurrentProfile, db: Db, limits: PreviewIn | None = None) -> PreviewOut:
+    return service.preview(db, profile, limits or PreviewIn())
 
 
 @router.post("", status_code=201)

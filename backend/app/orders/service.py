@@ -12,13 +12,15 @@ from app.delivery.service import distance_km, eta_minutes
 from app.errors import AppError, not_found
 from app.guardrails.service import second_yes_reasons
 from app.orders.models import Order, OrderEvent, OrderItem, OrderPreview, Status
-from app.orders.schemas import Delivery, PreviewOut, Quote
+from app.orders.schemas import Delivery, PreviewIn, PreviewOut, Quote
 from app.orders.simulator import CANCELLABLE, advance
 from app.profile.models import Profile
 
 
-def preview(db: Session, profile: Profile) -> PreviewOut:
-    quote = _quote(load_cart(db, profile, lock=True), profile)
+def preview(db: Session, profile: Profile, limits: PreviewIn) -> PreviewOut:
+    cart = load_cart(db, profile, lock=True)
+    quote = _quote(cart, profile)
+    _ensure_within(limits, cart, quote)
     saved = _save_preview(db, profile, quote)
     db.commit()
     return PreviewOut(**quote.model_dump(), confirmation_id=saved.id, expires_at=saved.expires_at)
@@ -110,6 +112,15 @@ def _quote(cart: Cart, profile: Profile) -> Quote:
         address=profile.address,
         second_yes_for=second_yes_reasons(summary.total, profile.budget),
     )
+
+
+def _ensure_within(limits: PreviewIn, cart: Cart, quote: Quote) -> None:
+    if limits.max_total is not None and quote.total > limits.max_total:
+        raise AppError(409, "over_limit", f"The total is ₹{quote.total}, over the ₹{limits.max_total} for this order")
+    for item in cart.items:
+        if avoided := set(item.dish.allergens) & set(limits.avoid_allergens):
+            message = f"{item.dish.name} contains {', '.join(sorted(avoided))}, which this order must avoid"
+            raise AppError(422, "dish_blocked", message, dish_id=item.dish_id)
 
 
 def _save_preview(db: Session, profile: Profile, quote: Quote, first_yes: bool = False) -> OrderPreview:

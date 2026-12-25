@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.cart.schemas import CartLine, RestaurantLines
 from app.orders.models import Status
+from app.profile.schemas import Allergens
 
 
 class Delivery(RestaurantLines):
@@ -20,6 +21,13 @@ class Quote(BaseModel):
     total: int
     address: str
     second_yes_for: list[str] = Field(description="Why the user must confirm twice; usually empty")
+
+
+class PreviewIn(BaseModel):
+    """Limits the user gave for this order only."""
+
+    max_total: int | None = Field(None, gt=0, description="The most they will pay, in rupees")
+    avoid_allergens: Allergens = Field([], description="On top of the ones in the profile")
 
 
 class PreviewOut(Quote):
