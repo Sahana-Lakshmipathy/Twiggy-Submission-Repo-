@@ -69,6 +69,19 @@ test("find a dish, order it and watch it progress", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Orders" }).getByRole("listitem")).toHaveCount(1);
 });
 
+test("one search finds a cuisine's restaurants and dishes, even misspelt", async ({ page }) => {
+  await openAs(page);
+  await page.getByRole("searchbox").fill("chineese food");
+  await page.keyboard.press("Enter");
+  const restaurants = page.getByRole("region", { name: "Restaurants" });
+  await expect(restaurants.getByText(/^Chinese/).first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Fried Rice|Noodles|Manchurian|Kung Pao|Chilli Paneer/ }).first(),
+  ).toBeVisible();
+  await restaurants.getByRole("link").first().click();
+  await expect(page).toHaveURL(/restaurants\/R\d+/);
+});
+
 test("an order over budget needs a second yes", async ({ page }) => {
   await openAs(page, { budget: 50 });
   await addFirstDish(page);
@@ -149,6 +162,7 @@ test("works on a phone without sideways scrolling", async ({ page }) => {
     "/",
     "/credits",
     "/?show=restaurants",
+    "/?q=dosa",
     "/restaurants/R001",
     "/checkout",
     "/profile",

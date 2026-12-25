@@ -90,6 +90,7 @@ export function fakeBackend(routes: Routes) {
     "GET /api/profile": () => json(profile),
     "GET /api/cart": () => json(emptyCart),
     "GET /api/dishes": () => json([dish]),
+    "GET /api/restaurants": () => json([]),
     "GET /api/chat/models": () => json(["openai/gpt-oss-120b", "gpt-6-luna"]),
     ...routes,
   };

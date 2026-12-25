@@ -25,6 +25,31 @@ test("searching and filtering ask the backend again", async () => {
   });
 });
 
+test("a search shows the restaurants that match above the dishes", async () => {
+  const user = userEvent.setup();
+  const restaurants = Array.from({ length: 5 }, (_, i) => ({
+    ...restaurant,
+    id: `R${i}`,
+    name: `Dragon Hub ${i}`,
+    distance_km: 2,
+    eta_minutes: 30,
+    price_from: 90,
+    suitable_dishes: 3,
+  }));
+  const { calls, count } = fakeBackend({ "GET /api/restaurants": () => json(restaurants) });
+  openApp();
+  await screen.findByRole("heading", { name: "Masala Dosa" });
+  expect(count("GET /api/restaurants")).toBe(0);
+  await user.type(screen.getByRole("searchbox"), "chinese{Enter}");
+  const section = within(await screen.findByRole("region", { name: "Restaurants" }));
+  expect(calls.find((call) => call.route === "GET /api/restaurants")?.query.get("q")).toBe("chinese");
+  expect(section.getAllByRole("link")).toHaveLength(4);
+  screen.getByRole("heading", { name: "Masala Dosa" });
+  await user.click(section.getByRole("button", { name: "See all" }));
+  await screen.findByRole("heading", { name: "Dragon Hub 4" });
+  expect(screen.queryByRole("heading", { name: "Masala Dosa" })).toBeNull();
+});
+
 const page = (from: number, count: number) =>
   Array.from({ length: count }, (_, i) => ({ ...dish, id: `D${from + i}`, name: `Dish ${from + i}` }));
 
