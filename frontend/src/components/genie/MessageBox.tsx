@@ -2,7 +2,7 @@ import { ChatCircleDotsIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useGenie } from "../../genie";
 import { useSpeech } from "../../useSpeech";
-import { MicButton } from "../MicButton";
+import { MicButton, speechHint } from "../MicButton";
 import { button, muted } from "../ui";
 import { ModelPicker } from "./ModelPicker";
 
@@ -11,13 +11,11 @@ const MAX_LENGTH = 1000;
 export function MessageBox() {
   const { say, waiting } = useGenie();
   const [draft, setDraft] = useState("");
-  const typed = useRef("");
   const input = useRef<HTMLInputElement>(null);
   // Spoken words are added after the typed ones and not sent, so a misheard one can be fixed first.
-  const speech = useSpeech({
-    onStart: () => (typed.current = draft),
-    onWords: (words) => setDraft(`${typed.current} ${words}`.trim().slice(0, MAX_LENGTH)),
-    onDone: () => focusUnlessPhone(input.current), // so Enter sends it
+  const speech = useSpeech((words) => {
+    setDraft((typed) => `${typed} ${words}`.trim().slice(0, MAX_LENGTH));
+    focusUnlessPhone(input.current); // so Enter sends it
   });
   useEffect(() => focusUnlessPhone(input.current), []);
 
@@ -37,14 +35,11 @@ export function MessageBox() {
           ref={input}
           className="h-11 min-w-0 flex-1 basis-40 bg-transparent outline-none placeholder:text-muted"
           aria-label="Message Genie"
-          placeholder={speech.listening ? "Listening" : "Tell Genie what you want"}
+          placeholder={speechHint(speech) ?? "Tell Genie what you want"}
           value={draft}
           maxLength={MAX_LENGTH}
           autoComplete="off"
-          onChange={(event) => {
-            speech.cancel();
-            setDraft(event.target.value);
-          }}
+          onChange={(event) => setDraft(event.target.value)}
         />
         <div className="ms-auto flex items-center gap-1.5">
           <MicButton speech={speech} label="Speak your message" />

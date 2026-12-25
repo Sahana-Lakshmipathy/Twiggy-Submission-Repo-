@@ -1,7 +1,7 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { type FormEvent, useState } from "react";
 import { useSpeech } from "../../useSpeech";
-import { MicButton } from "../MicButton";
+import { MicButton, speechHint } from "../MicButton";
 import { button, muted } from "../ui";
 
 const MAX_LENGTH = 100;
@@ -9,9 +9,10 @@ const MAX_LENGTH = 100;
 /** Searches on submit, or when a spoken search ends, not on every letter. */
 export function SearchBox({ initial, onSearch }: { initial: string; onSearch: (query: string) => void }) {
   const [text, setText] = useState(initial);
-  const speech = useSpeech({
-    onWords: (words) => setText(words.slice(0, MAX_LENGTH)),
-    onDone: (words) => onSearch(words.slice(0, MAX_LENGTH)),
+  const speech = useSpeech((words) => {
+    const query = words.replace(/[.,!?]+$/, "").slice(0, MAX_LENGTH); // it is written as a sentence
+    setText(query);
+    onSearch(query);
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -26,7 +27,7 @@ export function SearchBox({ initial, onSearch }: { initial: string; onSearch: (q
           type="search"
           className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
           aria-label="Search by name"
-          placeholder={speech.listening ? "Listening" : "Dosa, paneer biryani, chaat"}
+          placeholder={speechHint(speech) ?? "Dosa, paneer biryani, chaat"}
           value={text}
           maxLength={MAX_LENGTH}
           onChange={(e) => {
