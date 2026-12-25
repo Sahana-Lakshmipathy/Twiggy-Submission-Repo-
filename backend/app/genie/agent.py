@@ -49,7 +49,7 @@ def answer(models: list[Model], profile: Profile, conversation: list[ChatMessage
             yield "status", {"text": "Thinking a little longer"}
     problem = "Genie has a lot of questions right now. Try again in a minute."
     if len(models) < len(get_models()):
-        problem = "This model can't answer right now. Pick another one, or Automatic."
+        problem = "This model can't answer right now. Pick another one, or Auto."
     yield "error", {"code": "genie_busy", "message": problem}
 
 
