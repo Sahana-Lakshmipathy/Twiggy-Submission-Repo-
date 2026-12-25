@@ -1,6 +1,6 @@
 import pytest
 
-from app.genie.grounding import invented_amounts
+from app.genie.grounding import invented_amounts, says_added
 
 EVIDENCE = "Dosa under 300 please\n[D0001] Masala Dosa | ₹120 | 20 min\n[D0002] Vada | ₹80 | 25 min\nBudget ₹1,500"
 
@@ -17,3 +17,20 @@ EVIDENCE = "Dosa under 300 please\n[D0001] Masala Dosa | ₹120 | 20 min\n[D0002
 )
 def test_only_amounts_from_the_data_pass(reply, invented):
     assert invented_amounts(reply, EVIDENCE, [120, 80]) == invented
+
+
+@pytest.mark.parametrize(
+    ("reply", "claimed"),
+    [
+        ("I added 2 Masala Dosas. Your cart is now ₹240.", True),
+        ("I’ve just added it.", True),
+        ("Pav Bhaji has been added.", True),
+        ("Added Pav Bhaji to your cart!", True),
+        ("I haven't added it to your cart.", False),
+        ("Nothing was added to your cart.", False),
+        ("Shall I add it to your cart?", False),
+        ("It has no added sugar.", False),
+    ],
+)
+def test_a_claim_to_have_added_something_is_noticed(reply, claimed):
+    assert says_added(reply) == claimed
