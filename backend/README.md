@@ -42,7 +42,7 @@ Each module documents its inputs, business logic and outputs.
 | [guardrails](app/guardrails/README.md) | allergen, diet and spending rules |
 | [cart](app/cart/README.md) | one cart per user |
 | [orders](app/orders/README.md) | preview, confirmation id, lifecycle, live tracking |
-| [genie](app/genie/README.md) | the chat: models, read-only tools, versioned prompt, streaming |
+| [genie](app/genie/README.md) | the chat: models, lookup and cart tools, versioned prompt, streaming |
 
 In a module, `router.py` is HTTP, `schemas.py` is input and output, `service.py` is the logic and `models.py` is the
 tables. Business errors are always `{"error": {"code": "...", "message": "..."}}`; malformed input is FastAPI's 422.
