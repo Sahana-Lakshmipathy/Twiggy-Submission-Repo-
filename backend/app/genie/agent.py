@@ -1,5 +1,6 @@
 """Genie's loop: ask a model, run the tools it wants, and stream its answer."""
 
+import json
 import logging
 import re
 from collections.abc import Iterator
@@ -34,7 +35,7 @@ def choose_models(name: str | None) -> list[Model]:
 
 
 def answer(models: list[Model], profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
-    """Events for one reply: `status` for each step, `text` as it is written, then `done`, or `error`.
+    """Events for one reply: `status` for each step, `tool` for each lookup, `text`, then `done` or `error`.
 
     When a model is busy the next one starts the reply over. That is safe because the tools only read.
     """
@@ -58,6 +59,7 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
     messages = [{"role": "system", "content": system_prompt(version, profile)}]
     messages += [message.model_dump() for message in conversation]
     evidence = [f"{profile.budget} {LARGE_ORDER_TOTAL}", *(message.content for message in conversation)]
+    tool_calls = []
 
     for round_number in range(MAX_TOOL_ROUNDS + 1):
         may_look_up = round_number < MAX_TOOL_ROUNDS
@@ -83,6 +85,8 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
             yield "status", {"text": TOOLS[name][1] if name in TOOLS else "Thinking"}
             result = toolbox.run(name, arguments)
             evidence.append(result)
+            tool_calls.append({"name": name, "arguments": _readable(arguments), "result": result})
+            yield "tool", tool_calls[-1]
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
     else:
         raise ModelUnavailable(f"{model.name} did not reach an answer it could back up")
@@ -96,10 +100,20 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
         {
             "reply": marks.text.strip(),
             "dishes": [dish.model_dump() for dish in dishes],
+            "tool_calls": tool_calls,
             "model": model.name,
             "prompt": version,
         },
     )
+
+
+def _readable(arguments: str) -> dict:
+    """What the model asked a tool for, without the fields it left empty."""
+    try:
+        asked = json.loads(arguments or "{}")
+    except ValueError:
+        return {}
+    return {key: value for key, value in asked.items() if value is not None} if isinstance(asked, dict) else {}
 
 
 def _visible(stream, marks: DishMarks):

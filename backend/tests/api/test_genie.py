@@ -137,6 +137,22 @@ def test_a_chosen_model_answers_alone(shopper, genie):
     user.fails("POST", "/api/chat", 422, "unknown_model", json=body | {"model": "nope"})
 
 
+def test_tool_calls_are_shown_with_their_arguments_and_results(shopper, genie):
+    asked = {"restaurant": "Martian", "max_price": None}
+    genie(FakeModel([("get_cart", {})], ModelUnavailable()), FakeModel([("get_menu", asked)], "Sorry."))
+    events = say(shopper(), "Hi")
+    cart_call, menu_call = [data for name, data in events if name == "tool"]
+    assert cart_call == {"name": "get_cart", "arguments": {}, "result": "The cart is empty."}
+    assert menu_call["arguments"] == {"restaurant": "Martian"}
+    assert "no restaurant called Martian" in menu_call["result"]
+    assert events[-1][1]["tool_calls"] == [menu_call]  # only what the model that answered looked up
+
+
+@pytest.mark.parametrize("arguments", ["", "{broken", "[1]"])
+def test_unreadable_arguments_are_shown_as_none(arguments):
+    assert agent._readable(arguments) == {}
+
+
 def test_a_model_that_keeps_calling_tools_is_made_to_answer(shopper, genie):
     rounds = [[("get_cart", {}), ("no_such_tool", {})]] * agent.MAX_TOOL_ROUNDS
     genie(FakeModel(*rounds, "Done"))
