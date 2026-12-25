@@ -85,8 +85,10 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
             yield "status", {"text": TOOLS[name][1] if name in TOOLS else "Thinking"}
             result = toolbox.run(name, arguments)
             evidence.append(result)
-            tool_calls.append({"name": name, "arguments": _readable(arguments), "result": result})
-            yield "tool", tool_calls[-1]
+            if toolbox.summary:
+                shown = {"name": name, "label": TOOLS[name][1], "arguments": _readable(arguments)}
+                tool_calls.append(shown | {"summary": toolbox.summary})
+                yield "tool", tool_calls[-1]
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
     else:
         raise ModelUnavailable(f"{model.name} did not reach an answer it could back up")

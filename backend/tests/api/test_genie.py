@@ -137,15 +137,37 @@ def test_a_chosen_model_answers_alone(shopper, genie):
     user.fails("POST", "/api/chat", 422, "unknown_model", json=body | {"model": "nope"})
 
 
-def test_tool_calls_are_shown_with_their_arguments_and_results(shopper, genie):
+def test_tool_calls_are_shown_without_their_data(shopper, genie):
     asked = {"restaurant": "Martian", "max_price": None}
-    genie(FakeModel([("get_cart", {})], ModelUnavailable()), FakeModel([("get_menu", asked)], "Sorry."))
+    mistakes = [("no_such_tool", {}), ("get_cart", {"user": "me"})]  # these never ran, so they aren't shown
+    genie(FakeModel([("get_cart", {})], ModelUnavailable()), FakeModel([*mistakes, ("get_menu", asked)], "Sorry."))
     events = say(shopper(), "Hi")
     cart_call, menu_call = [data for name, data in events if name == "tool"]
-    assert cart_call == {"name": "get_cart", "arguments": {}, "result": "The cart is empty."}
-    assert menu_call["arguments"] == {"restaurant": "Martian"}
-    assert "no restaurant called Martian" in menu_call["result"]
+    assert cart_call == {"name": "get_cart", "label": "Checking your cart", "arguments": {}, "summary": "Cart is empty"}
+    assert menu_call == {
+        "name": "get_menu",
+        "label": "Reading the menu",
+        "arguments": {"restaurant": "Martian"},
+        "summary": "Restaurant not found",
+    }
     assert events[-1][1]["tool_calls"] == [menu_call]  # only what the model that answered looked up
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "summary"),
+    [
+        ("search_dishes", {}, "6 dishes found"),
+        ("search_dishes", {"names": ["Chicken Biryani"]}, "No match, 6 alternatives found"),
+        ("search_dishes", {"max_price": 1}, "No match, no alternatives found"),
+        ("search_restaurants", {"name": "Martian"}, "No restaurants found"),
+        ("search_restaurants", {"name": "Chaat Hub 1"}, "1 restaurant found"),
+        ("search_dishes", {"max_price": "cheap"}, None),
+    ],
+)
+def test_each_outcome_has_a_short_summary(tool, arguments, summary):
+    box = Toolbox(Profile(diet="nonveg", allergens=[], city="Bengaluru", budget=None, lat=12.97, lng=77.59))
+    box.run(tool, json.dumps(arguments))
+    assert box.summary == summary
 
 
 @pytest.mark.parametrize("arguments", ["", "{broken", "[1]"])
