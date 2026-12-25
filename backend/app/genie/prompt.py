@@ -12,8 +12,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.catalogue.models import Dish, Restaurant
+from app.catalogue.service import base_name
 from app.db import get_engine
-from app.genie.tools import base_name
 from app.guardrails.service import LARGE_ORDER_TOTAL
 from app.profile.models import Profile
 

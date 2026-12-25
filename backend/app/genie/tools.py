@@ -6,21 +6,19 @@ complete. A reply that fails and starts over with another model, or is asked for
 The profile comes from the login, never from the model, so nothing said in the chat can loosen a diet or allergy.
 """
 
-import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.cart import service as cart
 from app.cart.models import MAX_QUANTITY
 from app.cart.schemas import AddItemIn
 from app.catalogue import service as catalogue
-from app.catalogue.models import Dish, Restaurant
+from app.catalogue.models import Restaurant
 from app.catalogue.schemas import DishFilters, DishMatch, RestaurantFilters
 from app.db import get_engine
-from app.guardrails.service import violations
 from app.profile.models import Profile
 from app.profile.schemas import Allergens
 
@@ -252,19 +250,7 @@ class Toolbox:
         """Tell the model what stands in the way, so it can explain instead of guessing."""
         if mistake := _unknown_cuisine(db, filters.cuisine):
             return mistake
-        query = select(Dish).join(Dish.restaurant).where(Restaurant.city == self.profile.city)
-        if filters.names:
-            query = query.where(or_(*(Dish.name.icontains(name, autoescape=True) for name in filters.names)))
-        if filters.cuisine:
-            query = query.where(func.lower(Restaurant.cuisine) == filters.cuisine.lower())
-        reasons: dict[str, str] = {}
-        for dish in db.scalars(query):
-            blocked = violations(dish, self.profile)
-            blocked += [f"contains {a}" for a in dish.allergens if a in filters.avoid_allergens]
-            if filters.veg and dish.veg_type != "veg":
-                blocked.append("not vegetarian")
-            reason = ", ".join(dict.fromkeys(blocked)) or "does not fit the price, time, spice or Jain limits"
-            reasons.setdefault(base_name(dish.name), reason)
+        reasons = catalogue.why_left_out(db, self.profile, filters)
         if not reasons:
             return f"No restaurant in {self.profile.city} sells a dish with that name, at any price."
         return "Nothing found. " + "; ".join(f"{name}: {reason}" for name, reason in reasons.items())
@@ -274,14 +260,9 @@ def _count(number: int, one: str, many: str) -> str:
     return f"{number or 'No'} {one if number == 1 else many} found"
 
 
-def base_name(name: str) -> str:
-    """'Pav Bhaji (Large)' is a Pav Bhaji."""
-    return re.sub(r"\s*\(.*\)$", "", name)
-
-
 def _singular(name: str) -> str:
     """Search matches parts of names, so dropping a final s finds both 'dosa' and 'dosas'."""
-    return base_name(name).strip().removesuffix("s")
+    return catalogue.base_name(name).strip().removesuffix("s")
 
 
 def _unknown_cuisine(db: Session, cuisine: str | None) -> str | None:
