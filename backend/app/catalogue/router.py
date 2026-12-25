@@ -25,3 +25,9 @@ def get_menu(restaurant_id: str, profile: CurrentProfile, db: Db, include_blocke
 @router.get("/dishes")
 def search_dishes(filters: Annotated[DishFilters, Query()], profile: CurrentProfile, db: Db) -> list[DishMatch]:
     return service.search_dishes(db, profile, filters)
+
+
+@router.get("/dishes/left-out")
+def why_left_out(filters: Annotated[DishFilters, Query()], profile: CurrentProfile, db: Db) -> dict[str, str]:
+    """For a dish search that found nothing: the dishes it asked for, each with the reason."""
+    return service.why_left_out(db, profile, filters)
