@@ -8,14 +8,14 @@ from app.config import BACKEND_DIR, Settings
 EXAMPLE = (BACKEND_DIR / ".env.example").read_text(encoding="utf-8")
 
 
-def _variable(name: str, alias: str | AliasChoices | None) -> str:
+def variable_name(name: str, alias: str | AliasChoices | None) -> str:
     return alias.choices[0] if isinstance(alias, AliasChoices) else alias or f"TWIGGY_{name.upper()}"
 
 
 def test_example_lists_every_setting_with_its_default(tmp_path, monkeypatch):
     env_file = tmp_path / ".env"
     env_file.write_text(EXAMPLE.replace("# TWIGGY_", "TWIGGY_"), encoding="utf-8")
-    names = {_variable(name, field.validation_alias) for name, field in Settings.model_fields.items()}
+    names = {variable_name(name, field.validation_alias) for name, field in Settings.model_fields.items()}
     assert set(dotenv_values(env_file)) == names
 
     for name in names:
