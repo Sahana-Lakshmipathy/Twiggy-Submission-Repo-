@@ -11,6 +11,9 @@ interface Genie {
   draft: string;
   /** Why the last message got no reply. */
   problem: string | undefined;
+  /** The model that has to answer. Empty lets the backend choose. */
+  model: string;
+  setModel: (model: string) => void;
   say: (text: string) => void;
   /** Sends the last message again. */
   retry: () => void;
@@ -26,14 +29,15 @@ export function GenieProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<string>();
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string>();
+  const [model, setModel] = useState("");
 
   async function ask(conversation: ChatMessage[]) {
     setMessages(conversation);
     setProblem(undefined);
     setWaiting(true);
     try {
-      const { reply, dishes } = await listen(conversation);
-      setMessages([...conversation, { role: "assistant", content: reply, dishes }]);
+      const { reply, ...rest } = await listen(conversation);
+      setMessages([...conversation, { role: "assistant", content: reply, ...rest }]);
     } catch (error) {
       setProblem((error as Error).message);
     }
@@ -44,7 +48,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
 
   /** Shows the reply as it comes in and returns it once it is whole. */
   async function listen(conversation: ChatMessage[]) {
-    for await (const { name, data } of chat(conversation)) {
+    for await (const { name, data } of chat(conversation, model || undefined)) {
       if (name === "done") return data;
       if (name === "error") throw new ApiError(503, data.code, data.message);
       if (name === "text") setDraft((text) => text + data.text);
@@ -62,6 +66,8 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     status,
     draft,
     problem,
+    model,
+    setModel,
     say: (text) => {
       const content = text.trim();
       if (content && !waiting) void ask([...messages, { role: "user", content }]);

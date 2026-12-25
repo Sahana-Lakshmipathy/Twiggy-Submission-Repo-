@@ -98,6 +98,8 @@ export const api = {
       signal,
     ),
 
+  chatModels: (signal?: AbortSignal) => call<string[]>("GET", "/api/chat/models", undefined, signal),
+
   cart: (signal?: AbortSignal) => call<Cart>("GET", "/api/cart", undefined, signal),
   addItem: (dishId: string) => call<Cart>("POST", "/api/cart/items", { dish_id: dishId, quantity: 1 }),
   setQuantity: (dishId: string, quantity: number) => call<Cart>("PATCH", `/api/cart/items/${dishId}`, { quantity }),
@@ -112,9 +114,9 @@ export const api = {
 
 const REMEMBERED_MESSAGES = 9; // odd, so it starts with something the user said
 
-/** The latest part of the conversation in, Genie's reply out, bit by bit. */
-export async function* chat(conversation: ChatMessage[]): AsyncGenerator<GenieEvent> {
+/** The latest part of the conversation in, Genie's reply out, bit by bit. Without a model the backend picks one. */
+export async function* chat(conversation: ChatMessage[], model?: string): AsyncGenerator<GenieEvent> {
   const messages = conversation.slice(-REMEMBERED_MESSAGES).map(({ role, content }) => ({ role, content }));
-  const response = await send("/api/chat", { method: "POST", body: JSON.stringify({ messages }) });
+  const response = await send("/api/chat", { method: "POST", body: JSON.stringify({ messages, model }) });
   for await (const { name, data } of serverEvents<GenieEvent["data"]>(response)) yield { name, data } as GenieEvent;
 }

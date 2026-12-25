@@ -140,12 +140,14 @@ export interface ChatMessage {
   content: string;
   /** Shown as cards, with the backend's own names and prices. */
   dishes?: DishMatch[];
+  /** The model that wrote it, for Genie's messages. */
+  model?: string;
 }
 
 /** One step of a reply: what Genie is doing, a piece of text, and then the whole reply or a failure. */
 export type GenieEvent =
   | { name: "status" | "text"; data: { text: string } }
-  | { name: "done"; data: { reply: string; dishes: DishMatch[] } }
+  | { name: "done"; data: { reply: string; dishes: DishMatch[]; model: string } }
   | { name: "error"; data: { code: string; message: string } };
 
 export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
