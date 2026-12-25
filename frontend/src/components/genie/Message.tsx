@@ -1,14 +1,18 @@
 import { SparkleIcon, UserIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { modelName } from "../../format";
 import type { ChatMessage } from "../../types";
 import { DishCard } from "../DishCard";
 
 /** One side's turn: a bubble with an icon, and below it any dishes Genie picked. */
-export function Message({ message: { role, content, dishes = [] } }: { message: ChatMessage }) {
+export function Message({ message: { role, content, dishes = [], model } }: { message: ChatMessage }) {
   if (role === "user") return <UserBubble>{content}</UserBubble>;
   return (
     <>
-      <GenieBubble>{content}</GenieBubble>
+      <div className="grid gap-1">
+        <GenieBubble>{content}</GenieBubble>
+        {model && <p className="ms-13 text-xs text-muted">Answered by {modelName(model)}</p>}
+      </div>
       {dishes.length > 0 && (
         <ul
           className="stagger grid grid-cols-1 gap-4 min-[30rem]:grid-cols-2 xl:grid-cols-3"
