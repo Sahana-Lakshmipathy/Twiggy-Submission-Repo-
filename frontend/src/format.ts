@@ -22,3 +22,15 @@ export const canCancel = (status: Status) => status === "PLACED" || status === "
 export const cartItems = (cart: Cart) => cart.restaurants.flatMap((restaurant) => restaurant.items);
 export const countItems = (items: { quantity: number }[]) => items.reduce((sum, item) => sum + item.quantity, 0);
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+const MODEL_NAMES: Record<string, string> = {
+  "openai/gpt-oss-120b": "GPT-OSS 120B",
+  "openai/gpt-oss-20b": "GPT-OSS 20B",
+  "qwen/qwen3.8-27b": "Qwen 3.8",
+  "gemini-3.8-flash": "Gemini 3.8 Flash",
+  "gpt-6-luna": "GPT-6 Luna",
+  "gpt-4.1-mini": "GPT-4.1 mini",
+};
+
+/** A model's everyday name; one we don't know is shown without its maker. */
+export const modelName = (id: string) => MODEL_NAMES[id] ?? id.split("/").at(-1)!;

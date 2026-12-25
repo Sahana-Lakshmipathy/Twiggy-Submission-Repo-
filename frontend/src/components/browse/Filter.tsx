@@ -13,7 +13,7 @@ interface FilterProps {
 export function Filter({ label, value, any = "Any", onChange, children }: FilterProps) {
   return (
     <label
-      className={`relative flex h-11 items-center rounded-lg border ps-3 text-sm max-sm:last:even:col-span-2 ${value ? "border-brand bg-brand-soft" : "border-line hover:bg-sunken"}`}
+      className={`relative flex h-11 items-center rounded-lg border ps-3 text-sm max-sm:last:even:col-span-2 ${value ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-sunken"}`}
     >
       <span className="text-muted">{label}</span>
       <select
