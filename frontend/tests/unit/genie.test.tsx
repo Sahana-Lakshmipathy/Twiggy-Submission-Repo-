@@ -65,7 +65,6 @@ test("tool calls show while Genie works and stay with the reply", async () => {
   };
   void send("tool", call);
   const tools = within(await log().findByRole("list", { name: "Tools used" }));
-  tools.getByText("Completed");
   tools.getByText("search_dishes");
   tools.getByText("names: Dosa, Idli · max_price: ₹300");
   void send("done", { reply: "Here you go", dishes: [], tool_calls: [call] });

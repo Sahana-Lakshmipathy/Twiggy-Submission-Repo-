@@ -1,62 +1,43 @@
-import {
-  CaretDownIcon,
-  CheckIcon,
-  CodeIcon,
-  FunnelIcon,
-  type Icon,
-  StackIcon,
-  WrenchIcon,
-} from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { formatPrice } from "../../format";
 import type { ToolCall } from "../../types";
 
-/** A card for each tool Genie used for a reply. It opens to the tool's name, filters and outcome. */
+/** The tools Genie used, as a timeline that leads into its reply. A step opens to the tool's name and filters. */
 export function ToolCalls({ calls }: { calls: ToolCall[] }) {
   if (calls.length === 0) return null;
   return (
-    <ul className="grid gap-2" aria-label="Tools used">
+    <ol aria-label="Tools used">
       {calls.map((call, index) => (
-        <li key={index} className="min-w-0 animate-rise">
-          <ToolCard call={call} />
-        </li>
+        <Step key={index} call={call} />
       ))}
-    </ul>
+    </ol>
   );
 }
 
-function ToolCard({ call: { name, label, arguments: filters, summary } }: { call: ToolCall }) {
+/** The tick and the line are centred on Genie's avatar in the bubble below. */
+function Step({ call: { name, label, arguments: filters, summary } }: { call: ToolCall }) {
   const asked = Object.entries(filters).map(([key, value]) => `${key}: ${readable(key, value)}`);
   return (
-    <details className="group rounded-2xl bg-brand-soft open:pb-2">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-2 [&::-webkit-details-marker]:hidden">
-        <WrenchIcon size={20} weight="fill" className="shrink-0 text-brand" aria-hidden />
-        <span className="font-semibold">{label}</span>
-        <span className="flex items-center gap-1.5 rounded-full bg-surface p-1 sm:px-2.5 text-xs font-medium text-brand">
-          <CheckIcon size={14} weight="bold" aria-hidden />
-          <span className="max-sm:sr-only">Completed</span>
-        </span>
-        <span className="ms-auto text-sm text-muted max-sm:sr-only">
-          <span className="group-open:hidden">Show details</span>
-          <span className="hidden group-open:inline">Hide details</span>
-        </span>
-        <CaretDownIcon size={16} className="shrink-0 text-muted group-open:rotate-180 max-sm:ms-auto" aria-hidden />
-      </summary>
-      <dl className="mx-2 divide-y divide-line rounded-xl bg-surface px-4 text-sm">
-        <Row icon={CodeIcon} term="Tool" detail={name} />
-        {asked.length > 0 && <Row icon={FunnelIcon} term="Filters" detail={asked.join(" · ")} />}
-        <Row icon={StackIcon} term="Result" detail={summary} />
-      </dl>
-    </details>
-  );
-}
-
-function Row({ icon: RowIcon, term, detail }: { icon: Icon; term: string; detail: string }) {
-  return (
-    <div className="flex items-start gap-3 py-2.5">
-      <RowIcon size={18} className="mt-px shrink-0 text-brand" aria-hidden />
-      <dt className="w-16 shrink-0 font-medium sm:w-28">{term}</dt>
-      <dd className="min-w-0 wrap-anywhere text-muted">{detail}</dd>
-    </div>
+    <li className="group/step relative animate-rise ps-13 text-sm">
+      <span
+        className="absolute start-5 top-7.5 -bottom-2.5 w-px -translate-x-1/2 bg-line group-last/step:-bottom-5"
+        aria-hidden
+      />
+      <span className="absolute start-2.5 top-2.5 grid size-5 place-items-center rounded-full border border-brand text-brand">
+        <CheckIcon size={11} weight="bold" aria-hidden />
+      </span>
+      <details className="group">
+        <summary className="flex min-h-10 w-fit max-w-full cursor-pointer list-none items-center gap-2 rounded-lg text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+          <span className="font-medium text-ink">{label}</span>
+          <span className="min-w-0">{summary}</span>
+          <CaretDownIcon size={12} className="shrink-0 group-open:rotate-180" aria-hidden />
+        </summary>
+        <p className="pb-2 text-xs/5 wrap-anywhere text-muted">
+          <code>{name}</code>
+          {asked.length > 0 && <span className="block">{asked.join(" · ")}</span>}
+        </p>
+      </details>
+    </li>
   );
 }
 
