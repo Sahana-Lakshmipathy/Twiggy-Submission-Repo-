@@ -14,6 +14,8 @@ if not IS_WORKER:
     os.environ["TWIGGY_GENIE_ENABLED"] = "false"
     os.environ["TWIGGY_DB_SCHEMA"] = f"twiggy_test_{secrets.token_hex(4)}"
 
+import app.main  # noqa: E402, F401  registers every model, so any test file can run alone
+
 
 def pytest_sessionfinish(session):
     if IS_WORKER:
