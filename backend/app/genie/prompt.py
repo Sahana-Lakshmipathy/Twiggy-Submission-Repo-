@@ -22,7 +22,7 @@ INDIA = timezone(timedelta(hours=5, minutes=30))
 
 
 def system_prompt(version: str, profile: Profile) -> str:
-    dishes, cuisines = _vocabulary()
+    dishes, cuisines = vocabulary()
     return Template((PROMPTS / f"{version}.md").read_text(encoding="utf-8")).substitute(
         dishes=dishes,
         cuisines=cuisines,
@@ -36,7 +36,7 @@ def system_prompt(version: str, profile: Profile) -> str:
 
 
 @lru_cache
-def _vocabulary() -> tuple[str, str]:
+def vocabulary() -> tuple[str, str]:
     """Every kind of dish and cuisine there is. The 3,000 dishes share a few dozen names, so all of them fit."""
     with Session(get_engine()) as db:
         names = {base_name(name) for name in db.scalars(select(Dish.name).distinct())}

@@ -62,14 +62,14 @@ class Model:
                 for part in delta.tool_calls or []:
                     _merge(calls, part.model_dump(exclude_none=True))
         except APIError as error:
-            self._rest_after(error)
+            self.rest_after(error)
             raise ModelUnavailable(self.name) from error
         if not text.strip() and not calls:
             raise ModelUnavailable(f"{self.name} sent an empty reply")
         message = {"role": "assistant", "content": text}
         return message | {"tool_calls": list(calls.values())} if calls else message
 
-    def _rest_after(self, error: APIError) -> None:
+    def rest_after(self, error: APIError) -> None:
         """After a rate limit, leave the model alone until its limit resets instead of wasting requests on it."""
         log.warning("%s failed: %s %s", self.name, type(error).__name__, error.code or "")
         if isinstance(error, RateLimitError):
@@ -101,16 +101,16 @@ def get_models() -> list[Model]:
     if not settings.genie_enabled:
         return models
     if settings.groq_api_key:
-        client = _client(GROQ_URL, settings.groq_api_key.get_secret_value())
+        client = client_for(GROQ_URL, settings.groq_api_key.get_secret_value())
         models += [Model(name, client, {"reasoning_effort": "low"}) for name in settings.groq_models]
     if settings.vertex_project:
         url = VERTEX_URL.format(project=settings.vertex_project, location=settings.vertex_location)
-        models.append(Model(f"google/{settings.gemini_model}", _client(url, _google_token)))
+        models.append(Model(f"google/{settings.gemini_model}", client_for(url, _google_token)))
     elif settings.gemini_api_key:
-        client = _client(GEMINI_URL, settings.gemini_api_key.get_secret_value())
+        client = client_for(GEMINI_URL, settings.gemini_api_key.get_secret_value())
         models.append(Model(settings.gemini_model, client))
     if settings.openai_api_key:
-        client = _client(OPENAI_URL, settings.openai_api_key.get_secret_value())
+        client = client_for(OPENAI_URL, settings.openai_api_key.get_secret_value())
         models += [Model(name, client, _openai_options(name)) for name in settings.openai_models]
     return models
 
@@ -120,8 +120,8 @@ def _openai_options(name: str) -> dict:
     return {} if name.startswith("gpt-4") else {"reasoning_effort": "none"}
 
 
-def _client(url: str, key) -> OpenAI:
-    return OpenAI(base_url=url, api_key=key, max_retries=0, timeout=TIMEOUT_SECONDS)
+def client_for(url: str, key, timeout: float = TIMEOUT_SECONDS) -> OpenAI:
+    return OpenAI(base_url=url, api_key=key, max_retries=0, timeout=timeout)
 
 
 def _google_token() -> str:
