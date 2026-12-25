@@ -10,7 +10,7 @@ Limit = Annotated[int, Field(ge=1, le=50)]
 class RestaurantFilters(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    q: str | None = Field(None, max_length=100, description="Words in the restaurant name")
+    q: str | None = Field(None, max_length=100, description="A restaurant, cuisine or dish, in the user's words")
     cuisine: str | None = Field(None, max_length=32)
     veg: bool = Field(False, description="Only count vegetarian dishes")
     max_price: int | None = Field(None, ge=0, description="Has a suitable dish at or under this price")
@@ -23,7 +23,6 @@ class RestaurantFilters(BaseModel):
 
 
 class DishFilters(RestaurantFilters):
-    q: str | None = Field(None, max_length=100, description="Words in the dish name")
     names: list[str] = Field([], max_length=12, description="Dish names or parts of them; any one may match")
     avoid_allergens: Allergens = Field([], description="On top of the ones in the profile")
     jain: bool = Field(False, description="Only Jain-friendly dishes")

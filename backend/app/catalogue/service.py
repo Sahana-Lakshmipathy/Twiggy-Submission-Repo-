@@ -14,6 +14,7 @@ from app.catalogue.schemas import (
     RestaurantMatch,
     RestaurantOut,
 )
+from app.catalogue.words import dishes_matching, restaurants_matching
 from app.delivery.service import can_deliver, distance_km, eta_minutes
 from app.errors import not_found
 from app.guardrails.service import safe_dish_clauses, violations
@@ -21,7 +22,7 @@ from app.profile.models import Profile
 
 
 def search_dishes(db: Session, profile: Profile, filters: DishFilters) -> list[DishMatch]:
-    clauses = [*_name_clauses(Dish.name, filters.q)]
+    clauses = dishes_matching(filters.q)
     if filters.names:
         clauses.append(or_(*(Dish.name.icontains(name, autoescape=True) for name in filters.names)))
     if filters.avoid_allergens:
@@ -55,7 +56,7 @@ def search_dishes(db: Session, profile: Profile, filters: DishFilters) -> list[D
 
 def search_restaurants(db: Session, profile: Profile, filters: RestaurantFilters) -> list[RestaurantMatch]:
     """Restaurants with at least one dish this user can eat that also fits the filters."""
-    clauses = [*_name_clauses(Restaurant.name, filters.q)]
+    clauses = restaurants_matching(filters.q)
     if filters.min_rating is not None:
         clauses.append(Restaurant.rating >= filters.min_rating)
     matches = []
@@ -122,7 +123,3 @@ def _suitable_dishes(
         if can_deliver(km) and (filters.max_eta is None or eta <= filters.max_eta):
             rows.append((dish, km, eta))
     return rows
-
-
-def _name_clauses(column, words: str | None) -> list:
-    return [column.icontains(word, autoescape=True) for word in (words or "").split()]
