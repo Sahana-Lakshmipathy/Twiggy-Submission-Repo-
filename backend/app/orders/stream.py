@@ -19,7 +19,10 @@ POLL_SECONDS = 2
 
 
 async def order_events(profile: Profile, order_id: uuid.UUID) -> AsyncIterator[str]:
-    """Send the order whenever its status changes, until it is final or time is up. Polls hold no database connection."""
+    """Send the order whenever its status changes, until it is final or time is up.
+
+    It holds no database connection between polls.
+    """
     last_status = None
     deadline = time.monotonic() + get_settings().tracking_seconds
     while time.monotonic() < deadline:
