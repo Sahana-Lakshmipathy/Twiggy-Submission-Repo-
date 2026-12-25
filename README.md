@@ -5,8 +5,8 @@ Food ordering for AI assistants, over the Twiggy Genie dataset (120 restaurants,
 | Folder | What it holds |
 | --- | --- |
 | [backend](backend/README.md) | FastAPI commerce API: accounts, catalogue, carts, orders |
-| [mcp](mcp/README.md) | MCP server with the ordering tools, deployed on AWS Lambda |
+| [mcp](mcp/README.md) | MCP server: order from Claude, with the same account and cart as the web app |
 | [frontend](frontend/README.md) | React web app: browse, cart, checkout, live tracking |
-| `data` | the dataset the backend loads; the MCP server carries its own copy |
+| `data` | the dataset the backend loads |
 
-The MCP server keeps its own users, carts and orders in DynamoDB, separate from the backend's Postgres.
+The web app and the MCP server both use the backend, which keeps everything in Postgres.
