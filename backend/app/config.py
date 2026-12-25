@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.8-flash"
     vertex_project: str | None = Field(None, description="Google Cloud project; uses Vertex AI, not the Gemini API key")
     vertex_location: str = "global"
+    openai_api_key: SecretStr | None = Field(None, validation_alias=AliasChoices("OPENAI_API_KEY", "OPEN_AI_API_KEY"))
+    openai_models: list[str] = ["gpt-6-luna", "gpt-4.1-mini"]
     genie_prompt: str = Field("v3", pattern=r"^v\d+$", description="File name in app/genie/prompts")
 
 
