@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     token_ttl_minutes: int = Field(24 * 60, gt=0)
     confirmation_ttl_minutes: int = Field(10, gt=0)
     simulator_speed: float = Field(5, gt=0, description="Simulated minutes per real minute")
+    tracking_seconds: int = Field(1800, gt=0, description="Longest one live tracking stream; the page reconnects")
     cors_origins: list[str] = ["http://localhost:3000"]
     eval_tokens_enabled: bool = True
 
