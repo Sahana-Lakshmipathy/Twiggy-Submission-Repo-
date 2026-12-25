@@ -19,7 +19,7 @@ names. An unknown one answers 422 `unknown_model`.
 | Event | Data |
 | --- | --- |
 | `status` | `{"text": "Searching dishes"}`, one per step. Text sent before it is not the answer |
-| `tool` | `{"name": "search_dishes", "arguments": {"max_price": 300}, "result"}`, after each lookup. `result` is the text the model got |
+| `tool` | `{"name": "search_dishes", "label": "Searching dishes", "arguments": {"max_price": 300}, "summary": "6 dishes found"}`, after each lookup that ran. The data itself is not sent |
 | `text` | `{"text": "Pav "}`, the reply as it is written |
 | `done` | `{"reply", "dishes", "tool_calls", "model", "prompt"}`; `dishes` have the fields of `GET /api/dishes`, `tool_calls` are the `tool` events of the model that answered |
 | `error` | `{"code": "genie_busy", "message"}` when every model that may answer is at its limit or fails |
