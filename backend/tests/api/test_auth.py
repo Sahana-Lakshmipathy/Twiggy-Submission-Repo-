@@ -77,7 +77,7 @@ def test_expired_token_is_refused(shopper, db):
 
 
 def test_login_is_rate_limited(http, monkeypatch):
-    monkeypatch.setitem(app.dependency_overrides, login_limit, RateLimit(1).__call__)
+    monkeypatch.setitem(app.dependency_overrides, login_limit, RateLimit("login", 1).__call__)
     body = {"username": "nobody_here", "password": "wrong password"}
     assert http.post("/api/auth/login", json=body).status_code == 401
     assert http.post("/api/auth/login", json=body).status_code == 429
