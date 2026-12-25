@@ -8,8 +8,8 @@ from mangum import Mangum
 
 from twiggy.server import make_app
 
-logging.disable(logging.WARNING)   # errors only
-asyncio.set_event_loop(asyncio.new_event_loop())   # Mangum expects one; newer Pythons do not create it
+logging.disable(logging.WARNING)  # errors only
+asyncio.set_event_loop(asyncio.new_event_loop())  # Mangum expects one; newer Pythons do not create it
 
 
 def lambda_handler(event, context):
