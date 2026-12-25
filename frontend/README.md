@@ -42,7 +42,7 @@ at a time as you scroll.
 | `src/cart.tsx` | dish and quantity | sends one cart change at a time | `useCart()` |
 | `src/genie.tsx` | what the user says | keeps the conversation, shows the reply as it streams in | `useGenie()` |
 | `src/serverEvents.ts` | a response | reads server-sent events | one event at a time |
-| `src/useSpeech.ts` | the microphone | turns speech into text with the browser's own recognition | `useSpeech()` |
+| `src/useSpeech.ts` | the microphone | records with `src/recorder.ts` and has the backend write it down | `useSpeech()` |
 | `src/useLoad.ts` | a key and a loader | loads when the key changes, drops late answers | data, error, loading, reload |
 | `src/usePages.ts` | a key and a page loader | adds the next page to the list, drops pages of an old search | data, hasMore, loadMore |
 | `src/search.ts` | the page's URL | reads and changes the search, and turns it into the backend's filters | `useSearch()` |
@@ -76,11 +76,10 @@ busy one hands over to the next. It is hidden when the backend has fewer than tw
 
 ## Voice input
 
-`MicButton.tsx` with `src/useSpeech.ts` adds a mic to the Browse search and to Genie. A spoken search runs when the speaker
-pauses. For Genie the words only fill the message box, so they can be corrected before sending. It uses the browser's own
-speech recognition (Chrome, Edge and Safari), set to Indian English, so it needs no key or backend. The browser may send the
-audio to its maker's servers to recognise it. Browsers without it, such as Firefox, don't show the mic. Browsers only allow
-the microphone on `https` pages and on `localhost`.
+`MicButton.tsx` with `src/useSpeech.ts` adds a mic to the Browse search and to Genie. `src/recorder.ts` records until the
+speaker pauses, and `POST /api/transcribe` turns the recording into text with Whisper. A spoken search then runs. For Genie
+the words only fill the message box, so they can be corrected before sending. A recording without a voice in it is never
+sent. Browsers only allow the microphone on `https` pages and on `localhost`; elsewhere the mic is hidden.
 
 ## Food photos
 

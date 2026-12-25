@@ -96,7 +96,7 @@ export function fakeBackend(routes: Routes) {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const { pathname, searchParams } = new URL(url);
     const route = `${init.method ?? "GET"} ${pathname}`;
-    const body = init.body ? JSON.parse(String(init.body)) : undefined;
+    const body = typeof init.body === "string" ? JSON.parse(init.body) : init.body;
     calls.push({ route, query: searchParams, body, token: new Headers(init.headers).get("Authorization") });
     const handler = all[route];
     if (!handler) throw new Error(`No fake for ${route}`);

@@ -1,115 +1,150 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { fakeBackend, openApp, reply } from "./helpers";
+import { fakeBackend, json, openApp, refusal, reply } from "./helpers";
 
-/** Stands in for the browser's recognition. Tests speak through it. */
-class FakeRecognition {
-  static last: FakeRecognition;
-  onresult: ((event: object) => void) | null = null;
-  onerror: ((event: object) => void) | null = null;
-  onend: (() => void) | null = null;
-  start = vi.fn();
-  abort = vi.fn();
-  stop = vi.fn(() => this.end());
-  constructor() {
-    FakeRecognition.last = this;
-  }
-  hear(...parts: string[]) {
-    act(() => this.onresult?.({ results: parts.map((transcript) => [{ transcript }]) }));
-  }
-  fail(error: string) {
-    act(() => this.onerror?.({ error }));
-    this.end();
-  }
-  end() {
-    act(() => this.onend?.());
+const TRANSCRIBE = "POST /api/transcribe";
+let volume = 0;
+const stopTrack = vi.fn();
+const getUserMedia = vi.fn();
+
+/** Stands in for the browser's recorder: one piece of sound, handed over when it stops. */
+class FakeRecorder {
+  mimeType = "audio/webm";
+  ondataavailable?: (event: { data: Blob }) => void;
+  onstop?: () => void;
+  start() {}
+  stop() {
+    this.ondataavailable?.({ data: new Blob(["sound"]) });
+    this.onstop?.();
   }
 }
+class FakeAudioContext {
+  createAnalyser = () => ({ fftSize: 4, getFloatTimeDomainData: (wave: Float32Array) => wave.fill(volume) });
+  createMediaStreamSource = () => ({ connect() {} });
+  close = async () => {};
+}
 
-beforeEach(() => vi.stubGlobal("webkitSpeechRecognition", FakeRecognition));
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  volume = 0;
+  stopTrack.mockClear();
+  getUserMedia.mockReset().mockResolvedValue({ getTracks: () => [{ stop: stopTrack }] });
+  vi.stubGlobal("MediaRecorder", FakeRecorder);
+  vi.stubGlobal("AudioContext", FakeAudioContext);
+  Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia }, configurable: true });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, "mediaDevices");
+});
 
-const mic = (name: string) => screen.findByRole("button", { name });
-const speech = () => FakeRecognition.last;
+const setup = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+const mic = (name = "Search by voice") => screen.findByRole("button", { name });
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+async function speak() {
+  volume = 0.2;
+  await wait(500);
+  volume = 0;
+}
 
-test("a spoken search fills the box and runs once the speaker pauses", async () => {
-  const user = userEvent.setup();
-  const { calls } = fakeBackend({});
-  const searches = () => calls.filter((call) => call.query.get("q")).map((call) => call.query.get("q"));
+test("a spoken search runs once the speaker pauses", async () => {
+  const user = setup();
+  const { calls, count } = fakeBackend({ [TRANSCRIBE]: () => json({ text: "Paneer biryani." }) });
   openApp();
-  const button = await mic("Search by voice");
-  await user.click(button);
-  expect(button.getAttribute("aria-pressed")).toBe("true");
-  speech().hear("Paneer");
-  expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("Paneer");
-  speech().hear("Paneer", " biryani.");
-  expect(searches()).toEqual([]);
-  speech().end();
-  await waitFor(() => expect(searches()).toEqual(["Paneer biryani"]));
-  expect((await mic("Search by voice")).getAttribute("aria-pressed")).toBe("false");
+  await user.click(await mic());
+  expect((await mic()).getAttribute("aria-pressed")).toBe("true");
+  await speak();
+  await wait(1000);
+  expect(count(TRANSCRIBE)).toBe(0); // still listening
+  await wait(1000);
+  await waitFor(() => expect(calls.some((call) => call.query.get("q") === "Paneer biryani")).toBe(true));
+  expect(calls.find((call) => call.route === TRANSCRIBE)?.body).toBeInstanceOf(Blob);
+  expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("Paneer biryani");
+  expect((await mic()).getAttribute("aria-pressed")).toBe("false");
+  expect(stopTrack).toHaveBeenCalled();
 });
 
 test("speech is added to Genie's message box but not sent", async () => {
-  const user = userEvent.setup();
-  const { calls } = fakeBackend({ "POST /api/chat": () => reply("Here you go") });
+  const user = setup();
+  const { count } = fakeBackend({
+    [TRANSCRIBE]: () => json({ text: "two dosas under 300." }),
+    "POST /api/chat": () => reply("Here you go"),
+  });
   openApp("/genie");
-  const button = await mic("Speak your message");
-  const box = screen.getByLabelText<HTMLInputElement>("Message Genie");
+  const box = await screen.findByLabelText<HTMLInputElement>("Message Genie");
   await user.type(box, "Find me");
-  await user.click(button);
-  speech().hear("two dosas");
-  await user.click(button); // pressing again finishes
-  expect(speech().stop).toHaveBeenCalled();
-  await user.click(button);
-  speech().hear("under 300");
-  expect(box.value).toBe("Find me two dosas under 300");
-  expect(calls.some((call) => call.route === "POST /api/chat")).toBe(false);
-
-  await user.click(screen.getByRole("button", { name: "Send" })); // still listening
+  await user.click(await mic("Speak your message"));
+  await speak();
+  await user.click(await mic("Speak your message")); // pressing again finishes without a pause
+  await waitFor(() => expect(box.value).toBe("Find me two dosas under 300."));
+  expect(count("POST /api/chat")).toBe(0);
+  await user.keyboard("{Enter}");
   await within(screen.getByRole("log")).findByText("Here you go");
-  expect(speech().abort).toHaveBeenCalled();
-  speech().hear("under 300 please");
-  expect(box.value).toBe("");
 });
 
-test("typing takes over from speaking", async () => {
-  const user = userEvent.setup();
-  fakeBackend({});
+test("typing a search takes over from speaking", async () => {
+  const user = setup();
+  const { count } = fakeBackend({});
   openApp();
-  await user.click(await mic("Search by voice"));
-  speech().hear("dosa");
-  await user.type(screen.getByRole("searchbox"), "s");
-  speech().hear("something else");
-  expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("dosas");
+  await user.click(await mic());
+  await speak();
+  await user.type(screen.getByRole("searchbox"), "dosa");
+  await wait(3000);
+  expect(count(TRANSCRIBE)).toBe(0);
+  expect(stopTrack).toHaveBeenCalled();
+  expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("dosa");
 });
 
-test.each([
-  ["not-allowed", /Allow the microphone/],
-  ["no-speech", /didn't hear anything/],
-  ["network", /Type instead/],
-])("a %s problem is explained, and cleared by trying again", async (error, message) => {
-  const user = userEvent.setup();
-  fakeBackend({});
+test("silence is not sent", async () => {
+  const user = setup();
+  const { count } = fakeBackend({});
   openApp();
-  await user.click(await mic("Search by voice"));
-  speech().fail(error);
-  expect(screen.getByRole("alert").textContent).toMatch(message);
-  await user.click(await mic("Search by voice"));
+  await user.click(await mic());
+  await wait(9000);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/didn't hear anything/);
+  expect(count(TRANSCRIBE)).toBe(0);
+});
+
+test("a blocked microphone is explained, and trying again clears it", async () => {
+  const user = setup();
+  fakeBackend({});
+  getUserMedia.mockRejectedValueOnce(new DOMException("", "NotAllowedError"));
+  openApp();
+  await user.click(await mic());
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Allow the microphone/);
+  await user.click(await mic());
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
-test("leaving the page stops listening", async () => {
-  const user = userEvent.setup();
-  fakeBackend({});
+test("the backend's reason is shown when no model can listen", async () => {
+  const user = setup();
+  fakeBackend({
+    [TRANSCRIBE]: () => refusal(503, "speech_busy", "Voice input isn't working right now. Type instead."),
+  });
   openApp();
-  await user.click(await mic("Search by voice"));
-  await user.click(screen.getByRole("link", { name: "Ask Genie" }));
-  await waitFor(() => expect(speech().abort).toHaveBeenCalled());
+  await user.click(await mic());
+  await speak();
+  await wait(2000);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Type instead/);
 });
 
-test("no mic is shown where the browser can't recognise speech", async () => {
-  vi.stubGlobal("webkitSpeechRecognition", undefined);
+test("leaving the page lets go of the microphone", async () => {
+  const user = setup();
+  const { count } = fakeBackend({});
+  openApp();
+  await user.click(await mic());
+  await speak();
+  await user.click(screen.getByRole("link", { name: "Ask Genie" }));
+  await wait(3000);
+  expect(stopTrack).toHaveBeenCalled();
+  expect(count(TRANSCRIBE)).toBe(0);
+});
+
+test("no mic is shown where the browser can't record", async () => {
+  vi.stubGlobal("MediaRecorder", undefined);
+  Reflect.deleteProperty(globalThis, "MediaRecorder");
   fakeBackend({});
   openApp();
   await screen.findByRole("searchbox");
