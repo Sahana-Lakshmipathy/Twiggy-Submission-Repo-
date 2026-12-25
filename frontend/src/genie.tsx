@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { ApiError, chat } from "./api";
+import { useCart } from "./cart";
 import type { ChatMessage, ToolCall } from "./types";
 
 interface Genie {
@@ -26,6 +27,7 @@ const GenieContext = createContext<Genie | null>(null);
 
 /** The conversation. It lives above the pages, so looking at a menu and coming back keeps it. */
 export function GenieProvider({ children }: { children: ReactNode }) {
+  const { refresh: refreshCart } = useCart();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [waiting, setWaiting] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -41,6 +43,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     try {
       const { reply, ...rest } = await listen(conversation);
       setMessages([...conversation, { role: "assistant", content: reply, ...rest }]);
+      if (rest.tool_calls?.some((call) => call.name === "add_to_cart")) void refreshCart();
     } catch (error) {
       setProblem((error as Error).message);
     }

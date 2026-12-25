@@ -120,7 +120,11 @@ const REMEMBERED_MESSAGES = 9; // odd, so it starts with something the user said
 
 /** The latest part of the conversation in, Genie's reply out, bit by bit. Without a model the backend picks one. */
 export async function* chat(conversation: ChatMessage[], model?: string): AsyncGenerator<GenieEvent> {
-  const messages = conversation.slice(-REMEMBERED_MESSAGES).map(({ role, content }) => ({ role, content }));
+  const messages = conversation.slice(-REMEMBERED_MESSAGES).map(({ role, content, dishes }) => ({
+    role,
+    content,
+    dish_ids: dishes?.length ? dishes.map((dish) => dish.id) : undefined, // so "add it" can be understood
+  }));
   const response = await send("/api/chat", { method: "POST", body: JSON.stringify({ messages, model }) });
   for await (const { name, data } of serverEvents<GenieEvent["data"]>(response)) yield { name, data } as GenieEvent;
 }

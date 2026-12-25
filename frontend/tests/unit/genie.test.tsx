@@ -142,6 +142,30 @@ test("dishes in a reply are cards that go straight into the cart beside the chat
   cart.getByRole("link", { name: "Review order" });
 });
 
+test("a dish Genie adds shows up in the cart, and its cards are remembered for the next question", async () => {
+  const user = userEvent.setup();
+  let asked = 0;
+  const call = { name: "add_to_cart", label: "Adding to your cart", arguments: {}, summary: "1 x Masala Dosa" };
+  const { calls } = fakeBackend({
+    "GET /api/cart": () =>
+      json(asked > 1 ? cartOfOne : { restaurants: [], total: 0, budget: null, over_budget: false }),
+    "POST /api/chat": () => {
+      if (++asked === 1) return reply("Try this", [dish]);
+      return stream(["done", { reply: "Added it", dishes: [], tool_calls: [call], model: "fake" }]);
+    },
+  });
+  openApp("/genie");
+  const cart = within(screen.getByRole("complementary", { name: "Your cart" }));
+  await cart.findByText("Your cart is empty");
+  await user.keyboard("Dosa{Enter}");
+  await log().findByText("Try this");
+  await user.keyboard("Add it{Enter}");
+  await cart.findByText("Masala Dosa");
+  log().getByText("1 x Masala Dosa");
+  const { messages } = calls.findLast(({ route }) => route === "POST /api/chat")!.body as { messages: object[] };
+  expect(messages[1]).toEqual({ role: "assistant", content: "Try this", dish_ids: [dish.id] });
+});
+
 test("the chat survives changing page, until a new chat is started", async () => {
   const user = userEvent.setup();
   fakeBackend({ "POST /api/chat": () => reply("Sure"), "GET /api/orders": () => json([]) });
