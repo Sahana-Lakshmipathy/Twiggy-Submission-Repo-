@@ -2,6 +2,7 @@ import { useAuth } from "../auth";
 import { Cuisines } from "../components/browse/Cuisines";
 import { Dishes } from "../components/browse/Dishes";
 import { Filters } from "../components/browse/Filters";
+import { MatchingRestaurants } from "../components/browse/MatchingRestaurants";
 import { ProfileSummary } from "../components/browse/ProfileSummary";
 import { Restaurants } from "../components/browse/Restaurants";
 import { SearchBox } from "../components/browse/SearchBox";
@@ -24,7 +25,14 @@ export function BrowsePage() {
       </header>
       <Cuisines chosen={params.get("cuisine")} onChoose={(cuisine) => set("cuisine", cuisine)} />
       <Filters search={search} />
-      {forRestaurants ? <Restaurants params={params} /> : <Dishes params={params} />}
+      {forRestaurants ? (
+        <Restaurants params={params} />
+      ) : (
+        <>
+          {query && <MatchingRestaurants params={params} onSeeAll={() => set("show", "restaurants")} />}
+          <Dishes params={params} />
+        </>
+      )}
     </>
   );
 }

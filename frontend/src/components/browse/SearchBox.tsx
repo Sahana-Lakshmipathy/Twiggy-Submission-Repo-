@@ -26,8 +26,8 @@ export function SearchBox({ initial, onSearch }: { initial: string; onSearch: (q
         <input
           type="search"
           className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
-          aria-label="Search by name"
-          placeholder={speechHint(speech) ?? "Dosa, paneer biryani, chaat"}
+          aria-label="Search dishes, restaurants and cuisines"
+          placeholder={speechHint(speech) ?? "Dish, restaurant or cuisine"}
           value={text}
           maxLength={MAX_LENGTH}
           onChange={(e) => {
