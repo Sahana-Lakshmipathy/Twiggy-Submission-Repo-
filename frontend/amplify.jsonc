@@ -1,6 +1,6 @@
 {
   // How AWS Amplify builds and serves the web app. The name must be the app's name in Amplify.
-  "name": "twiggy",
+  "name": "twiggy-demo-frontend",
   "deploy": {
     "install": "npm ci",
     "build": "npx vite build", // without the type check, whose tests read files outside this folder
