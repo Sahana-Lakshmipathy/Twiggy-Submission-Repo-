@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { cartOfOne, dish, fakeBackend, json, openApp, refusal, reply, stream } from "./helpers";
@@ -127,4 +127,29 @@ test("the chat survives changing page, until a new chat is started", async () =>
   log().getByText("Sure");
   await user.click(screen.getByRole("button", { name: "New chat" }));
   expect(log().queryByText("Sure")).toBeNull();
+});
+
+test("a chosen model is asked for, stays chosen in a new chat, and signs its reply", async () => {
+  const user = userEvent.setup();
+  const { calls } = fakeBackend({ "POST /api/chat": () => reply("Sure", [], "gpt-6-luna") });
+  openApp("/genie");
+  const asked = () => (calls.findLast((call) => call.route === "POST /api/chat")!.body as { model?: string }).model;
+  const picker = await screen.findByRole("combobox", { name: "Model" });
+  await user.selectOptions(picker, "GPT-6 Luna");
+  await user.type(screen.getByLabelText("Message Genie"), "Hello{Enter}");
+  await log().findByText("Answered by GPT-6 Luna");
+  expect(asked()).toBe("gpt-6-luna");
+  await user.click(screen.getByRole("button", { name: "New chat" }));
+  expect((picker as HTMLSelectElement).value).toBe("gpt-6-luna");
+  await user.selectOptions(picker, "Automatic");
+  await user.type(screen.getByLabelText("Message Genie"), "Hello{Enter}");
+  await log().findByText("Answered by GPT-6 Luna");
+  expect(asked()).toBeUndefined();
+});
+
+test("with one model or none there is nothing to pick", async () => {
+  const { count } = fakeBackend({ "GET /api/chat/models": () => json([]) });
+  openApp("/genie");
+  await waitFor(() => expect(count("GET /api/chat/models")).toBe(1));
+  expect(screen.queryByRole("combobox", { name: "Model" })).toBeNull();
 });

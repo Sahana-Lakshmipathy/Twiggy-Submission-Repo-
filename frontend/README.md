@@ -70,7 +70,8 @@ The font is Plus Jakarta Sans from Google Fonts, served with the app rather than
 The page is `src/pages/GeniePage.tsx`, with its parts in `src/components/genie`. Replies come from `POST /api/chat` as
 server-sent events, described in the backend's `app/genie/README.md`. The chat shows each step, then the text as it is
 written, then the dishes as cards with an Add button. Names and prices on a card come from the database, never from the
-model. Only the latest nine messages are sent.
+model. Only the latest nine messages are sent. The Model picker in the header makes one model answer alone; on Automatic a
+busy one hands over to the next. It is hidden when the backend has fewer than two models.
 
 ## Food photos
 

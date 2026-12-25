@@ -78,7 +78,8 @@ export const refusal = (status: number, code: string, message: string, extra = {
 /** Genie's reply as the backend streams it. */
 export const stream = (...events: [name: string, data: object][]) =>
   new Response(events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join(""));
-export const reply = (text: string, dishes: DishMatch[] = []) => stream(["done", { reply: text, dishes }]);
+export const reply = (text: string, dishes: DishMatch[] = [], model = "openai/gpt-oss-120b") =>
+  stream(["done", { reply: text, dishes, model }]);
 
 export type Routes = Record<string, (body: unknown, query: URLSearchParams) => Response | Promise<Response>>;
 
@@ -89,6 +90,7 @@ export function fakeBackend(routes: Routes) {
     "GET /api/profile": () => json(profile),
     "GET /api/cart": () => json(emptyCart),
     "GET /api/dishes": () => json([dish]),
+    "GET /api/chat/models": () => json(["openai/gpt-oss-120b", "gpt-6-luna"]),
     ...routes,
   };
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
