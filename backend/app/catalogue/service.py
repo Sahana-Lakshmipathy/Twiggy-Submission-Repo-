@@ -37,7 +37,23 @@ def search_dishes(db: Session, profile: Profile, filters: DishFilters) -> list[D
         clauses.append(Dish.spice_level <= filters.max_spice)
     if filters.restaurant_id is not None:
         clauses.append(Dish.restaurant_id == filters.restaurant_id)
-    matches = [
+    matches = _dish_matches(db, profile, filters, clauses)
+    order = {
+        "rating": lambda m: (-m.rating, m.price, m.id),
+        "price": lambda m: (m.price, -m.rating, m.id),
+        "eta": lambda m: (m.eta_minutes, -m.rating, m.id),
+    }
+    return sorted(matches, key=order[filters.sort])[filters.offset :][: filters.limit]
+
+
+def suitable_dishes(db: Session, profile: Profile, ids: list[str]) -> list[DishMatch]:
+    """Those of the given dishes that this user can order now, in the given order."""
+    matches = {match.id: match for match in _dish_matches(db, profile, DishFilters(), [Dish.id.in_(ids)])}
+    return [matches[id_] for id_ in dict.fromkeys(ids) if id_ in matches]
+
+
+def _dish_matches(db: Session, profile: Profile, filters: DishFilters, clauses: list) -> list[DishMatch]:
+    return [
         DishMatch(
             **DishOut.model_validate(dish).model_dump(),
             restaurant_name=dish.restaurant.name,
@@ -46,12 +62,6 @@ def search_dishes(db: Session, profile: Profile, filters: DishFilters) -> list[D
         )
         for dish, _, eta in _suitable_dishes(db, profile, filters, clauses)
     ]
-    order = {
-        "rating": lambda m: (-m.rating, m.price, m.id),
-        "price": lambda m: (m.price, -m.rating, m.id),
-        "eta": lambda m: (m.eta_minutes, -m.rating, m.id),
-    }
-    return sorted(matches, key=order[filters.sort])[filters.offset :][: filters.limit]
 
 
 def search_restaurants(db: Session, profile: Profile, filters: RestaurantFilters) -> list[RestaurantMatch]:

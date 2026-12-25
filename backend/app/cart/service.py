@@ -83,19 +83,21 @@ def ensure_all_orderable(cart: Cart, profile: Profile) -> None:
         raise AppError(first.status, first.code, first.message, **first.details, problems=problems)
 
 
-def add_item(db: Session, profile: Profile, data: AddItemIn) -> CartOut:
-    dish = db.scalar(select(Dish).where(Dish.id == data.dish_id).options(joinedload(Dish.restaurant)))
-    if dish is None:
-        raise not_found("Dish")
-    ensure_orderable(dish, profile)
+def add_items(db: Session, profile: Profile, items: list[AddItemIn]) -> CartOut:
+    """Adds all of them, or none when one is refused."""
     cart = load_cart(db, profile, lock=True)
-    item = _find(cart, dish.id)
-    if item is None:
-        cart.items.append(CartItem(dish=dish, dish_id=dish.id, quantity=data.quantity))
-    elif item.quantity + data.quantity > MAX_QUANTITY:
-        raise AppError(422, "too_many", f"At most {MAX_QUANTITY} of one dish")
-    else:
-        item.quantity += data.quantity
+    for data in items:
+        dish = db.scalar(select(Dish).where(Dish.id == data.dish_id).options(joinedload(Dish.restaurant)))
+        if dish is None:
+            raise not_found("Dish")
+        ensure_orderable(dish, profile)
+        item = _find(cart, dish.id)
+        if item is None:
+            cart.items.append(CartItem(dish=dish, dish_id=dish.id, quantity=data.quantity))
+        elif item.quantity + data.quantity > MAX_QUANTITY:
+            raise AppError(422, "too_many", f"At most {MAX_QUANTITY} of one dish")
+        else:
+            item.quantity += data.quantity
     db.commit()
     return view(cart, profile)
 
