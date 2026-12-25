@@ -1,4 +1,4 @@
-"""Runs the sample intents end to end through the API: python -m evals.run [--ids 1 3 5] [--prompt v2]
+"""Runs the sample intents end to end through the API: python -m evals.run [--ids 1 3 5] [--prompt v2] [--model NAME]
 
 Uses real model calls, about two per intent, so it waits when the free plan's limits are reached.
 """
@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.auth.router import eval_limit
 from app.config import BACKEND_DIR, DATA_DIR, get_settings
+from app.genie.llm import get_models
 from app.genie.router import chat_limit
 from app.main import app
 from app.profile.schemas import Preferences
@@ -27,7 +28,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ids", type=int, nargs="*", help="only these intents")
     parser.add_argument("--prompt", default=get_settings().genie_prompt)
+    parser.add_argument("--model", choices=[model.name for model in get_models()], help="only this model, no fallback")
     options = parser.parse_args()
+    if options.model:
+        get_models()[:] = [model for model in get_models() if model.name == options.model]
     get_settings().genie_prompt = options.prompt
     for limit in (eval_limit, chat_limit):
         app.dependency_overrides[limit] = lambda: None
@@ -42,7 +46,8 @@ def main() -> None:
     if len(results) >= ENOUGH_TO_SAVE:
         RESULTS.mkdir(exist_ok=True)
         report = {"prompt": options.prompt, "passed": passed, "total": len(results), "results": results}
-        path = RESULTS / f"{options.prompt}.json"
+        name = f"{options.prompt}-{options.model}" if options.model else options.prompt
+        path = RESULTS / f"{name.replace('/', '-')}.json"
         path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
