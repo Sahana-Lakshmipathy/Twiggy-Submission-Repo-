@@ -1,4 +1,4 @@
-"""State storage. One JSON document per key, written only if its version is unchanged.
+"""Storage for the OAuth sign-in. One JSON document per key, written only if its version is unchanged.
 
 DynamoDB when TABLE_NAME is set (Lambda), otherwise in memory (local runs and tests).
 """
@@ -30,6 +30,7 @@ class DynamoStore:
 
     def __init__(self, table_name):
         import boto3
+
         self._table = boto3.resource("dynamodb").Table(table_name)
 
     def get(self, key):
@@ -41,8 +42,11 @@ class DynamoStore:
 
     def put(self, key, doc, version, expires) -> bool:
         item = {"pk": key, "doc": json.dumps(doc), "version": version + 1, "expires": int(expires)}
-        condition = ({"ConditionExpression": "version = :v", "ExpressionAttributeValues": {":v": version}}
-                     if version else {"ConditionExpression": "attribute_not_exists(pk)"})
+        condition = (
+            {"ConditionExpression": "version = :v", "ExpressionAttributeValues": {":v": version}}
+            if version
+            else {"ConditionExpression": "attribute_not_exists(pk)"}
+        )
         try:
             self._table.put_item(Item=item, **condition)
             return True
