@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import dishes from "../../../data/dishes.json";
 import { expect, test } from "vitest";
 import welcomeCredits from "../../src/assets/welcome/credits.json";
@@ -13,6 +14,14 @@ test("every dish in the dataset has a photo, and sizes share it", () => {
 test("every cuisine has photos for any restaurant", () => {
   for (const cuisine of CUISINES) {
     for (const id of ["R001", "R002", "R003", "R120"]) expect(cuisinePhoto(cuisine, id), cuisine).toBeTruthy();
+  }
+});
+
+test("every dish photo is a 1200 by 900 WebP", () => {
+  for (const file of Object.keys(import.meta.glob("../../src/assets/food/*.webp"))) {
+    const bytes = readFileSync(new URL(file, import.meta.url));
+    expect(bytes.toString("latin1", 8, 15), file).toBe("WEBPVP8");
+    expect([bytes.readUInt16LE(26), bytes.readUInt16LE(28)], file).toEqual([1200, 900]);
   }
 });
 
