@@ -42,6 +42,7 @@ at a time as you scroll.
 | `src/cart.tsx` | dish and quantity | sends one cart change at a time | `useCart()` |
 | `src/genie.tsx` | what the user says | keeps the conversation, shows the reply as it streams in | `useGenie()` |
 | `src/serverEvents.ts` | a response | reads server-sent events | one event at a time |
+| `src/useSpeech.ts` | the microphone | turns speech into text with the browser's own recognition | `useSpeech()` |
 | `src/useLoad.ts` | a key and a loader | loads when the key changes, drops late answers | data, error, loading, reload |
 | `src/usePages.ts` | a key and a page loader | adds the next page to the list, drops pages of an old search | data, hasMore, loadMore |
 | `src/search.ts` | the page's URL | reads and changes the search, and turns it into the backend's filters | `useSearch()` |
@@ -72,6 +73,14 @@ server-sent events, described in the backend's `app/genie/README.md`. The chat s
 its filters and outcome), then the text as it is written, then the dishes as cards with an Add button. Names and prices on a card come from the database, never from the
 model. Only the latest nine messages are sent. The model picker beside the send button makes one model answer alone; on Auto a
 busy one hands over to the next. It is hidden when the backend has fewer than two models.
+
+## Voice input
+
+`MicButton.tsx` with `src/useSpeech.ts` adds a mic to the Browse search and to Genie. A spoken search runs when the speaker
+pauses. For Genie the words only fill the message box, so they can be corrected before sending. It uses the browser's own
+speech recognition (Chrome, Edge and Safari), set to Indian English, so it needs no key or backend. The browser may send the
+audio to its maker's servers to recognise it. Browsers without it, such as Firefox, don't show the mic. Browsers only allow
+the microphone on `https` pages and on `localhost`.
 
 ## Food photos
 
