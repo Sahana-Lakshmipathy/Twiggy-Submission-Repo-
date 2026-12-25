@@ -135,11 +135,13 @@ export interface CartProblem {
   message: string;
 }
 
-/** One lookup Genie made: which tool, what it asked for, and the text that came back. */
+/** One lookup Genie made: which tool, what it asked for, and the outcome in a few words. */
 export interface ToolCall {
   name: string;
+  /** What the tool does, such as "Searching dishes". */
+  label: string;
   arguments: Record<string, unknown>;
-  result: string;
+  summary: string;
 }
 
 export interface ChatMessage {

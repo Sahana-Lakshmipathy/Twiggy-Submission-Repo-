@@ -57,17 +57,23 @@ test("tool calls show while Genie works and stay with the reply", async () => {
   fakeBackend({ "POST /api/chat": () => new Response(readable) });
   openApp("/genie");
   await user.keyboard("Dosa{Enter}");
-  const call = { name: "search_dishes", arguments: { names: ["Dosa", "Idli"], max_price: 300 }, result: "[D1] Dosa" };
+  const call = {
+    name: "search_dishes",
+    label: "Searching dishes",
+    arguments: { names: ["Dosa", "Idli"], max_price: 300 },
+    summary: "6 dishes found",
+  };
   void send("tool", call);
   const tools = within(await log().findByRole("list", { name: "Tools used" }));
+  tools.getByText("Completed");
   tools.getByText("search_dishes");
-  tools.getByText("names: Dosa, Idli · max_price: 300");
+  tools.getByText("names: Dosa, Idli · max_price: ₹300");
   void send("done", { reply: "Here you go", dishes: [], tool_calls: [call] });
   await log().findByText("Here you go");
   log().getByRole("list", { name: "Tools used" }); // one list, not the live one as well
-  const result = log().getByText("[D1] Dosa");
+  const result = log().getByText("6 dishes found");
   expect(result.closest("details")!.open).toBe(false);
-  await user.click(log().getByText("search_dishes"));
+  await user.click(log().getByText("Searching dishes"));
   expect(result.closest("details")!.open).toBe(true);
 });
 
