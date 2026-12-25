@@ -1,0 +1,11 @@
+{
+  // How AWS Amplify builds and serves the web app. The name must be the app's name in Amplify.
+  "name": "twiggy",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx vite build", // without the type check, whose tests read files outside this folder
+    "output_directory": "dist"
+  },
+  // Pages such as /genie exist only in the browser, so refreshing one must load the app.
+  "spa_fallback": "/index.html"
+}

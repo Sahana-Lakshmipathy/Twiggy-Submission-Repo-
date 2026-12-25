@@ -14,6 +14,18 @@ npm run dev
 Open `http://localhost:3000`. To use another backend, copy `.env.example` to `.env.local` and set `VITE_API_URL`.
 The backend must list the web app's address in `TWIGGY_CORS_ORIGINS`.
 
+## Deploy
+
+`amplify.jsonc` holds the settings for [AWS Amplify](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-your-app-app.html),
+which builds each push to `main`.
+
+1. In the Amplify console choose Deploy from GitHub, this repository, branch `main`.
+2. Set the app name to `twiggy`, the root directory to `frontend`, and the environment variable `VITE_API_URL` to the
+   backend's `ApiUrl`, without the slash at the end.
+3. Allow the new address in the [backend](../backend/deploy/README.md#link-the-web-app).
+
+`VITE_API_URL` is read during the build, so deploy again after changing it.
+
 ## Screens
 
 | Path | What it does |

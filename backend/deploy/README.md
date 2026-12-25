@@ -26,6 +26,17 @@ most requests make several trips to it. It prints `ApiUrl` at the end: build the
 
 Don't run `sam build`. It would pack this whole folder, `.env` included.
 
+## Link the web app
+
+Browsers may call the API only from `FrontendUrl`, `http://localhost:3000` at first. Once the web app has an address:
+
+```bash
+sam deploy --template-file deploy/template.yaml --parameter-overrides FrontendUrl=https://your-app.amplify.app EvalTokensEnabled=true
+```
+
+Settings you leave out, such as the database URL and keys, keep their values. Leave out `EvalTokensEnabled` if nobody needs
+test tokens.
+
 ## What differs from a local run
 
 - **Tracking streams end after 60 seconds** (`TWIGGY_TRACKING_SECONDS`) and the web app connects again. Lambda bills a
