@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Twiggy Commerce API on Lambda, with streaming replies
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Description: Postgres connection string. On Neon use the pooled one, with -pooler in the host name.
+  FrontendUrl:
+    Type: String
+    Default: http://localhost:3000
+    Description: Address of the web app, the only one browsers may call the API from. No slash at the end.
+  GroqApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  OpenAiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  EvalTokensEnabled:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Lets anyone get a test user from /api/eval/token
+
+Resources:
+  Api:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/lambda.zip
+      Runtime: python3.14
+      Architectures: [x86_64]
+      Handler: run.sh
+      MemorySize: 1024 # also sets the share of a processor, which cold starts and password checks need
+      Timeout: 120
+      Layers:
+        # AWS's web adapter. Lambda can't stream from Python by itself.
+        - !Sub arn:aws:lambda:${AWS::Region}:753240598075:layer:LambdaAdapterLayerX86:30
+      FunctionUrlConfig:
+        AuthType: NONE # the app checks its own tokens
+        InvokeMode: RESPONSE_STREAM
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/bootstrap
+          AWS_LWA_INVOKE_MODE: response_stream
+          AWS_LWA_PORT: "8080"
+          AWS_LWA_READINESS_CHECK_PATH: /health
+          DATABASE_URL: !Ref DatabaseUrl
+          GROQ_API_KEY: !Ref GroqApiKey
+          GEMINI_API_KEY: !Ref GeminiApiKey
+          OPENAI_API_KEY: !Ref OpenAiApiKey
+          TWIGGY_CORS_ORIGINS: !Sub '["${FrontendUrl}"]'
+          TWIGGY_EVAL_TOKENS_ENABLED: !Ref EvalTokensEnabled
+          TWIGGY_TRACKING_SECONDS: "60" # a stream is billed until it ends, even if the page was closed
+
+Outputs:
+  ApiUrl:
+    Description: Set this as VITE_API_URL when building the web app, without the slash at the end
+    Value: !GetAtt ApiUrl.FunctionUrl
