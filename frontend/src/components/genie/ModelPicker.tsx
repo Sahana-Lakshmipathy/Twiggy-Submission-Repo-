@@ -4,7 +4,7 @@ import { modelName } from "../../format";
 import { useGenie } from "../../genie";
 import { useLoad } from "../../useLoad";
 
-/** Chooses which AI model answers next. Left on Automatic, a busy model hands over to another. */
+/** Chooses which AI model answers next. Left on Auto, a busy model hands over to another. */
 export function ModelPicker() {
   const { model, setModel } = useGenie();
   const { data: models = [] } = useLoad("models", api.chatModels);
@@ -19,7 +19,7 @@ export function ModelPicker() {
       >
         {["", ...models].map((name) => (
           <option key={name} value={name}>
-            {name ? modelName(name) : "Automatic"}
+            {name ? modelName(name) : "Auto"}
           </option>
         ))}
       </select>

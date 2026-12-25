@@ -170,7 +170,7 @@ test("a chosen model is asked for, stays chosen in a new chat, and signs its rep
   expect(asked()).toBe("gpt-6-luna");
   await user.click(screen.getByRole("button", { name: "New chat" }));
   expect((picker as HTMLSelectElement).value).toBe("gpt-6-luna");
-  await user.selectOptions(picker, "Automatic");
+  await user.selectOptions(picker, "Auto");
   await user.type(screen.getByLabelText("Message Genie"), "Hello{Enter}");
   await log().findByText("Answered by GPT-6 Luna");
   expect(asked()).toBeUndefined();
