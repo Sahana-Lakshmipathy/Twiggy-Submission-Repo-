@@ -51,6 +51,59 @@ def test_dish_search_by_words(shopper):
     assert user.call("GET", "/api/dishes", params={"q": "'; DROP TABLE dishes; --"}) == []
 
 
+def names(user, path, search, **params):
+    found = user.call("GET", f"/api/{path}", params={"q": search, "limit": 50, **params})
+    return [(match.get("restaurant_name", match["name"]), match.get("cuisine"), match["name"]) for match in found]
+
+
+@pytest.mark.parametrize("search", ["chinese", "Chinese food near me.", "chineese"])
+def test_search_finds_a_cuisine(shopper, search):
+    user = shopper()
+    chinese = {r["name"] for r in RESTAURANTS.values() if r["cuisine"] == "Chinese"}
+    restaurants, dishes = names(user, "restaurants", search), names(user, "dishes", search)
+    assert restaurants and all(cuisine == "Chinese" for _, cuisine, _ in restaurants)
+    assert dishes and all(restaurant in chinese for restaurant, *_ in dishes)
+
+
+def test_search_finds_a_restaurant_and_its_dishes(shopper):
+    user = shopper()
+    restaurant = RESTAURANTS[pick()["restaurant_id"]]["name"]
+    assert restaurant in [name for *_, name in names(user, "restaurants", restaurant)]
+    assert restaurant in {name for name, *_ in names(user, "dishes", restaurant)}
+
+
+def test_search_finds_restaurants_that_serve_a_dish(shopper):
+    user = shopper()
+    serving = {restaurant for restaurant, *_ in names(user, "dishes", "gulab jamun")}
+    assert serving == {name for *_, name in names(user, "restaurants", "gulab jamun")}
+
+
+def test_a_dish_name_wins_over_a_restaurant_name(shopper):
+    """There are restaurants called Dosa Express that sell other things."""
+    assert all("Dosa" in dish for *_, dish in names(shopper(), "dishes", "dosa"))
+
+
+def test_search_mixes_a_dish_and_a_restaurant(shopper):
+    dish = pick(where=lambda d: "Dosa" in d["name"])
+    restaurant = RESTAURANTS[dish["restaurant_id"]]["name"]
+    found = names(shopper(), "dishes", f"dosas from {restaurant}")
+    assert found and all("Dosa" in name and restaurant in place for place, _, name in found)
+
+
+@pytest.mark.parametrize(
+    ("typed", "meant"), [("dosas", "dosa"), ("doses", "dosa"), ("biriyani", "biryani"), ("panner", "paneer")]
+)
+def test_misspelt_words_are_understood(shopper, typed, meant):
+    user = shopper(city="Mumbai")
+    assert names(user, "dishes", typed) == names(user, "dishes", meant) != []
+
+
+@pytest.mark.parametrize("search", ["pizza", "burger", "cake", "vegan"])
+def test_food_nobody_sells_is_not_swapped_for_something_else(shopper, search):
+    user = shopper()
+    assert names(user, "dishes", search) == names(user, "restaurants", search) == []
+
+
 def test_one_restaurant_by_spice_and_speed(shopper):
     params = {"restaurant_id": "R001", "max_spice": 2, "min_rating": 3.5, "veg": True, "sort": "eta"}
     found = shopper().call("GET", "/api/dishes", params=params)

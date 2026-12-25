@@ -13,6 +13,11 @@ many results, so a client can load the list page by page.
 
 ## Business logic
 
+- `q` finds dishes, restaurants and cuisines (`words.py`). Dish search looks for a dish called that, then for a restaurant
+  or cuisine called that, then for a mix such as "dosa from Royal Point". Restaurant search lists those with that name or
+  cuisine and those that serve it.
+- Words such as "food" and "near me" are ignored, plurals are understood, and a misspelt word becomes the closest one in
+  the catalogue ("biriyani", "chineese").
 - Search covers the user's city, within 20 km of their address.
 - A restaurant is listed only when it has a dish that fits the user's diet, allergens and filters. Its ETA is that of
   its fastest such dish.
