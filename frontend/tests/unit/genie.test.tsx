@@ -48,6 +48,29 @@ test("the reply shows each step and appears as it is written", async () => {
   expect(log().queryByText("Masala Dosa is")).toBeNull();
 });
 
+test("tool calls show while Genie works and stay with the reply", async () => {
+  const user = userEvent.setup();
+  const { readable, writable } = new TransformStream<Uint8Array>();
+  const writer = writable.getWriter();
+  const send = (name: string, data: object) =>
+    writer.write(new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`));
+  fakeBackend({ "POST /api/chat": () => new Response(readable) });
+  openApp("/genie");
+  await user.keyboard("Dosa{Enter}");
+  const call = { name: "search_dishes", arguments: { names: ["Dosa", "Idli"], max_price: 300 }, result: "[D1] Dosa" };
+  void send("tool", call);
+  const tools = within(await log().findByRole("list", { name: "Tools used" }));
+  tools.getByText("search_dishes");
+  tools.getByText("names: Dosa, Idli · max_price: 300");
+  void send("done", { reply: "Here you go", dishes: [], tool_calls: [call] });
+  await log().findByText("Here you go");
+  log().getByRole("list", { name: "Tools used" }); // one list, not the live one as well
+  const result = log().getByText("[D1] Dosa");
+  expect(result.closest("details")!.open).toBe(false);
+  await user.click(log().getByText("search_dishes"));
+  expect(result.closest("details")!.open).toBe(true);
+});
+
 test.each([
   [
     "is busy",
