@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 from app.config import get_settings
 from app.errors import AppError
-from app.genie.grounding import invented_amounts
+from app.genie.grounding import invented_amounts, says_added
 from app.genie.llm import Model, ModelUnavailable, get_models
 from app.genie.prompt import system_prompt
 from app.genie.schemas import ChatMessage
@@ -37,7 +37,8 @@ def choose_models(name: str | None) -> list[Model]:
 def answer(models: list[Model], profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
     """Events for one reply: `status` for each step, `tool` for each lookup, `text`, then `done` or `error`.
 
-    When a model is busy the next one starts the reply over. That is safe because the tools only read.
+    When a model is busy the next one starts the reply over. That is safe because the cart is only filled once a reply
+    is complete.
     """
     for model in models:
         if model.is_resting:
@@ -47,6 +48,9 @@ def answer(models: list[Model], profile: Profile, conversation: list[ChatMessage
             return
         except ModelUnavailable:
             yield "status", {"text": "Thinking a little longer"}
+        except AppError as error:  # the cart refused what the reply promised, and all of it
+            yield "error", {"code": error.code, "message": f"Nothing was added to your cart. {error.message}."}
+            return
     problem = "Genie has a lot of questions right now. Try again in a minute."
     if len(models) < len(get_models()):
         problem = "This model can't answer right now. Pick another one, or Auto."
@@ -57,9 +61,13 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
     version = get_settings().genie_prompt
     toolbox = Toolbox(profile)
     messages = [{"role": "system", "content": system_prompt(version, profile)}]
-    messages += [message.model_dump() for message in conversation]
     evidence = [f"{profile.budget} {LARGE_ORDER_TOTAL}", *(message.content for message in conversation)]
+    if shown := [id_ for message in conversation for id_ in message.dish_ids]:
+        evidence.append(toolbox.recall(shown))
+        messages.append({"role": "system", "content": f"Dishes you suggested earlier:\n{evidence[-1]}"})
+    messages += [message.model_dump(include={"role", "content"}) for message in conversation]
     tool_calls = []
+    reminded = False
 
     for round_number in range(MAX_TOOL_ROUNDS + 1):
         may_look_up = round_number < MAX_TOOL_ROUNDS
@@ -73,6 +81,12 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
         if not calls:
             prices = [dish.price for dish in toolbox.found.values()]
             invented = invented_amounts(message["content"], "\n".join(evidence), prices)
+            if not invented and says_added(message["content"]) and not toolbox.to_add and not reminded:
+                reminded = True  # once, because it may be talking about an earlier message
+                yield "status", {"text": "Checking your cart"}
+                reminder = "You added nothing here. Call add_to_cart if the user asked for it, or don't say so."
+                messages.append({"role": "system", "content": reminder})
+                continue
             if not invented:
                 break
             log.warning("%s made up a price", model.name)
@@ -93,6 +107,7 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
     else:
         raise ModelUnavailable(f"{model.name} did not reach an answer it could back up")
 
+    toolbox.fill_cart()
     marked = [toolbox.found[id_] for id_ in marks.ids if id_ in toolbox.found]
     named = [dish for dish in toolbox.found.values() if dish.name in marks.text]
     dishes = (marked or named)[:MAX_CARDS]  # smaller models sometimes forget the ids
@@ -117,7 +132,7 @@ def _readable(arguments: str) -> dict:
         return {}
     if not isinstance(asked, dict):
         return {}
-    return {key: value for key, value in asked.items() if value not in (None, False, [])}
+    return {key: value for key, value in asked.items() if key != "dish_id" and value not in (None, False, [])}
 
 
 def _visible(stream, marks: DishMarks):
