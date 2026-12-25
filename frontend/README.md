@@ -77,9 +77,10 @@ busy one hands over to the next. It is hidden when the backend has fewer than tw
 ## Voice input
 
 `MicButton.tsx` with `src/useSpeech.ts` adds a mic to the Browse search and to Genie. `src/recorder.ts` records until the
-speaker pauses, and `POST /api/transcribe` turns the recording into text with Whisper. A spoken search then runs. For Genie
-the words only fill the message box, so they can be corrected before sending. A recording without a voice in it is never
-sent. Browsers only allow the microphone on `https` pages and on `localhost`; elsewhere the mic is hidden.
+speaker pauses, and `POST /api/transcribe` turns the recording into text with Whisper. The search then
+runs, or the message goes to Genie. While Genie is still answering, it waits in the message box instead. A recording
+without a voice in it is never sent. Browsers only allow the microphone on `https` pages and on `localhost`; elsewhere the
+mic is hidden.
 
 ## Food photos
 

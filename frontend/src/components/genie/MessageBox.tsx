@@ -12,10 +12,11 @@ export function MessageBox() {
   const { say, waiting } = useGenie();
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  // Spoken words are added after the typed ones and not sent, so a misheard one can be fixed first.
+  // A spoken message is sent by itself. While Genie is still answering it waits in the box.
   const speech = useSpeech((words) => {
-    setDraft((typed) => `${typed} ${words}`.trim().slice(0, MAX_LENGTH));
-    focusUnlessPhone(input.current); // so Enter sends it
+    const message = `${draft} ${words}`.trim().slice(0, MAX_LENGTH);
+    if (waiting) setDraft(message);
+    else send(message);
   });
   useEffect(() => focusUnlessPhone(input.current), []);
 
@@ -23,7 +24,11 @@ export function MessageBox() {
     event.preventDefault();
     if (waiting) return;
     speech.cancel();
-    say(draft);
+    send(draft);
+  }
+
+  function send(message: string) {
+    say(message);
     setDraft("");
   }
 

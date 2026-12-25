@@ -66,9 +66,9 @@ test("a spoken search runs once the speaker pauses", async () => {
   expect(stopTrack).toHaveBeenCalled();
 });
 
-test("speech is added to Genie's message box but not sent", async () => {
+test("speech is sent to Genie by itself, after anything typed", async () => {
   const user = setup();
-  const { count } = fakeBackend({
+  const { calls } = fakeBackend({
     [TRANSCRIBE]: () => json({ text: "two dosas under 300." }),
     "POST /api/chat": () => reply("Here you go"),
   });
@@ -78,10 +78,27 @@ test("speech is added to Genie's message box but not sent", async () => {
   await user.click(await mic("Speak your message"));
   await speak();
   await user.click(await mic("Speak your message")); // pressing again finishes without a pause
-  await waitFor(() => expect(box.value).toBe("Find me two dosas under 300."));
-  expect(count("POST /api/chat")).toBe(0);
-  await user.keyboard("{Enter}");
   await within(screen.getByRole("log")).findByText("Here you go");
+  expect(calls.filter((call) => call.route === "POST /api/chat").map((call) => call.body)).toEqual([
+    { messages: [{ role: "user", content: "Find me two dosas under 300." }] },
+  ]);
+  expect(box.value).toBe("");
+});
+
+test("speech waits in the box while Genie is still answering", async () => {
+  const user = setup();
+  const { count } = fakeBackend({
+    [TRANSCRIBE]: () => json({ text: "And a vada." }),
+    "POST /api/chat": () => new Promise<Response>(() => {}),
+  });
+  openApp("/genie");
+  const box = await screen.findByLabelText<HTMLInputElement>("Message Genie");
+  await user.type(box, "One dosa{Enter}");
+  await user.click(await mic("Speak your message"));
+  await speak();
+  await wait(2000);
+  await waitFor(() => expect(box.value).toBe("And a vada."));
+  expect(count("POST /api/chat")).toBe(1);
 });
 
 test("typing a search takes over from speaking", async () => {
