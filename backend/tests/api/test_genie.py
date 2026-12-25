@@ -170,8 +170,8 @@ def test_each_outcome_has_a_short_summary(tool, arguments, summary):
     assert box.summary == summary
 
 
-@pytest.mark.parametrize("arguments", ["", "{broken", "[1]"])
-def test_unreadable_arguments_are_shown_as_none(arguments):
+@pytest.mark.parametrize("arguments", ["", "{broken", "[1]", '{"veg": false, "names": [], "cuisine": null}'])
+def test_unreadable_and_unused_arguments_are_not_shown(arguments):
     assert agent._readable(arguments) == {}
 
 

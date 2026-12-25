@@ -110,12 +110,14 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
 
 
 def _readable(arguments: str) -> dict:
-    """What the model asked a tool for, without the fields it left empty."""
+    """What the model asked a tool for, without the fields it left empty or off."""
     try:
         asked = json.loads(arguments or "{}")
     except ValueError:
         return {}
-    return {key: value for key, value in asked.items() if value is not None} if isinstance(asked, dict) else {}
+    if not isinstance(asked, dict):
+        return {}
+    return {key: value for key, value in asked.items() if value not in (None, False, [])}
 
 
 def _visible(stream, marks: DishMarks):
