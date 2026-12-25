@@ -9,13 +9,16 @@ Needs Python 3.14 and a Postgres database. Run every command from this `backend/
 
 ```bash
 python -m venv ../.venv
-../.venv/Scripts/python -m pip install -r requirements.txt
+../.venv/Scripts/python -m pip install -r requirements-dev.txt
 cp .env.example .env    # then set DATABASE_URL, and GROQ_API_KEY for the chat
 ../.venv/Scripts/python -m app.seed
 ../.venv/Scripts/python -m uvicorn app.main:app --reload --port 8001
 ```
 
 The seed creates a schema called `twiggy` and touches nothing outside it. API docs are at `http://localhost:8001/docs`.
+
+`requirements.txt` is what the app needs to run, and `requirements-dev.txt` adds the tests. To put it on AWS Lambda, see
+[deploy](deploy/README.md).
 
 ## Get a test token
 
@@ -58,5 +61,6 @@ database and drops it at the end. No test calls a real model; `python -m evals.r
 
 ## Known limits
 
-- Rate limits are per process and per client address. Behind a proxy, run uvicorn with `--proxy-headers`.
-- Tables are created by the seed script. There are no migrations yet.
+- Rate limits are per client address, counted in the `rate_limits` table. Behind a proxy other than Lambda's, run uvicorn
+  with `--proxy-headers`.
+- Tables are created by the seed script, so run it again after an update. There are no migrations yet.
