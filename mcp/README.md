@@ -100,7 +100,7 @@ To go back, upload the previous zip. Its accounts and carts are still in the Dyn
 For a first deployment also create:
 
 - a DynamoDB table with partition key `pk` (String) and TTL on the attribute `expires`
-- a Lambda on Python 3.13, x86_64, handler `lambda_function.lambda_handler`, 1024 MB, timeout 29 s, whose role may
+- a Lambda on Python 3.12, x86_64, handler `lambda_function.lambda_handler`, 1024 MB, timeout 29 s, whose role may
   `dynamodb:GetItem` and `dynamodb:PutItem` on that table
 - an API Gateway HTTP API, `$default` stage, with one route `ANY /{proxy+}` to the Lambda and no authorizer
 
