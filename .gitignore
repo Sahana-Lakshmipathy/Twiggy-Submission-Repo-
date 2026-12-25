@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
+backend/deploy/build/
 *.pyc
 mcp/tests/recordings/tmp/
 PROGRESS.md
