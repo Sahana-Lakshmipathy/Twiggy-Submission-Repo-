@@ -21,17 +21,24 @@ Event = tuple[str, dict]
 log = logging.getLogger(__name__)
 
 
-def ensure_connected() -> None:
-    if not get_models():
+def choose_models(name: str | None) -> list[Model]:
+    """The models that may answer: all of them in order, or only the one asked for."""
+    models = get_models()
+    if not models:
         raise AppError(503, "genie_offline", "Genie isn't connected to an AI model yet. Search and filters still work.")
+    if name is None:
+        return models
+    if chosen := [model for model in models if model.name == name]:
+        return chosen
+    raise AppError(422, "unknown_model", "Genie doesn't have that model. Pick another one.")
 
 
-def answer(profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
+def answer(models: list[Model], profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
     """Events for one reply: `status` for each step, `text` as it is written, then `done`, or `error`.
 
     When a model is busy the next one starts the reply over. That is safe because the tools only read.
     """
-    for model in get_models():
+    for model in models:
         if model.is_resting:
             continue
         try:
@@ -39,7 +46,10 @@ def answer(profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]
             return
         except ModelUnavailable:
             yield "status", {"text": "Thinking a little longer"}
-    yield "error", {"code": "genie_busy", "message": "Genie has a lot of questions right now. Try again in a minute."}
+    problem = "Genie has a lot of questions right now. Try again in a minute."
+    if len(models) < len(get_models()):
+        problem = "This model can't answer right now. Pick another one, or Automatic."
+    yield "error", {"code": "genie_busy", "message": problem}
 
 
 def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
