@@ -13,12 +13,15 @@ POST /api/chat
 {"messages": [{"role": "user", "content": "Something spicy under 300"}]}
 ```
 
+Add `"model": "gpt-6-luna"` to have only that model answer, with no other stepping in. `GET /api/chat/models` lists the
+names. An unknown one answers 422 `unknown_model`.
+
 | Event | Data |
 | --- | --- |
 | `status` | `{"text": "Searching dishes"}`, one per step. Text sent before it is not the answer |
 | `text` | `{"text": "Pav "}`, the reply as it is written |
 | `done` | `{"reply", "dishes", "model", "prompt"}`; `dishes` have the fields of `GET /api/dishes` |
-| `error` | `{"code": "genie_busy", "message"}` when every model is at its limit |
+| `error` | `{"code": "genie_busy", "message"}` when every model that may answer is at its limit or fails |
 
 Without a model configured the route answers 503 `genie_offline`.
 

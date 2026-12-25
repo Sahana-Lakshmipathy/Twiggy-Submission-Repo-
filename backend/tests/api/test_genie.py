@@ -7,7 +7,7 @@ from sqlalchemy.exc import InternalError
 
 from app.cart import service as cart
 from app.config import get_settings
-from app.genie import agent
+from app.genie import agent, router
 from app.genie.llm import ModelUnavailable
 from app.genie.prompt import PROMPTS, system_prompt
 from app.genie.tools import MAX_DISHES, Toolbox
@@ -18,10 +18,10 @@ from tests.api.conftest import DISHES, RESTAURANTS, pick
 class FakeModel:
     """Plays back a script: text, a list of (tool, arguments) calls, or a failure."""
 
-    name = "fake"
     is_resting = False
 
-    def __init__(self, *script):
+    def __init__(self, *script, name="fake"):
+        self.name = name
         self.script = list(script)
         self.seen: list[list[dict]] = []
 
@@ -43,14 +43,17 @@ class FakeModel:
 @pytest.fixture
 def genie(monkeypatch):
     def use(*models):
-        monkeypatch.setattr(agent, "get_models", lambda: list(models))
+        for module in (agent, router):
+            monkeypatch.setattr(module, "get_models", lambda: list(models))
 
     return use
 
 
-def say(user, *messages: str) -> list[tuple[str, dict]]:
+def say(user, *messages: str, model: str | None = None) -> list[tuple[str, dict]]:
     roles = ("user", "assistant")
     body = {"messages": [{"role": roles[i % 2], "content": content} for i, content in enumerate(messages)]}
+    if model:
+        body["model"] = model
     response = user.http.post("/api/chat", headers=user.headers, json=body)
     assert response.status_code == 200, response.text
     assert response.headers["content-type"].startswith("text/event-stream")
@@ -123,6 +126,17 @@ def test_a_busy_model_hands_over_to_the_next(shopper, genie):
     assert say(shopper(), "Hi")[-1][1]["code"] == "genie_busy"
 
 
+def test_a_chosen_model_answers_alone(shopper, genie):
+    user, body = shopper(), {"messages": [{"role": "user", "content": "Hi"}]}
+    genie(FakeModel("From the first", name="first"), FakeModel("From luna", ModelUnavailable(), name="luna"))
+    assert user.call("GET", "/api/chat/models") == ["first", "luna"]
+    done = say(user, "Hi", model="luna")[-1][1]
+    assert (done["reply"], done["model"]) == ("From luna", "luna")
+    problem = say(user, "Hi", model="luna")[-1][1]  # the first one doesn't step in
+    assert problem["code"] == "genie_busy" and "Pick another one" in problem["message"]
+    user.fails("POST", "/api/chat", 422, "unknown_model", json=body | {"model": "nope"})
+
+
 def test_a_model_that_keeps_calling_tools_is_made_to_answer(shopper, genie):
     rounds = [[("get_cart", {}), ("no_such_tool", {})]] * agent.MAX_TOOL_ROUNDS
     genie(FakeModel(*rounds, "Done"))
@@ -142,7 +156,9 @@ def test_a_made_up_price_is_written_again(shopper, genie):
 def test_chat_needs_a_login_a_model_and_a_sane_message(http, shopper, genie):
     body = {"messages": [{"role": "user", "content": "Hi"}]}
     assert http.post("/api/chat", json=body).status_code == 401
+    assert http.get("/api/chat/models").status_code == 401
     user = shopper()
+    assert user.call("GET", "/api/chat/models") == []
     user.fails("POST", "/api/chat", 503, "genie_offline", json=body)
     for bad in ([], [{"role": "system", "content": "x"}], [{"role": "user", "content": "x" * 2001}]):
         user.call("POST", "/api/chat", 422, json={"messages": bad})
