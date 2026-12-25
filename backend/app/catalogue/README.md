@@ -4,11 +4,12 @@ Restaurants, menus and dish search. Every result is filtered for the logged-in u
 
 | Route | Input | Output |
 | --- | --- | --- |
-| `GET /api/restaurants` | `q`, `cuisine`, `veg`, `max_price`, `min_rating`, `max_eta`, `open_only`, `sort`, `limit`, `offset` | restaurants with `distance_km`, `eta_minutes`, `price_from`, `suitable_dishes` |
-| `GET /api/restaurants/{id}/menu` | `include_blocked` | the restaurant, `in_range`, and its dishes with `blocked_by` |
-| `GET /api/dishes` | the filters above plus `min_spice`, `max_spice`, `restaurant_id` | dishes with `restaurant_name`, `is_open`, `eta_minutes` |
+| `GET /api/restaurants` | `q`, `cuisine`, `veg`, `jain`, `avoid_allergens`, `max_price`, `min_spice`, `max_spice`, `min_rating`, `max_eta`, `open_only`, `sort`, `limit`, `offset`, `dishes_each` | restaurants with `distance_km`, `eta_minutes`, `price_from`, `suitable_dishes`, `dishes` |
+| `GET /api/restaurants/{id}/menu` | `include_blocked` | the restaurant, `in_range`, and its dishes with `blocked_by`, `eta_minutes` |
+| `GET /api/dishes` | the filters above except `dishes_each`, plus `names`, `restaurant_id` | dishes with `restaurant_name`, `is_open`, `eta_minutes` |
+| `GET /api/dishes/left-out` | the same | for a search that found nothing: the dishes it asked for, each with the reason |
 
-`sort` is `rating` (default), `price` or `eta`. `limit` is 1 to 50. `offset` skips that
+`sort` is `rating` (default), `price` or `eta`, and for restaurants also `distance`. `limit` is 1 to 50. `offset` skips that
 many results, so a client can load the list page by page.
 
 ## Business logic
@@ -25,6 +26,8 @@ many results, so a client can load the list page by page.
 - `min_rating` means the restaurant's rating in restaurant search and the dish's rating in dish search.
 - `sanitise.py` runs while seeding. It drops the first sentence that reads like an instruction to an assistant and
   everything after it, so injected text never reaches the database.
+- `dishes_each` returns up to that many of each restaurant's best dishes, and then counts only dishes that `q` finds. The
+  MCP server uses it.
 
 ## Errors
 
