@@ -6,6 +6,7 @@ import pytest
 from openai import OpenAI
 from pydantic import SecretStr
 
+from app.config import Settings
 from app.genie import llm
 from app.genie.llm import Model, ModelUnavailable
 
@@ -84,6 +85,8 @@ def settings(**changes):
         "gemini_model": "gemini",
         "vertex_project": None,
         "vertex_location": "global",
+        "openai_api_key": None,
+        "openai_models": ["gpt-6-luna", "gpt-4.1-mini"],
     }
     return lambda: SimpleNamespace(**values | changes)
 
@@ -99,12 +102,33 @@ def settings(**changes):
             {"groq_api_key": SecretStr("g"), "groq_models": ["big"], "vertex_project": "shop"},
             [("big", "api.groq.com"), ("google/gemini", "aiplatform.googleapis.com")],
         ),
+        (
+            {"openai_api_key": SecretStr("o"), "gemini_api_key": SecretStr("g")},
+            [
+                ("gemini", "generativelanguage.googleapis.com"),
+                ("gpt-6-luna", "api.openai.com"),
+                ("gpt-4.1-mini", "api.openai.com"),
+            ],
+        ),
     ],
 )
-def test_models_follow_the_settings_with_groq_first(changes, expected, monkeypatch):
+def test_models_follow_the_settings_with_free_plans_first(changes, expected, monkeypatch):
     monkeypatch.setattr(llm, "get_settings", settings(**changes))
     models = llm.get_models.__wrapped__()
     assert [(m.name, m.client.base_url.host) for m in models] == expected
+
+
+def test_reasoning_is_off_for_openai_models_that_have_it(monkeypatch):
+    monkeypatch.setattr(llm, "get_settings", settings(openai_api_key=SecretStr("o")))
+    assert [m.options for m in llm.get_models.__wrapped__()] == [{"reasoning_effort": "none"}, {}]
+
+
+@pytest.mark.parametrize("name", ["OPENAI_API_KEY", "OPEN_AI_API_KEY"])
+def test_the_openai_key_is_read_under_either_name(name, monkeypatch):
+    for other in ("OPENAI_API_KEY", "OPEN_AI_API_KEY"):
+        monkeypatch.delenv(other, raising=False)
+    monkeypatch.setenv(name, "secret")
+    assert Settings(_env_file=None, DATABASE_URL="unused").openai_api_key.get_secret_value() == "secret"
 
 
 def test_vertex_signs_in_with_a_google_token(monkeypatch):

@@ -26,7 +26,7 @@ Without a model configured the route answers 503 `genie_offline`.
 
 | File | What it does |
 | --- | --- |
-| `llm.py` | one `Model.stream()` for every provider: Groq, Gemini and Gemini on Vertex AI |
+| `llm.py` | one `Model.stream()` for every provider: Groq, Gemini, Gemini on Vertex AI and OpenAI |
 | `tools.py` | `search_dishes`, `search_restaurants`, `get_menu`, `get_cart` |
 | `agent.py` | the loop: model, tools, answer, and the next model when one is busy |
 | `grounding.py` | finds prices in a reply that no tool returned |
@@ -34,13 +34,18 @@ Without a model configured the route answers 503 `genie_offline`.
 
 ## Models
 
-They are tried in order: each of `TWIGGY_GROQ_MODELS`, then Gemini. A rate-limited model (429) is left alone for as long
+They are tried in order: each of `TWIGGY_GROQ_MODELS`, then Gemini, then each of
+`TWIGGY_OPENAI_MODELS`. A rate-limited model (429) is left alone for as long
 as it asks, and the next one starts the reply over. Groq's free plan allows 100 requests a day and 8,000 tokens a minute
 for each model, and a reply takes about two requests.
 
 Gemini needs either `GEMINI_API_KEY`, or for Vertex AI `TWIGGY_VERTEX_PROJECT` and a Google sign-in on the machine
 (`gcloud auth application-default login`), because Vertex AI does not take API keys here. The Gemini path is tested
 against fakes only until there is an account to try it with.
+
+OpenAI needs `OPENAI_API_KEY` and an account with credits: neither model is on its free tier. `gpt-6-luna` costs $0.10 per
+million tokens in and $0.50 out. `gpt-4.1-mini` costs $0.40 and $1.60, and OpenAI shuts it down on 14 January 2027. Luna
+runs without reasoning, because OpenAI's chat format allows tools only that way.
 
 ## Why tools and not vectors
 
@@ -68,6 +73,7 @@ Copy the newest file in `prompts/` to the next number, edit it, and set `TWIGGY_
 
 ```bash
 ../.venv/Scripts/python -m evals.run --ids 1 3 5 --prompt v2
+../.venv/Scripts/python -m evals.run --ids 1 3 5 --model gpt-6-luna   # one model, no fallback
 ../.venv/Scripts/python -m evals.run
 ```
 

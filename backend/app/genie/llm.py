@@ -1,4 +1,4 @@
-"""One way to call every AI model. Groq and Gemini both speak OpenAI's chat format: only the address and key differ."""
+"""One way to call every AI model. They all speak OpenAI's chat format: only the address and key differ."""
 
 import logging
 import time
@@ -12,6 +12,7 @@ from openai import APIError, APIStatusError, OpenAI, RateLimitError
 
 from app.config import get_settings
 
+OPENAI_URL = "https://api.openai.com/v1"
 GROQ_URL = "https://api.groq.com/openai/v1"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 VERTEX_URL = "https://aiplatform.googleapis.com/v1/projects/{project}/locations/{location}/endpoints/openapi"
@@ -94,7 +95,7 @@ def _merge(calls: dict[int, dict], part: dict) -> None:
 
 @lru_cache
 def get_models() -> list[Model]:
-    """The configured models, first choice first. Each Groq model has a rate limit of its own."""
+    """The configured models, first choice first: free plans before OpenAI, which charges for every reply."""
     settings = get_settings()
     models = []
     if not settings.genie_enabled:
@@ -108,7 +109,15 @@ def get_models() -> list[Model]:
     elif settings.gemini_api_key:
         client = _client(GEMINI_URL, settings.gemini_api_key.get_secret_value())
         models.append(Model(settings.gemini_model, client))
+    if settings.openai_api_key:
+        client = _client(OPENAI_URL, settings.openai_api_key.get_secret_value())
+        models += [Model(name, client, _openai_options(name)) for name in settings.openai_models]
     return models
+
+
+def _openai_options(name: str) -> dict:
+    """GPT-4 models don't take a reasoning effort. Later ones only use tools in this chat format when it is off."""
+    return {} if name.startswith("gpt-4") else {"reasoning_effort": "none"}
 
 
 def _client(url: str, key) -> OpenAI:
