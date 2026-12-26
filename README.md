@@ -104,7 +104,7 @@ The MCP server gives an AI assistant ten tools to order food as you. What it add
 
 ### Connect ChatGPT
 
-OpenAI offers this [for Business, Enterprise and Edu plans](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), in the browser and not in the phone app. In a workspace, an admin may have to allow it.
+Use ChatGPT in the browser, not the phone app. It connected on the **Go** plan. [OpenAI's help page](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) lists only Business, Enterprise and Edu, so other plans may differ. In a workspace, an admin may have to allow it.
 
 1. In ChatGPT, open **Plugins**, then **Browse plugins**, then **Add custom MCP server**.
 2. Enter the name `Twiggy` and, under **Connection**, `https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp`.
