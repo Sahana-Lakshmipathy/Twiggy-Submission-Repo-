@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     openai_models: list[str] = ["gpt-6-luna", "gpt-4.1-mini"]
     groq_speech_models: list[str] = ["whisper-large-v3", "whisper-large-v3-turbo"]
     openai_speech_models: list[str] = ["gpt-transcribe"]
-    genie_prompt: str = Field("v5", pattern=r"^v\d+$", description="File name in app/genie/prompts")
+    genie_prompt: str = Field("v6", pattern=r"^v\d+$", description="File name in app/genie/prompts")
 
 
 @lru_cache
