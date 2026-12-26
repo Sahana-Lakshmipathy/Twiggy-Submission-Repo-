@@ -7,6 +7,8 @@ from sqlalchemy.exc import InternalError
 
 from app.auth.models import User
 from app.cart import service as cart
+from app.catalogue.alike import dishes_like
+from app.catalogue.service import base_name
 from app.config import get_settings
 from app.errors import AppError
 from app.genie import agent
@@ -120,14 +122,14 @@ def test_tool_calls_are_shown_without_their_data(shopper, genie):
     ("tool", "arguments", "summary"),
     [
         ("search_dishes", {}, "6 dishes found"),
-        ("search_dishes", {"names": ["Chicken Biryani"]}, "No match, 6 alternatives found"),
-        ("search_dishes", {"max_price": 1}, "No match, no alternatives found"),
+        ("search_dishes", {"names": ["Chicken Biryani"]}, "4 alternatives found"),
+        ("search_dishes", {"max_price": 1}, "No match, no other dishes found"),
         ("search_restaurants", {"name": "Martian"}, "No restaurants found"),
         ("search_restaurants", {"name": "Chaat Hub 1"}, "1 restaurant found"),
         ("search_dishes", {"max_price": "cheap"}, None),
     ],
 )
-def test_each_outcome_has_a_short_summary(tool, arguments, summary):
+def test_each_outcome_has_a_short_summary(http, tool, arguments, summary):
     box = Toolbox(Profile(diet="nonveg", allergens=[], city="Bengaluru", budget=None, lat=12.97, lng=77.59))
     box.run(tool, json.dumps(arguments))
     assert box.summary == summary
@@ -200,6 +202,34 @@ def test_an_empty_search_says_why(toolbox, user, arguments, reason):
     assert reason in result
     assert all(d.price <= arguments.get("max_price", d.price) for d in dishes)  # the alternatives obey the limits too
     assert bool(dishes) == (arguments.get("max_price") != 1)
+
+
+@pytest.mark.parametrize("arguments", [{"instead_of": "chapathi"}, {"names": ["Roti", "Naan"]}])
+def test_an_alternative_is_the_same_kind_of_food(toolbox, arguments):
+    result, dishes = toolbox(city="Chennai")("search_dishes", max_price=400, sort="price", **arguments)
+    assert "No restaurant in Chennai sells" in result and "Dishes like" in result
+    assert dishes and {base_name(d.name) for d in dishes} <= set(dishes_like("chapathi"))
+    assert len({base_name(d.name) for d in dishes}) == len(dishes)
+
+
+def test_an_alternative_obeys_the_limits_and_leaves_the_food_itself_out(toolbox):
+    call = toolbox(city="Chennai", diet="veg")
+    result, dishes = call("search_dishes", instead_of="masala dosas", max_price=250)
+    assert "No restaurant" not in result
+    assert dishes and all(d.price <= 250 and d.veg_type == "veg" and base_name(d.name) != "Masala Dosa" for d in dishes)
+
+
+def test_without_anything_alike_the_model_is_told_so(toolbox):
+    call = toolbox(city="Chennai", diet="veg", allergens=["dairy", "egg"])
+    result, dishes = call("search_dishes", instead_of="gulab jamun")
+    assert "Nothing like it is available now" in result and dishes
+    result, dishes = call("search_dishes", instead_of="sushi")
+    assert "not known here what sushi is like" in result and not dishes
+
+
+def test_a_dish_sold_only_by_closed_restaurants_says_so(toolbox):
+    result, _ = toolbox(city="Chennai")("search_dishes", names=["Aloo Paratha"])
+    assert "Aloo Paratha: sold only at restaurants that are closed now" in result
 
 
 def test_menus_are_found_by_exact_name_and_closed_ones_say_so(toolbox):

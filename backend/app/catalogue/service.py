@@ -62,17 +62,24 @@ def _dish_match(dish: Dish, eta: int) -> DishMatch:
 
 def why_left_out(db: Session, profile: Profile, filters: DishFilters) -> dict[str, str]:
     """The dishes in the user's city that were asked for by name or cuisine, each with what rules it out."""
-    query = select(Dish).join(Dish.restaurant).where(Restaurant.city == profile.city, *dishes_matching(filters.q))
+    query = (
+        select(Dish)
+        .join(Dish.restaurant)
+        .options(contains_eager(Dish.restaurant))
+        .where(Restaurant.city == profile.city, *dishes_matching(filters.q))
+    )
     if filters.names:
         query = query.where(or_(*(Dish.name.icontains(name, autoescape=True) for name in filters.names)))
     if filters.cuisine:
         query = query.where(func.lower(Restaurant.cuisine) == filters.cuisine.lower())
     reasons: dict[str, str] = {}
-    for dish in db.scalars(query.order_by(Dish.id)):
+    for dish in db.scalars(query.order_by(Restaurant.is_open.desc(), Dish.id)):
         blocked = violations(dish, profile)
         blocked += [f"contains {a}" for a in dish.allergens if a in filters.avoid_allergens]
         if filters.veg and dish.veg_type != "veg":
             blocked.append("not vegetarian")
+        if not blocked and filters.open_only and not dish.restaurant.is_open:
+            blocked.append("sold only at restaurants that are closed now")
         reason = ", ".join(dict.fromkeys(blocked)) or "does not fit the price, time, spice or other limits"
         reasons.setdefault(base_name(dish.name), reason)
     return reasons
