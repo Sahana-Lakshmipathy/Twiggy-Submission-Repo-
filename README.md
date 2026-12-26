@@ -106,7 +106,7 @@ The MCP server gives an AI assistant ten tools to order food as you. What it add
 
 OpenAI offers this [for Business, Enterprise and Edu plans](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), in the browser and not in the phone app. In a workspace, an admin may have to allow it.
 
-1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins), press **+** and choose **Add custom MCP server**.
+1. In ChatGPT, open **Plugins**, then **Browse plugins**, then **Add custom MCP server**.
 2. Enter the name `Twiggy` and, under **Connection**, `https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp`.
 3. Choose **OAuth**. Leave any client id and secret empty, because ChatGPT registers itself.
 4. Read and accept the risk warning, press **Create as a plugin**, then install the plugin.
