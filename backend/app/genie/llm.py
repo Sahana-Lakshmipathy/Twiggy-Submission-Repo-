@@ -34,6 +34,8 @@ class Model:
     client: OpenAI
     options: dict = field(default_factory=dict)
     resting_until: float = 0
+    tokens_in: int = 0  # since the start, for working out what an eval run costs
+    tokens_out: int = 0
 
     @property
     def is_resting(self) -> bool:
@@ -49,10 +51,14 @@ class Model:
                 tool_choice="auto" if use_tools else "none",
                 max_completion_tokens=MAX_REPLY_TOKENS,
                 stream=True,
+                stream_options={"include_usage": True},
                 **self.options,
             )
             text, calls = "", {}
             for chunk in chunks:
+                if chunk.usage:
+                    self.tokens_in += chunk.usage.prompt_tokens
+                    self.tokens_out += chunk.usage.completion_tokens
                 if not chunk.choices:
                     continue
                 delta = chunk.choices[0].delta

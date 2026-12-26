@@ -39,6 +39,19 @@ def test_text_arrives_in_pieces_and_is_returned_whole():
     assert message == {"role": "assistant", "content": "Hello"}
 
 
+def test_the_tokens_used_are_counted():
+    usage = {"prompt_tokens": 90, "completion_tokens": 7, "total_tokens": 97}
+    chunks = [
+        {"id": "1", "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": "Hi"}}]},
+        {"id": "1", "object": "chat.completion.chunk", "choices": [], "usage": usage},
+    ]
+    body = "".join(f"data: {json.dumps(chunk)}\n\n" for chunk in chunks) + "data: [DONE]\n\n"
+    counted = model(lambda request: httpx.Response(200, text=body, headers={"content-type": "text/event-stream"}))
+    run(counted)
+    run(counted)
+    assert (counted.tokens_in, counted.tokens_out) == (180, 14)
+
+
 def test_a_tool_call_in_pieces_is_put_together_and_keeps_extra_fields():
     signature = {"google": {"thought_signature": "abc"}}
     first = {"index": 0, "id": "c1", "function": {"name": "get_menu", "arguments": '{"a"'}, "extra_content": signature}
