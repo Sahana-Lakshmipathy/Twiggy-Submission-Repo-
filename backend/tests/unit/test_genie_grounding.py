@@ -1,6 +1,6 @@
 import pytest
 
-from app.genie.grounding import invented_amounts, says_changed, says_ordered
+from app.genie.grounding import asks_to_place, invented_amounts, says_changed, says_ordered
 
 EVIDENCE = "Dosa under 300 please\n[D0001] Masala Dosa | ₹120 | 20 min\n[D0002] Vada | ₹80 | 25 min\nBudget ₹1,500"
 
@@ -52,3 +52,16 @@ def test_a_claim_to_have_changed_the_cart_is_noticed(reply, claimed):
 )
 def test_a_claim_to_have_ordered_is_noticed(reply, claimed):
     assert says_ordered(reply) == claimed
+
+
+@pytest.mark.parametrize(
+    ("reply", "asks"),
+    [
+        ("Your cart is ₹272. Shall I place the order?", True),
+        ("Do you want me to place your order now?", True),
+        ("Your cart is now ₹240. Shall I order it?", False),
+        ("I can't place the order. Want something else?", False),
+    ],
+)
+def test_asking_to_place_the_order_is_noticed(reply, asks):
+    assert asks_to_place(reply) == asks

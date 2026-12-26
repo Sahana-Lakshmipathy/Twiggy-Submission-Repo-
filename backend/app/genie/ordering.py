@@ -101,6 +101,11 @@ class Ordering:
             self.changes, self.limits = before, limits
             raise
 
+    @property
+    def has_preview(self) -> bool:
+        """Whether this reply ends with a preview to say yes to."""
+        return self.preview is not None or self.limits is not None
+
     def _view_cart(self, db: Session, _: ViewCart) -> str:
         current = self._cart(db)
         self.summary = count(len(current.items), "dish", "dishes") if current.items else "Cart is empty"

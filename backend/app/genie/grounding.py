@@ -17,6 +17,7 @@ _SAYS_ORDERED = re.compile(
     r"|\bi('ve| have)?( just)? (placed|ordered)\b",
     re.IGNORECASE,
 )
+_ASKS_TO_PLACE = re.compile(r"\bplace (the|your|this|that|an) order\b[^.?!]*\?", re.IGNORECASE)
 _NOT_YET = re.compile(r"\b(not|nothing|never|once|until|before|after|when|if|no)\b|n't", re.IGNORECASE)
 
 
@@ -28,6 +29,10 @@ def says_changed(reply: str) -> bool:
 def says_ordered(reply: str) -> bool:
     sentences = re.split(r"[.?!\n]+", reply.replace("’", "'"))
     return any(_SAYS_ORDERED.search(sentence) and not _NOT_YET.search(sentence) for sentence in sentences)
+
+
+def asks_to_place(reply: str) -> bool:
+    return bool(_ASKS_TO_PLACE.search(reply))
 
 
 def invented_amounts(reply: str, evidence: str, prices: list[int]) -> list[int]:
