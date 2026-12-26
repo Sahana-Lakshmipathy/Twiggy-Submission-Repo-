@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.exc import InternalError
 
+from app.auth.models import User
 from app.cart import service as cart
 from app.config import get_settings
 from app.errors import AppError
@@ -23,17 +24,11 @@ def toolbox(shopper, db):
     """Factory: a toolbox for a fresh user, returning (text, dishes) for a tool call."""
 
     def make(**preferences):
-        shopper(**preferences)
-        profile = db.scalars(select(Profile).order_by(Profile.user_id)).all()
-        wanted = {"diet": "nonveg", "city": "Bengaluru", **preferences}
-        match = next(
-            p
-            for p in profile
-            if (p.diet, p.city, p.allergens) == (wanted["diet"], wanted["city"], list(wanted.get("allergens", [])))
-        )
+        name = shopper(**preferences).call("GET", "/api/profile")["username"]
+        profile = db.scalars(select(Profile).join(User).where(User.username == name)).one()
 
         def call(tool, **arguments):
-            box = Toolbox(match)
+            box = Toolbox(profile)
             return box.run(tool, json.dumps(arguments)), list(box.found.values())
 
         return call
