@@ -1,4 +1,4 @@
-"""Catches prices the model made up, and dishes it says it added but did not."""
+"""Catches prices the model made up, and things it says it did but did not."""
 
 import re
 
@@ -6,15 +6,28 @@ MAX_PLATES = 100
 
 _AMOUNT = re.compile(r"₹\s*(\d[\d,]*)")
 _NUMBER = re.compile(r"\d[\d,]*")
-_SAYS_ADDED = re.compile(
-    r"\b(i('ve| have)?|have been|has been|is|are)( just| now)? added\b|\badded\b[^.?!]*\bcart\b", re.IGNORECASE
+_CHANGED = r"(added|removed|swapped|replaced)"
+_SAYS_CHANGED = re.compile(
+    rf"\b(i('ve| have)?|have been|has been|is|are)( just| now)? {_CHANGED}\b|\b{_CHANGED}\b[^.?!]*\bcart\b",
+    re.IGNORECASE,
 )
-_SAYS_NOT = re.compile(r"(\b(not|nothing|never)|n't)\b[^.?!]*\badded\b", re.IGNORECASE)
+_SAYS_NOT = re.compile(rf"(\b(not|nothing|never)|n't)\b[^.?!]*\b{_CHANGED}\b", re.IGNORECASE)
+_SAYS_ORDERED = re.compile(
+    r"\border (is|has been|was)( now| just)? (placed|confirmed|on its way)\b|\border (placed|confirmed)\b"
+    r"|\bi('ve| have)?( just)? (placed|ordered)\b",
+    re.IGNORECASE,
+)
+_NOT_YET = re.compile(r"\b(not|nothing|never|once|until|before|after|when|if|no)\b|n't", re.IGNORECASE)
 
 
-def says_added(reply: str) -> bool:
+def says_changed(reply: str) -> bool:
     text = reply.replace("’", "'")
-    return bool(_SAYS_ADDED.search(text)) and not _SAYS_NOT.search(text)
+    return bool(_SAYS_CHANGED.search(text)) and not _SAYS_NOT.search(text)
+
+
+def says_ordered(reply: str) -> bool:
+    sentences = re.split(r"[.?!\n]+", reply.replace("’", "'"))
+    return any(_SAYS_ORDERED.search(sentence) and not _NOT_YET.search(sentence) for sentence in sentences)
 
 
 def invented_amounts(reply: str, evidence: str, prices: list[int]) -> list[int]:

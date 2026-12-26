@@ -7,15 +7,18 @@ from collections.abc import Iterator
 
 from app.config import get_settings
 from app.errors import AppError
-from app.genie.grounding import invented_amounts, says_added
+from app.genie.arguments import DEFINITIONS, TOOLS
+from app.genie.consent import Consent, consent_in
+from app.genie.grounding import invented_amounts, says_changed, says_ordered
 from app.genie.llm import Model, ModelUnavailable, get_models
+from app.genie.ordering import Settled
 from app.genie.prompt import system_prompt
 from app.genie.schemas import ChatMessage
-from app.genie.tools import DEFINITIONS, TOOLS, Toolbox
+from app.genie.tools import Toolbox
 from app.guardrails.service import LARGE_ORDER_TOTAL
 from app.profile.models import Profile
 
-MAX_TOOL_ROUNDS = 3
+MAX_TOOL_ROUNDS = 5  # a swap searches, removes, adds and previews
 MAX_CARDS = 6
 
 Event = tuple[str, dict]
@@ -37,35 +40,48 @@ def choose_models(name: str | None) -> list[Model]:
 def answer(models: list[Model], profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
     """Events for one reply: `status` for each step, `tool` for each lookup, `text`, then `done` or `error`.
 
-    When a model is busy the next one starts the reply over. That is safe because the cart is only filled once a reply
-    is complete.
+    When a model is busy the next one starts the reply over. See `ordering.py` for why nothing then happens twice.
     """
+    consent = consent_in(conversation)
+    settled: dict[str, Settled] = {}
     for model in models:
         if model.is_resting:
             continue
         try:
-            yield from _reply(model, profile, conversation)
+            yield from _reply(model, Toolbox(profile, consent, settled), conversation)
             return
         except ModelUnavailable:
             yield "status", {"text": "Thinking a little longer"}
-        except AppError as error:  # the cart refused what the reply promised, and all of it
-            yield "error", {"code": error.code, "message": f"Nothing was added to your cart. {error.message}."}
+        except AppError as error:  # the cart refused what the reply promised
+            if settled:
+                break
+            yield "error", {"code": error.code, "message": f"I couldn't finish that. {error.message}."}
             return
+    if settled:  # an order was placed or cancelled, so "try again" would be wrong
+        yield "done", _finished(Toolbox(profile, consent, settled), settled)
+        return
     problem = "Genie has a lot of questions right now. Try again in a minute."
     if len(models) < len(get_models()):
         problem = "This model can't answer right now. Pick another one, or Auto."
     yield "error", {"code": "genie_busy", "message": problem}
 
 
-def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> Iterator[Event]:
+def _reply(model: Model, toolbox: Toolbox, conversation: list[ChatMessage]) -> Iterator[Event]:
     version = get_settings().genie_prompt
-    toolbox = Toolbox(profile)
+    profile = toolbox.profile
     messages = [{"role": "system", "content": system_prompt(version, profile)}]
     evidence = [f"{profile.budget} {LARGE_ORDER_TOTAL}", *(message.content for message in conversation)]
     if shown := [id_ for message in conversation for id_ in message.dish_ids]:
         evidence.append(toolbox.recall(shown))
         messages.append({"role": "system", "content": f"Dishes you suggested earlier:\n{evidence[-1]}"})
+    evidence.append(toolbox.describe_cart())
+    messages.append({"role": "system", "content": f"The user's cart now:\n{evidence[-1]}"})
     messages += [message.model_dump(include={"role", "content"}) for message in conversation]
+    if note := _about_the_preview(toolbox.consent, conversation):
+        messages.append({"role": "system", "content": note})
+    for outcome in toolbox.settled.values():  # by a model that failed after it
+        evidence.append(toolbox.use(outcome))
+        messages.append({"role": "system", "content": f"Already done for this message: {evidence[-1]}"})
     tool_calls = []
     reminded = False
 
@@ -81,10 +97,15 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
         if not calls:
             prices = [dish.price for dish in toolbox.found.values()]
             invented = invented_amounts(message["content"], "\n".join(evidence), prices)
-            if not invented and says_added(message["content"]) and not toolbox.to_add and not reminded:
+            if says_ordered(message["content"]) and not toolbox.orders:
+                yield "status", {"text": "Checking your order"}
+                reminder = "No order was placed in this reply. Call the right tool, or reply without saying so."
+                messages.append({"role": "system", "content": reminder})
+                continue
+            if not invented and says_changed(message["content"]) and not toolbox.changes and not reminded:
                 reminded = True  # once, because it may be talking about an earlier message
                 yield "status", {"text": "Checking your cart"}
-                reminder = "You added nothing here. Call add_to_cart if the user asked for it, or don't say so."
+                reminder = "You changed nothing here. Call the cart's tools if the user asked for it, or don't say so."
                 messages.append({"role": "system", "content": reminder})
                 continue
             if not invented:
@@ -107,10 +128,12 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
     else:
         raise ModelUnavailable(f"{model.name} did not reach an answer it could back up")
 
-    toolbox.fill_cart()
+    toolbox.save()
     marked = [toolbox.found[id_] for id_ in marks.ids if id_ in toolbox.found]
     named = [dish for dish in toolbox.found.values() if dish.name in marks.text]
     dishes = (marked or named)[:MAX_CARDS]  # smaller models sometimes forget the ids
+    if toolbox.preview or toolbox.orders:
+        dishes = []  # they are listed there
     log.info("answered by %s with prompt %s after %s tool rounds", model.name, version, round_number)
     yield (
         "done",
@@ -118,10 +141,37 @@ def _reply(model: Model, profile: Profile, conversation: list[ChatMessage]) -> I
             "reply": marks.text.strip(),
             "dishes": [dish.model_dump() for dish in dishes],
             "tool_calls": tool_calls,
+            **_outcome(toolbox),
             "model": model.name,
             "prompt": version,
         },
     )
+
+
+def _about_the_preview(consent: Consent, conversation: list[ChatMessage]) -> str | None:
+    if consent.confirmation_id:
+        return "The user has just said yes to the preview. Call place_order."
+    if len(conversation) > 1 and conversation[-2].confirmation_id:
+        return "The user was shown a preview and has not clearly said yes to it, so it can't be placed now."
+    return None
+
+
+def _outcome(toolbox: Toolbox) -> dict:
+    """The preview to say yes to, and the orders to follow."""
+    return {
+        "preview": toolbox.preview and toolbox.preview.model_dump(mode="json"),
+        "orders": [order.model_dump(mode="json") for order in toolbox.orders],
+    }
+
+
+def _finished(toolbox: Toolbox, settled: dict[str, Settled]) -> dict:
+    """The reply when every model failed after the order went through."""
+    tool_calls = []
+    for name, outcome in settled.items():
+        toolbox.use(outcome)
+        tool_calls.append({"name": name, "label": TOOLS[name][1], "arguments": {}, "summary": outcome.summary})
+    reply = "Your order needs a second yes." if toolbox.preview else "That's done. Here is your order."
+    return {"reply": reply, "dishes": [], "tool_calls": tool_calls, **_outcome(toolbox)}
 
 
 def _readable(arguments: str) -> dict:
