@@ -172,6 +172,15 @@ def test_saying_it_was_ordered_without_ordering_is_corrected(shopper, genie):
     assert say(shopper(), "yes")[-1][1]["reply"] == "What would you like?"
 
 
+def test_order_it_after_a_refusal_adds_no_substitute(shopper, genie):
+    user, dish = shopper(), pick()
+    model = FakeModel([("add_to_cart", {"dish_id": dish["id"]})], "Do you want that one instead?")
+    genie(model)
+    refusal = {"content": f"I can't suggest Prawn Curry. {dish['name']} is close.", "dish_ids": [dish["id"]]}
+    say(user, "I want prawn curry", refusal, "Order it")
+    assert "Not added" in model.seen[1][-1]["content"] and cart_of(user) == {}
+
+
 def test_asking_to_place_the_order_always_comes_with_a_preview(shopper, genie):
     user, dish = shopper(), pick()
     user.add(dish)

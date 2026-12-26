@@ -124,3 +124,4 @@ first reply only. It makes real model calls and new evaluation accounts. Unlike 
 | v3 | no made-up claims, never offers to relax an allergy, totals for several people, example replies |
 | v4 | adds dishes to the cart when asked |
 | v5 | changes quantities, swaps and removes dishes, previews the order and places it after a yes |
+| v6 | after a refused dish, "order it" never adds the substitute |
