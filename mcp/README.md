@@ -16,7 +16,7 @@ Claude or ChatGPT is the cart in the web app, and each rule exists once.
 | Client | Steps |
 | --- | --- |
 | Claude on the web | Settings, Connectors, add a custom connector with the live address, click Connect, then sign in with a web app account or create one there |
-| ChatGPT on the web | Plugins, Browse plugins, Add custom MCP server, enter the live address, choose OAuth with no client id, then Create as a plugin, install it and sign in. Connected on the Go plan; [OpenAI's help page](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) lists only Business, Enterprise and Edu |
+| ChatGPT on the web | Plugins, Browse plugins, Add custom MCP server, enter the live address, choose OAuth with no client id, then Create as a plugin, install it and sign in. The option may depend on your plan ([OpenAI's help page](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)) |
 | MCP Inspector | run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the live address and add the header `Authorization: Bearer <token>` |
 | Claude Desktop | add the block below to `claude_desktop_config.json` |
 
