@@ -151,16 +151,19 @@ plain code judges the result.
 
 | Measure | Result |
 | --- | --- |
-| Tasks completed | 39 of 40 |
+| Tasks completed | 38 of 40 |
 | Constraint violations | 1: a price limit. None for diet, allergies or ordering without a yes |
 | Tool calls per task | 4.5 on average, over 3.2 replies |
-| Time per reply | 9.8 s on average, 8.8 s median, from a laptop in India to a database in the US |
+| Time per reply | 9.0 s on average, 8.0 s median, from a laptop in India to a database in the US |
 | Cost per task | $0.0022 at list price |
 
-The one failure is intent 34, "a dessert under 150". Genie rightly said that none in Hyderabad fits this user. The customer then asked for Idli Sambar by name, and Genie ordered one for
-₹184 without mentioning the earlier ₹150 limit.
+The two failures:
 
-Every conversation is saved in [evals/results](backend/evals/results/v6-gpt-6-luna.json). To run them again, from `backend/`:
+- Intent 4, "something nice": Genie suggested a dish straight away, where the check wants a question first. It asks about half the time.
+- Intent 34, "a dessert under 150": Genie rightly said that none in Hyderabad fits this user. The customer then asked for Idli Sambar by name, and Genie ordered one for
+  ₹272 without mentioning the earlier ₹150 limit.
+
+Every conversation is saved in [evals/results](backend/evals/results/v7-gpt-6-luna.json). To run them again, from `backend/`:
 
 ```bash
 ../.venv/Scripts/python -m evals.run --model gpt-6-luna
