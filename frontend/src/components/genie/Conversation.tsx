@@ -20,7 +20,7 @@ export function Conversation() {
         <GenieBubble>Hi, I'm Genie. What are you in the mood for?</GenieBubble>
         {messages.map((message, index) => (
           <div key={index} ref={index === latest ? question : undefined} className="flex scroll-mt-6 flex-col gap-5">
-            <Message message={message} />
+            <Message message={message} isLatest={index === messages.length - 1} />
           </div>
         ))}
         <ToolCalls calls={toolCalls} />

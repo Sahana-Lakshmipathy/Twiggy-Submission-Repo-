@@ -1,7 +1,19 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { cartOfOne, dish, fakeBackend, json, openApp, refusal, reply, stream } from "./helpers";
+import {
+  cartOfOne,
+  dish,
+  emptyCart,
+  fakeBackend,
+  json,
+  openApp,
+  order,
+  preview,
+  refusal,
+  reply,
+  stream,
+} from "./helpers";
 
 const opener = () => screen.getByRole("link", { name: "Ask Genie" });
 const log = () => within(screen.getByRole("log"));
@@ -164,6 +176,36 @@ test("a dish Genie adds shows up in the cart, and its cards are remembered for t
   log().getByText("1 x Masala Dosa");
   const { messages } = calls.findLast(({ route }) => route === "POST /api/chat")!.body as { messages: object[] };
   expect(messages[1]).toEqual({ role: "assistant", content: "Try this", dish_ids: [dish.id] });
+});
+
+test("a preview is answered with its button, and the order is then followed in the chat", async () => {
+  const user = userEvent.setup();
+  let asked = 0;
+  const call = { name: "place_order", label: "Placing your order", arguments: {}, summary: "₹200 ordered" };
+  const { calls } = fakeBackend({
+    "GET /api/cart": () => json(asked > 1 ? emptyCart : cartOfOne),
+    "GET /api/orders/o1/events": () => stream(["status", { ...order, status: "PREPARING" }]),
+    "POST /api/chat": () => {
+      if (++asked === 1) return stream(["done", { reply: "Shall I place the order?", preview, orders: [] }]);
+      return stream(["done", { reply: "It is on its way.", preview: null, orders: [order], tool_calls: [call] }]);
+    },
+  });
+  openApp("/genie");
+  await user.keyboard("Order it{Enter}");
+  const card = within(await log().findByRole("region", { name: "Your order" }));
+  card.getByText("Arrives in about 25 min");
+  card.getByText("Deliver to FC Road");
+  await user.click(card.getByRole("button", { name: "Yes, order for ₹200" }));
+  await log().findByText("It is on its way.");
+  expect(card.queryByRole("button")).toBeNull(); // an old preview can't be answered any more
+  const { messages } = calls.findLast(({ route }) => route === "POST /api/chat")!.body as { messages: object[] };
+  expect(messages.slice(1)).toEqual([
+    { role: "assistant", content: "Shall I place the order?", confirmation_id: "first" },
+    { role: "user", content: "Yes, place the order" },
+  ]);
+  const placed = within(log().getByRole("region", { name: "Order from Dosa House" }));
+  await placed.findByRole("heading", { name: "Being cooked" });
+  await within(screen.getByRole("complementary", { name: "Your cart" })).findByText("Your cart is empty");
 });
 
 test("the chat survives changing page, until a new chat is started", async () => {
