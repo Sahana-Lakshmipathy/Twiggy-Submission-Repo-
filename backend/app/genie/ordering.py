@@ -112,6 +112,11 @@ class Ordering:
         return self._describe(current)
 
     def _add_to_cart(self, db: Session, asked: AddToCart) -> str:
+        if not self.consent.may_add:
+            return (
+                "Not added. The user didn't say which dish. If the cart has dishes, call preview_order for those. "
+                "If it is empty, name the dish you suggested and ask if they want that one."
+            )
         dish = self.found.get(asked.dish_id)
         if dish is None:
             return f"{asked.dish_id} is not a dish you found for this user. Search for the dish first."

@@ -44,6 +44,26 @@ def test_anything_more_or_less_is_not_a_yes(answer):
     assert not is_yes(answer)
 
 
+@pytest.mark.parametrize(
+    ("answer", "offer", "suggested", "allowed"),
+    [
+        ("Order it", "I can’t suggest Prawn Curry. Want Dabeli?", ["D1"], False),
+        ("please order that", "No restaurant in Pune sells it. Dabeli is close.", ["D1"], False),
+        ("Order it", "Dal Makhani or Kadai Paneer?", ["D1", "D2"], False),
+        ("Order it", "What would you like?", [], False),
+        ("Order it", "Dal Makhani is mild.", ["D1"], True),
+        ("Order the Dabeli", "I can’t suggest Prawn Curry. Want Dabeli?", ["D1"], True),
+        ("Yes, order it", "I can’t suggest Prawn Curry. Want Dabeli?", ["D1"], True),
+        ("Yes", "I can’t suggest Prawn Curry. Want Dabeli?", ["D1"], True),
+    ],
+)
+def test_order_it_adds_only_a_dish_it_can_only_mean(answer, offer, suggested, allowed):
+    said = [("I want prawn curry", []), (offer, suggested), (answer, [])]
+    roles = ("user", "assistant", "user")
+    chat = [ChatMessage(role=r, content=c, dish_ids=ids) for r, (c, ids) in zip(roles, said, strict=True)]
+    assert consent_in(chat).may_add == allowed
+
+
 def talk(*messages: tuple[str, str | None]) -> list[ChatMessage]:
     return [
         ChatMessage(role=("user", "assistant")[i % 2], content=content, confirmation_id=id_)
