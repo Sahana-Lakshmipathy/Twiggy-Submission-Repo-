@@ -138,7 +138,7 @@ def _reply(model: Model, toolbox: Toolbox, conversation: list[ChatMessage]) -> I
     yield (
         "done",
         {
-            "reply": marks.text.strip(),
+            "reply": "\n".join(dict.fromkeys(marks.text.strip().splitlines())),  # Luna sometimes says it twice
             "dishes": [dish.model_dump() for dish in dishes],
             "tool_calls": tool_calls,
             **_outcome(toolbox),

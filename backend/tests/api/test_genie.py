@@ -56,6 +56,11 @@ def test_a_reply_streams_its_steps_text_and_real_dishes(shopper, genie):
     assert done["prompt"] == get_settings().genie_prompt
 
 
+def test_a_reply_said_twice_is_shown_once(shopper, genie):
+    genie(FakeModel("Two of what?\nTwo of what?"))
+    assert say(shopper(), "Make it two")[-1][1]["reply"] == "Two of what?"
+
+
 def test_dishes_named_without_an_id_still_get_a_card(shopper, genie):
     genie(FakeModel([("get_menu", {"restaurant": "Chaat Hub 1"})], "Try the Medu Vada (Regular)."))
     cards = say(shopper(), "Something mild")[-1][1]["dishes"]
