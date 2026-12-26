@@ -3,7 +3,7 @@
 One backend holds the data and every rule. The web app, the MCP server and Genie are three ways into it, and none of them can skip a rule or see another user's data. A person has one cart and
 one list of orders across all three.
 
-**Contents:** [Overview](#overview) · [Services and infrastructure](#services-and-infrastructure) · [Cost](#cost) · [AI models](#ai-models) ·
+**Contents:** [Overview](#overview) · [Database](#database) · [Services and infrastructure](#services-and-infrastructure) · [Cost](#cost) · [AI models](#ai-models) ·
 [Set-up](#set-up) · [Why it is built this way](#why-it-is-built-this-way) · [Ordering in the chat](#how-an-order-is-placed-in-the-chat) ·
 [Confirmation id](#why-the-confirmation-id-lives-in-code) · [Asking and acting](#when-genie-asks-and-when-it-acts) · [Guardrails](#guardrails) ·
 [An eval failure](#one-eval-failure-and-what-changed) · [Limits](#limits)
@@ -31,6 +31,48 @@ flowchart LR
 | [backend](backend/README.md) | accounts, catalogue, cart, orders, delivery simulator, Genie, speech | everything, in Postgres |
 | [mcp](mcp/README.md) | ten typed tools, and the OAuth sign-in for Claude | open sign-ins and registered clients, in DynamoDB |
 | [frontend](frontend/README.md) | browse, cart, checkout, live tracking, the chat | the login token and the open chat, in the browser |
+
+## Database
+
+The entity relationship (ER) diagram of the Postgres schema `twiggy`. **PK** is a primary key, **FK** a foreign key, **U** a unique column, **I** an index, and `?` a column that may be empty. The
+forked end of a line is the "many" side.
+
+![ER diagram of all linked tables](docs/images/er-diagram.webp)
+
+| Link | Meaning |
+| --- | --- |
+| `users` to `profiles`, `carts` | one each. A new user has a cart at once and a profile after the first save |
+| `users` to `auth_tokens`, `order_previews`, `orders` | many each |
+| `restaurants` to `dishes`, `orders` | a dish belongs to one restaurant, and so does an order |
+| `carts` to `cart_items` to `dishes` | a dish is in a cart once, with a quantity |
+| `orders` to `order_items`, `order_events` | what was ordered, and when each status was reached |
+
+- Deleting a user deletes everything that is theirs. Restaurants and dishes stay.
+- `order_items` copies the name and price, so an old order stays right when the menu changes.
+- `rate_limits` is not drawn, because it links to nothing. It counts calls per address.
+
+What each table holds is in the [backend document](backend/README.md#database).
+
+<details>
+<summary>Close-ups: users, orders, dishes, carts</summary>
+
+**Users**
+
+![Tables linked to users](docs/images/er-users.webp)
+
+**Orders**
+
+![Tables linked to orders](docs/images/er-orders.webp)
+
+**Dishes**
+
+![Tables linked to dishes](docs/images/er-dishes.webp)
+
+**Carts**
+
+![Tables linked to carts](docs/images/er-carts.webp)
+
+</details>
 
 ## Services and infrastructure
 
