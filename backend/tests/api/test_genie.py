@@ -8,58 +8,14 @@ from sqlalchemy.exc import InternalError
 from app.cart import service as cart
 from app.config import get_settings
 from app.errors import AppError
-from app.genie import agent, router
+from app.genie import agent
 from app.genie.llm import ModelUnavailable
+from app.genie.lookups import MAX_DISHES
 from app.genie.prompt import PROMPTS, system_prompt
-from app.genie.tools import MAX_DISHES, Toolbox
+from app.genie.tools import Toolbox
 from app.profile.models import Profile
 from tests.api.conftest import DISHES, RESTAURANTS, pick
-
-
-class FakeModel:
-    """Plays back a script: text, a list of (tool, arguments) calls, or a failure."""
-
-    is_resting = False
-
-    def __init__(self, *script, name="fake"):
-        self.name = name
-        self.script = list(script)
-        self.seen: list[list[dict]] = []
-
-    def stream(self, messages, tools, use_tools=True):
-        self.seen.append(list(messages))
-        turn = self.script.pop(0)
-        if isinstance(turn, Exception):
-            raise turn
-        if isinstance(turn, str):
-            yield from (turn[i : i + 4] for i in range(0, len(turn), 4))
-            return {"role": "assistant", "content": turn}
-        calls = [
-            {"id": f"c{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}
-            for i, (name, arguments) in enumerate(turn)
-        ]
-        return {"role": "assistant", "content": "", "tool_calls": calls}
-
-
-@pytest.fixture
-def genie(monkeypatch):
-    def use(*models):
-        for module in (agent, router):
-            monkeypatch.setattr(module, "get_models", lambda: list(models))
-
-    return use
-
-
-def say(user, *messages: str, model: str | None = None) -> list[tuple[str, dict]]:
-    roles = ("user", "assistant")
-    body = {"messages": [{"role": roles[i % 2], "content": content} for i, content in enumerate(messages)]}
-    if model:
-        body["model"] = model
-    response = user.http.post("/api/chat", headers=user.headers, json=body)
-    assert response.status_code == 200, response.text
-    assert response.headers["content-type"].startswith("text/event-stream")
-    blocks = [block.split("\n") for block in response.text.strip().split("\n\n")]
-    return [(name.removeprefix("event: "), json.loads(data.removeprefix("data: "))) for name, data in blocks]
+from tests.api.genie import FakeModel, cart_of, menu_of, say
 
 
 @pytest.fixture
@@ -107,12 +63,13 @@ def test_dishes_named_without_an_id_still_get_a_card(shopper, genie):
 
 
 def test_the_model_sees_the_profile_the_conversation_and_tool_results(shopper, genie):
-    model = FakeModel([("get_cart", {})], "It's empty.")
+    model = FakeModel([("view_cart", {})], "It's empty.")
     genie(model)
     say(shopper(diet="jain", allergens=["soy"], city="Pune", budget=400), "Hi", "Hello!", "What's in my cart?")
-    system, *conversation = model.seen[0]
+    system, cart_now, *conversation = model.seen[0]
     for fact in ("Pune", "jain", "soy", "₹400", "Masala Dosa", "South Indian"):
         assert fact in system["content"]
+    assert "The cart is empty" in cart_now["content"]
     assert [m["content"] for m in conversation] == ["Hi", "Hello!", "What's in my cart?"]
     assert model.seen[1][-1] == {"role": "tool", "tool_call_id": "c0", "content": "The cart is empty."}
 
@@ -120,7 +77,7 @@ def test_the_model_sees_the_profile_the_conversation_and_tool_results(shopper, g
 def test_a_busy_model_hands_over_to_the_next(shopper, genie):
     resting = FakeModel()
     resting.is_resting = True
-    genie(resting, FakeModel([("get_cart", {})], ModelUnavailable()), FakeModel("Hello!"))
+    genie(resting, FakeModel([("view_cart", {})], ModelUnavailable()), FakeModel("Hello!"))
     events = say(shopper(), "Hi")
     assert events[-1][1]["reply"] == "Hello!"
     genie(resting, FakeModel(ModelUnavailable()))
@@ -140,11 +97,16 @@ def test_a_chosen_model_answers_alone(shopper, genie):
 
 def test_tool_calls_are_shown_without_their_data(shopper, genie):
     asked = {"restaurant": "Martian", "max_price": None}
-    mistakes = [("no_such_tool", {}), ("get_cart", {"user": "me"})]  # these never ran, so they aren't shown
-    genie(FakeModel([("get_cart", {})], ModelUnavailable()), FakeModel([*mistakes, ("get_menu", asked)], "Sorry."))
+    mistakes = [("no_such_tool", {}), ("view_cart", {"user": "me"})]  # these never ran, so they aren't shown
+    genie(FakeModel([("view_cart", {})], ModelUnavailable()), FakeModel([*mistakes, ("get_menu", asked)], "Sorry."))
     events = say(shopper(), "Hi")
     cart_call, menu_call = [data for name, data in events if name == "tool"]
-    assert cart_call == {"name": "get_cart", "label": "Checking your cart", "arguments": {}, "summary": "Cart is empty"}
+    assert cart_call == {
+        "name": "view_cart",
+        "label": "Checking your cart",
+        "arguments": {},
+        "summary": "Cart is empty",
+    }
     assert menu_call == {
         "name": "get_menu",
         "label": "Reading the menu",
@@ -177,7 +139,7 @@ def test_unreadable_and_unused_arguments_are_not_shown(arguments):
 
 
 def test_a_model_that_keeps_calling_tools_is_made_to_answer(shopper, genie):
-    rounds = [[("get_cart", {}), ("no_such_tool", {})]] * agent.MAX_TOOL_ROUNDS
+    rounds = [[("view_cart", {}), ("no_such_tool", {})]] * agent.MAX_TOOL_ROUNDS
     genie(FakeModel(*rounds, "Done"))
     assert say(shopper(), "Hi")[-1][1]["reply"] == "Done"
 
@@ -262,31 +224,22 @@ def test_nearest_restaurants_come_first(toolbox):
 def test_the_cart_is_read_with_its_total(shopper, genie):
     user, dish = shopper(), pick()
     user.add(dish, 2)
-    model = FakeModel([("get_cart", {})], "Two.")
+    model = FakeModel([("view_cart", {})], "Two.")
     genie(model)
     say(user, "What's in my cart?")
     assert model.seen[1][-1]["content"].endswith(f"Total ₹{dish['price'] * 2}")
 
 
-def menu_of(dish) -> tuple[str, dict]:
-    return "get_menu", {"restaurant": RESTAURANTS[dish["restaurant_id"]]["name"]}
-
-
-def cart_of(user) -> dict[str, int]:
-    parts = user.call("GET", "/api/cart")["restaurants"]
-    return {item["dish_id"]: item["quantity"] for part in parts for item in part["items"]}
-
-
 def test_a_dish_is_added_to_the_cart(shopper, genie):
     user, dish = shopper(), pick()
     add = ("add_to_cart", {"dish_id": dish["id"], "quantity": 2})
-    model = FakeModel([menu_of(dish)], [add, add], [("get_cart", {})], "I added two.")
+    model = FakeModel([menu_of(dish)], [add, add], [("view_cart", {})], "I added two.")
     genie(model)
     name, done = say(user, "Add two of those")[-1]
     assert name == "done" and cart_of(user) == {dish["id"]: 2}  # the repeated call counts once
-    assert model.seen[2][-2]["content"].endswith(f"The cart total is now ₹{dish['price'] * 2}.")
+    assert model.seen[2][-2]["content"].endswith(f"Total ₹{dish['price'] * 2}")
     assert "Already added" in model.seen[2][-1]["content"]
-    assert model.seen[3][-2]["content"].endswith(f"Total ₹{dish['price'] * 2}")
+    assert model.seen[3][-1]["content"].endswith(f"Total ₹{dish['price'] * 2}")
     shown = {"name": "add_to_cart", "label": "Adding to your cart", "arguments": {"quantity": 2}}
     assert shown | {"summary": f"2 x {dish['name']}"} in done["tool_calls"]
 
@@ -330,13 +283,13 @@ def test_a_cart_that_refuses_at_the_end_adds_nothing_and_says_so(shopper, genie,
     user, dish = shopper(), pick()
     genie(FakeModel([menu_of(dish)], [("add_to_cart", {"dish_id": dish["id"]})], "I added it."))
 
-    def closed(dish, profile):
+    def closed(*_):
         raise AppError(409, "restaurant_closed", "Chaat Hub 1 is closed and not taking orders")
 
-    monkeypatch.setattr(cart, "ensure_orderable", closed)
+    monkeypatch.setattr(cart, "set_quantities", closed)
     name, problem = say(user, "Add it")[-1]
     assert (name, problem["code"]) == ("error", "restaurant_closed")
-    assert problem["message"].startswith("Nothing was added to your cart. Chaat Hub 1 is closed")
+    assert problem["message"].startswith("I couldn't finish that. Chaat Hub 1 is closed")
     assert cart_of(user) == {}
 
 
@@ -344,7 +297,7 @@ def test_saying_it_was_added_without_adding_it_is_corrected(shopper, genie):
     model = FakeModel("I've added it to your cart.", "Which dish would you like?")
     genie(model)
     assert say(shopper(), "Add it")[-1][1]["reply"] == "Which dish would you like?"
-    assert "Call add_to_cart" in model.seen[1][-1]["content"]
+    assert "You changed nothing" in model.seen[1][-1]["content"]
 
 
 def test_mistaken_arguments_are_explained_to_the_model(toolbox):
@@ -357,7 +310,7 @@ def test_mistaken_arguments_are_explained_to_the_model(toolbox):
 def test_tools_cannot_write_to_the_database(toolbox, monkeypatch):
     monkeypatch.setattr(cart, "load_cart", lambda db, profile: db.execute(text("DELETE FROM pg_catalog.pg_class")))
     with pytest.raises(InternalError, match="read-only transaction"):
-        toolbox()("get_cart")
+        toolbox()("view_cart")
 
 
 def test_no_restaurant_description_reaches_the_model(toolbox):

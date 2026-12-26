@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.auth.router import eval_limit, login_limit, signup_limit
 from app.config import DATA_DIR, get_settings
 from app.db import get_engine
+from app.genie import agent, router
 from app.genie.router import chat_limit
 from app.main import app
 from app.seed import seed
@@ -107,3 +108,14 @@ def signup_body() -> dict:
         "email": f"{username}@example.com",
         "password": "correct horse",
     }
+
+
+@pytest.fixture
+def genie(monkeypatch):
+    """Factory: genie(model, ...) makes the chat use these models."""
+
+    def use(*models):
+        for module in (agent, router):
+            monkeypatch.setattr(module, "get_models", lambda: list(models))
+
+    return use
