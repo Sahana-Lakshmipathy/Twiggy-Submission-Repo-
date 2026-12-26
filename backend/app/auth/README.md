@@ -21,7 +21,7 @@ Sign up, log in, log out, and the token check behind every private route.
 - Emails are checked for form and stored in lower case. They are not verified by sending a message.
 - Evaluation users have no password, so nobody can log in as them. `TWIGGY_EVAL_TOKENS_ENABLED=false` turns the
   route off.
-- Per address and minute: 10 logins, 10 signups, 120 evaluation tokens. Counts live in memory, so they are per process.
+- Per address and minute: 10 logins, 10 signups, 120 evaluation tokens. Counts are kept in Postgres, so every server shares them.
 - `CurrentProfile` in `dependencies.py` turns a token into the user's profile. Services never take a user id from a request.
 
 ## Errors
