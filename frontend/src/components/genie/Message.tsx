@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 import { modelName } from "../../format";
 import type { ChatMessage } from "../../types";
 import { DishCard } from "../DishCard";
+import { OrderCard } from "./OrderCard";
+import { PreviewCard } from "./PreviewCard";
 import { ToolCalls } from "./ToolCalls";
 
-/** One side's turn: a bubble with an icon, with what Genie looked up above it and any dishes it picked below. */
-export function Message({ message: { role, content, dishes = [], tool_calls = [], model } }: { message: ChatMessage }) {
+/** One side's turn: a bubble with an icon, with what Genie looked up above it and what it found or ordered below. */
+export function Message({ message, isLatest }: { message: ChatMessage; isLatest: boolean }) {
+  const { role, content, dishes = [], preview, orders = [], tool_calls = [], model } = message;
   if (role === "user") return <UserBubble>{content}</UserBubble>;
   return (
     <>
@@ -25,6 +28,10 @@ export function Message({ message: { role, content, dishes = [], tool_calls = []
           ))}
         </ul>
       )}
+      {preview && <PreviewCard preview={preview} isLatest={isLatest} />}
+      {orders.map((order) => (
+        <OrderCard key={order.id} order={order} />
+      ))}
     </>
   );
 }
