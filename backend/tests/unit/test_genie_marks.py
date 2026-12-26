@@ -14,6 +14,7 @@ from app.genie.agent import DishMarks
         ("Idli 【D0009】, or vada", "Idli, or vada", ["D0009"]),
         ("A note [see menu] stays", "A note [see menu] stays", []),
         ("Cut off [D01", "Cut off [D01", []),
+        ("Kung\u202fPao [D0001], 42\u00a0min, gluten\u2011based", "Kung Pao, 42 min, gluten-based", ["D0001"]),
     ],
 )
 def test_ids_are_hidden_and_collected_however_the_text_is_split(size, written, shown, ids):

@@ -213,6 +213,7 @@ class DishMarks:
     """Takes ids such as [D0123] out of streamed text and collects them, even when one arrives in pieces."""
 
     WHOLE = re.compile(r"\s*[\[(【]\s*(D\d+(?:,\s*D\d+)*)\s*[\])】]")
+    PLAIN = str.maketrans("\u00a0\u2009\u202f\u2011", "   -")  # GPT-OSS writes "75\u202fmin", which looks like "75min"
     UNFINISHED = re.compile(r"\s*(?:[\[(【][D\d,\s]*)?$")
 
     def __init__(self):
@@ -221,7 +222,7 @@ class DishMarks:
         self._held = ""
 
     def feed(self, piece: str) -> str:
-        self._held = self.WHOLE.sub(self._collect, self._held + piece)
+        self._held = self.WHOLE.sub(self._collect, self._held + piece.translate(self.PLAIN))
         safe = self.UNFINISHED.search(self._held).start()
         shown, self._held = self._held[:safe], self._held[safe:]
         self.text += shown
