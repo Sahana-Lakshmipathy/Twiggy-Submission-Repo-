@@ -1,74 +1,199 @@
-# Twiggy MCP server
+# MCP server
 
-Order food from any MCP client, such as Claude. Python, Streamable HTTP at `/mcp`, a bearer token per user. It keeps no
-accounts, carts or orders of its own: every tool calls the [backend](../backend/README.md) with the user's token. So what
-you add in Claude is in the web app's cart, and the diet, allergy and confirmation rules exist once.
+Order food from Claude or any other MCP client. Python, ten tools, Streamable HTTP, one bearer token per user.
 
-| Input | Logic | Output |
+**Live address:** `https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp`
+
+It keeps no accounts, carts or orders. Every tool calls the [backend](../backend/README.md) with the user's own token, so the cart in
+Claude is the cart in the web app, and each rule exists once.
+
+**Contents:** [Connect](#connect) · [Endpoints](#endpoints) · [Tools](#tools) · [Order flow](#order-flow) · [Errors](#errors) ·
+[Sign-in](#sign-in) · [Safety](#safety) · [Code](#code) · [Run locally](#run-locally) · [Tests](#tests) · [Deploy](#deploy) ·
+[Known limits](#known-limits)
+
+## Connect
+
+| Client | Steps |
+| --- | --- |
+| Claude on the web | Settings, Connectors, add a custom connector with the live address, click Connect, then sign in with a web app account or create one there |
+| MCP Inspector | run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the live address and add the header `Authorization: Bearer <token>` |
+| Claude Desktop | add the block below to `claude_desktop_config.json` |
+
+```json
+{"mcpServers": {"twiggy": {
+  "command": "npx",
+  "args": ["-y", "mcp-remote", "https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
+  "env": {"TWIGGY_AUTH": "Bearer <token>"}
+}}}
+```
+
+Get a test token, which is a new user with this profile:
+
+```bash
+curl -X POST https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+A token lasts 24 hours. Then sign in again; there is no refresh token.
+
+## Endpoints
+
+| Route | Token | Purpose |
 | --- | --- | --- |
-| a tool call with a bearer token | the matching backend route, as that user | the backend's answer, without the fields an assistant should not see |
+| `POST /mcp` | yes | the MCP protocol: list and call tools |
+| `GET /health` | no | `{"status": "ok"}` |
+| `POST /api/eval/token` | no | passes the profile to the backend, returns `{"token"}` |
+| `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | no | tell a client where to sign in |
+| `POST /register`, `GET /authorize`, `POST /token` | no | the OAuth steps, from the MCP SDK |
+| `GET /login`, `POST /login` | no | the sign-in page |
+
+`/mcp` without a valid token answers 401. Any method other than POST answers 405, because an open stream would hold a Lambda until it times out.
+
+## Tools
+
+The brief asks for eight. `update_cart_item` and `clear_cart` were added for "make it two" and "start over".
+
+| Tool | Changes data | Backend route |
+| --- | --- | --- |
+| [`search_restaurants`](#search_restaurants) | no | `GET /api/restaurants`, `GET /api/dishes/left-out` |
+| [`get_menu`](#get_menu) | no | `GET /api/restaurants/{id}/menu` |
+| [`add_to_cart`](#add_to_cart) | yes | `POST /api/cart/items` |
+| [`update_cart_item`](#update_cart_item) | yes | `PATCH` or `DELETE /api/cart/items/{dish_id}` |
+| [`clear_cart`](#clear_cart) | yes | `DELETE /api/cart` |
+| [`view_cart`](#view_cart) | no | `GET /api/cart` |
+| [`preview_order`](#preview_order) | saves a confirmation | `POST /api/orders/preview` |
+| [`place_order`](#place_order) | yes | `POST /api/orders` |
+| [`track_order`](#track_order) | no | `GET /api/orders`, `GET /api/orders/{id}` |
+| [`cancel_order`](#cancel_order) | yes | `POST /api/orders/{id}/cancel` |
+
+Inputs and outputs are typed, so a client sees their JSON schemas. Each tool also says whether it only reads, destroys something or can be repeated.
+
+### `search_restaurants`
+
+Finds restaurants that deliver to the user, each with up to five matching dishes.
+
+| Input | Meaning |
+| --- | --- |
+| `query` | a dish, cuisine or restaurant, such as "dosa from Royal Point" |
+| `cuisine` | one of the eight cuisines |
+| `diet` | `veg` or `jain`, on top of the profile's |
+| `exclude_allergens` | on top of the profile's |
+| `max_price` | for one dish, in rupees |
+| `min_rating` | the restaurant's, 0 to 5 |
+| `max_eta_minutes` | cooking plus travel |
+| `min_spice`, `max_spice` | 0 to 5 |
+| `include_closed` | default `false` |
+| `sort_by` | `rating` (default), `price`, `eta` or `distance` |
+| `limit` | 1 to 20, default 5 |
+
+All are optional. Returns `restaurants`, and `left_out`: when nothing was found, the dishes that were asked for and why the user can't have them.
+
+```json
+{"restaurants": [{
+  "id": "R001", "name": "Chaat Hub 1", "city": "Bengaluru", "cuisine": "South Indian", "rating": 4.7, "price_band": 2,
+  "is_open": true, "open_hours": "10:00-23:00", "distance_km": 8.7, "suitable_dishes": 2,
+  "dishes": [{"id": "D0020", "name": "Masala Dosa (Combo)", "price": 286, "veg_type": "veg", "jain_friendly": false,
+              "spice_level": 1, "allergens": [], "rating": 4.4, "eta_minutes": 39}]
+}], "left_out": {}}
+```
+
+### `get_menu`
+
+Input: `restaurant_id`, such as `R001`. Returns `restaurant`, `in_range` and every dish. `blocked_by` says why this user can't order a dish.
+
+### `add_to_cart`
+
+Input: `dish_id`, and `quantity` from 1 to 20 (default 1). Adds to what is there and returns the cart. It refuses blocked dishes, closed restaurants and those
+too far away.
+
+### `update_cart_item`
+
+Input: `dish_id`, and `quantity` from 0 to 20. Sets the quantity, or removes the dish at 0. Returns the cart.
+
+### `clear_cart`
+
+No input. Empties the cart and returns it. Placed orders stay.
+
+### `view_cart`
+
+No input. Returns `restaurants` with their items, `total`, `budget` and `over_budget`.
+
+### `preview_order`
+
+Input, both optional: `max_total`, the most the user will pay for this order, and `exclude_allergens`. Checks every rule again and returns `deliveries`, `total`,
+`address`, `second_yes_for`, `confirmation_id` and `expires_at`. Orders nothing.
+
+### `place_order`
+
+Input: `confirmation_id` from the latest preview. Places one order per restaurant, empties the cart and returns `orders`. The id works once, for 10 minutes, and only for
+the same cart. Above ₹2,000 or the budget, the first call places nothing and returns an error with a new id, to use after a second yes.
+
+### `track_order`
+
+Input: `order_id`, or nothing for the latest order. Returns `orders` with their status, ETA and status history.
+
+### `cancel_order`
+
+Input: `order_id`. Works until the kitchen starts cooking. Returns the cancelled order.
+
+## Order flow
+
+```mermaid
+flowchart LR
+    s[search_restaurants<br>or get_menu] --> a[add_to_cart] --> p[preview_order]
+    p --> y{user says yes} --> o[place_order] --> t[track_order]
+    o -- "above ₹2,000 or the budget" --> y
+```
+
+## Errors
+
+A refusal comes back as a tool error with a sentence the assistant can act on, such as "Prawn Curry is blocked: contains shellfish." If the backend can't be reached, it says to
+try again in a minute.
+
+## Sign-in
+
+1. The client registers itself and opens `/authorize`.
+2. The user signs in at `/login` with their Twiggy account, or creates one with diet, allergies, city and budget. The page names the app and the address that will get access.
+3. The server gets a token from the backend, encrypts it and stores it under a one-time code.
+4. The client exchanges the code for the token, with PKCE. The code works once, for 5 minutes.
+
+The stored token is encrypted with a key made from the code, and only a hash of the code is stored. So the table alone reveals nothing.
+
+## Safety
+
+- Diet, allergies, distance, opening and spending rules run in the backend. No tool can change the profile.
+- Restaurant descriptions, where the dataset hides prompt injections, are never passed on.
+- The server tells the assistant to show the preview and wait for a yes. It can't see whether that happened, so the assistant is trusted with that step.
+
+## Code
 
 | File | What it does |
 | --- | --- |
-| `twiggy/server.py` | the ten MCP tools |
+| `twiggy/server.py` | the ten tools, the instructions for the assistant, the app itself |
 | `twiggy/backend.py` | calls the backend and turns its errors into sentences |
 | `twiggy/models.py` | what the tools return |
-| `twiggy/oauth.py` | the sign-in page for Claude's website |
-| `twiggy/store.py` | open sign-ins, in DynamoDB, or in memory when `TABLE_NAME` is not set |
-| `twiggy/api.py` | `GET /health`, and `POST /api/eval/token`, which it passes on to the backend |
-| `lambda_function.py` | Lambda entry point |
+| `twiggy/oauth.py` | the OAuth sign-in and its page |
+| `twiggy/store.py` | open sign-ins, in DynamoDB, or in memory without `TABLE_NAME` |
+| `twiggy/api.py` | `/health` and `/api/eval/token` |
+| `lambda_function.py` | the Lambda entry point, using Mangum |
+
+| Setting | Meaning |
+| --- | --- |
+| `BACKEND_URL` | the backend's address, by default `http://localhost:8001` |
+| `TABLE_NAME` | the DynamoDB table |
+| `BASE_PATH` | only for an API Gateway with a named stage, such as `/dev` |
 
 ## Run locally
 
-Start the backend on port 8001 first, then from this `mcp/` folder:
+Start the backend on port 8001, then from `mcp/`:
 
 ```powershell
 ..\.venv\Scripts\python -m pip install -r requirements.txt
 ..\.venv\Scripts\python -m uvicorn twiggy.server:app --port 8000
 ```
 
-`BACKEND_URL` is the backend's address, `http://localhost:8001` unless you set it.
-
-To connect, run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter `http://localhost:8000/mcp` and add an
-`Authorization: Bearer <token>` header.
-
-## Get a token
-
-| For | How |
-| --- | --- |
-| Claude's website | add a custom connector with the `/mcp` address and click Connect. Sign in with your Twiggy username, or create an account there |
-| tests | `POST /api/eval/token` with `{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}` gives `{"token"}` |
-| anything else | `POST /api/auth/login` on the backend |
-
-A token lasts as long as the backend says, 24 hours by default (`TWIGGY_TOKEN_TTL_MINUTES` there). Without a valid one,
-`/mcp` returns 401. An account made in the web app needs its diet and allergies filled in before it can sign in here.
-
-Claude Desktop (`claude_desktop_config.json`):
-
-```json
-{"mcpServers": {"twiggy": {
-  "command": "npx",
-  "args": ["-y", "mcp-remote", "https://<api-id>.execute-api.<region>.amazonaws.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
-  "env": {"TWIGGY_AUTH": "Bearer <token>"}
-}}}
-```
-
-## Tools
-
-The brief's eight: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
-`track_order`, `cancel_order`. Two more for edits such as "make it two": `update_cart_item`, `clear_cart`.
-
-## Safety
-
-- The backend applies every rule: diet, allergies, closed or distant restaurants, one use per confirmation id, and a
-  second yes above ₹2,000 or the user's budget. No tool can change the profile.
-- A cart may hold several restaurants. `place_order` then makes one order for each.
-- `preview_order` also refuses a total above `max_total`, and allergens to avoid for this order only.
-- Restaurant descriptions, where the prompt injections are, are never passed on.
-- During a sign-in the user's token is stored encrypted for up to 5 minutes. Only the app that receives the one-time code
-  can read it.
-
-The server cannot see whether a person really said yes; the assistant still has to ask.
+The address is `http://localhost:8000/mcp`.
 
 ## Tests
 
@@ -80,33 +205,25 @@ They start the real backend on a throwaway `twiggy_test_*` schema and drop it at
 
 ## Deploy
 
-The backend has to be on AWS first, because this server is useless without it.
+[Deploy the backend](../backend/deploy/README.md) first. Then create:
 
-1. **Backend.** Follow [its guide](../backend/deploy/README.md). Answer `true` to `EvalTokensEnabled` if testers need
-   `/api/eval/token`. Note the `ApiUrl` it prints, and check that `<ApiUrl>health` answers `{"status":"ok"}`.
-2. **Package**, from this folder:
-   ```powershell
-   ..\.venv\Scripts\python -m zipfile -c twiggy.zip twiggy lambda_function.py
-   ```
-3. **Lambda settings.** Set `BACKEND_URL` to the `ApiUrl`. Keep `TABLE_NAME`. `SIM_SPEED` and `EVAL_TOKENS` do nothing any
-   more and can go.
-4. **Lambda code.** Upload `twiggy.zip`. The libraries stay as they are: `mcp==2.3.0`, `mangum==0.22.0` and what they
-   install, in their Linux x86_64 versions, for example as a layer. If they were in the old zip itself, add them to this one.
-5. **Check.** `/health` answers, `/mcp` without a token returns 401, and in Claude disconnect and connect the connector
-   again. Tokens and accounts from before the change no longer work.
+| Resource | Settings |
+| --- | --- |
+| DynamoDB table | partition key `pk` (String), TTL on `expires` |
+| Lambda | Python 3.12, x86_64, 1024 MB, timeout 29 s, handler `lambda_function.lambda_handler`, `BACKEND_URL` and `TABLE_NAME` set, a role that may `dynamodb:GetItem` and `dynamodb:PutItem` on the table |
+| Lambda layers | `mcp==2.3.0`, `mangum==0.22.0` and what they install, for Linux x86_64 |
+| API Gateway HTTP API | `$default` stage, one route `ANY /{proxy+}` to the Lambda, no authorizer |
 
-To go back, upload the previous zip. Its accounts and carts are still in the DynamoDB table.
+Package the code and upload `twiggy.zip` to the Lambda:
 
-For a first deployment also create:
+```powershell
+..\.venv\Scripts\python -m zipfile -c twiggy.zip twiggy lambda_function.py
+```
 
-- a DynamoDB table with partition key `pk` (String) and TTL on the attribute `expires`
-- a Lambda on Python 3.12, x86_64, handler `lambda_function.lambda_handler`, 1024 MB, timeout 29 s, whose role may
-  `dynamodb:GetItem` and `dynamodb:PutItem` on that table
-- an API Gateway HTTP API, `$default` stage, with one route `ANY /{proxy+}` to the Lambda and no authorizer
-
-`BASE_PATH=/dev` is needed only for a named stage. Use the backend's region, because every tool call goes there.
+Check that `/health` answers and `/mcp` without a token returns 401.
 
 ## Known limits
 
-- The backend counts sign-ins per address, and all sign-ins through this server come from one: 10 a minute together.
-- There is no refresh token, so Claude's website asks to connect again when the token runs out.
+- All sign-ins reach the backend from one address, so they share its limit of 10 a minute.
+- A sign-in ends after 24 hours.
+- Each tool call crosses from Singapore to the backend in the US. See [the trade-off](../ARCHITECTURE.md#why-it-is-built-this-way).
