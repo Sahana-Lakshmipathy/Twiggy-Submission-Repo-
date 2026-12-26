@@ -16,6 +16,9 @@ class SearchDishes(Arguments):
     """Find dishes at open restaurants that deliver to the user."""
 
     names: list[str] | None = Field(None, description="Dish names from the list; any one may match")
+    instead_of: str | None = Field(
+        None, description="A food the user wants an alternative to, in their word, sold here or not. Leave names out"
+    )
     cuisine: str | None = None
     max_price: int | None = Field(None, description="Rupees for one dish")
     max_minutes: int | None = Field(None, description="Delivery time")

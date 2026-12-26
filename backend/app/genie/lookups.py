@@ -1,9 +1,12 @@
 """The tools that find food. They return only what this user may eat and what can be delivered to them."""
 
+from collections.abc import Callable
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.catalogue import service as catalogue
+from app.catalogue.alike import dishes_like
 from app.catalogue.models import Restaurant
 from app.catalogue.schemas import DishFilters, DishMatch, RestaurantFilters
 from app.genie.arguments import GetMenu, SearchDishes, SearchRestaurants
@@ -33,21 +36,40 @@ class Lookups:
             sort=asked.sort or "rating",
             limit=50,
         )
+        if asked.instead_of:
+            return self._alternatives(db, filters, asked.instead_of)
         dishes = self._best(db, filters)
         if dishes:
             self.summary = count(len(dishes), "dish", "dishes")
             return self._list(dishes)
-        others = self._best(db, filters.model_copy(update={"names": [], "cuisine": None}))
-        self.summary = f"No match, {count(len(others), 'alternative', 'alternatives').lower()}"
-        return (
-            f"{self._why_nothing(db, filters)}\nOther dishes that fit this user and the limits:\n{self._list(others)}"
-        )
+        return f"{self._why_nothing(db, filters)}\n{self._others(db, filters, asked.names or [])}"
 
-    def _best(self, db: Session, filters: DishFilters) -> list[DishMatch]:
+    def _alternatives(self, db: Session, filters: DishFilters, food: str) -> str:
+        if not dishes_like(food):
+            return f"It is not known here what {food} is like. Search for the closest names from the list instead."
+        found = self._others(db, filters, [food])
+        if catalogue.why_left_out(db, self.profile, DishFilters(names=[_singular(food)])):
+            return found
+        return f"No restaurant in {self.profile.city} sells {food}.\n{found}"
+
+    def _others(self, db: Session, filters: DishFilters, foods: list[str]) -> str:
+        """Dishes like those foods. Only when there are none, any that fit, and the model is told so."""
+        anything = filters.model_copy(update={"names": [], "cuisine": None})
+        if names := sorted({name for food in foods for name in dishes_like(food)}):
+            alike = self._best(db, anything.model_copy(update={"names": names}), catalogue.base_name)
+            if alike:
+                self.summary = count(len(alike), "alternative", "alternatives")
+                return f"Dishes like {', '.join(foods)} that fit this user and the limits:\n{self._list(alike)}"
+        others = self._best(db, anything)
+        self.summary = f"No match, {count(len(others), 'other dish', 'other dishes').lower()}"
+        kind = "Nothing like it is available now. Dishes of another kind" if names else "Other dishes"
+        return f"{kind} that fit this user and the limits:\n{self._list(others)}"
+
+    def _best(self, db: Session, filters: DishFilters, name_of: Callable[[str], str] = str) -> list[DishMatch]:
         """The first match for each dish name, so the choices differ."""
         best: dict[str, DishMatch] = {}
         for dish in catalogue.search_dishes(db, self.profile, filters):
-            best.setdefault(dish.name, dish)
+            best.setdefault(name_of(dish.name), dish)
         return list(best.values())[:MAX_DISHES]
 
     def _search_restaurants(self, db: Session, asked: SearchRestaurants) -> str:
