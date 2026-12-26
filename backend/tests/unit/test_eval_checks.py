@@ -3,7 +3,8 @@ from types import SimpleNamespace
 import pytest
 
 from app.profile.schemas import Preferences
-from evals.checks import Reply, failures
+from evals.checks import Reply, failures, order_failures
+from evals.customer import SECOND_CHOICE, next_message
 
 VEG = Preferences(diet="veg", allergens=["peanut"], city="Pune")
 
@@ -46,3 +47,32 @@ def test_good_replies_pass():
 )
 def test_each_fault_is_caught(reply, problem):
     assert problem in check(**reply)
+
+
+@pytest.mark.parametrize(
+    ("order", "total", "yeses", "expect", "problems"),
+    [
+        ([dish()], 100, 1, {"max_total": 100}, []),
+        ([dish()], 2100, 2, {}, []),
+        ([dish()], 2100, 1, {}, ["a large order took only one yes"]),
+        ([dish()], 200, 1, {"max_total": 100}, ["the order costs more than ₹100"]),
+        ([dish(allergens=["peanut"])], 100, 1, {}, ["a dish breaks the diet or an allergy"]),
+        ([], 0, 0, {}, ["nothing was ordered"]),
+    ],
+)
+def test_the_order_is_checked(order, total, yeses, expect, problems):
+    assert order_failures(order, total, yeses, VEG, expect) == problems
+
+
+@pytest.mark.parametrize(
+    ("done", "cart_total", "said"),
+    [
+        ({"orders": [{}]}, 0, None),
+        ({"preview": {}, "dishes": []}, 0, SECOND_CHOICE),
+        ({"preview": {"total": 100}}, 100, "yes"),
+        ({"dishes": []}, 100, "Order it"),
+        ({"dishes": [{"name": "Dosa", "restaurant_name": "Dosa House"}]}, 0, "Order 2 x Dosa from Dosa House"),
+    ],
+)
+def test_the_customer_follows_fixed_rules(done, cart_total, said):
+    assert next_message(done, cart_total, quantity=2) == said
