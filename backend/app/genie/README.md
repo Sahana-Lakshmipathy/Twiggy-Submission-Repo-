@@ -109,7 +109,13 @@ Copy the newest file in `prompts/` to the next number, edit it, and set `TWIGGY_
 ../.venv/Scripts/python -m evals.run
 ```
 
-A run of 25 or more is saved in `evals/results`. It makes real model calls and new evaluation accounts.
+Each intent is a whole conversation. `evals/customer.py` plays the user by fixed rules: it orders the first dish Genie
+suggests, answers a question with "Idli Sambar for one, please", and says yes to a preview. `evals/checks.py` then judges
+the first reply, every dish shown and the order itself. A run passes an intent only if the right food was ordered, and
+only after a preview and a yes.
+
+A run of 25 or more is saved in `evals/results`; the v3 and v4 files are from before Genie could order and checked the
+first reply only. It makes real model calls and new evaluation accounts. Unlike the web app, it waits when a model is busy.
 
 | Version | Change |
 | --- | --- |
