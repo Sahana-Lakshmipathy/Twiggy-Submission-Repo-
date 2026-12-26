@@ -1,12 +1,23 @@
 # Architecture
 
+One backend holds the data and every rule. The web app, the MCP server and Genie are three ways into it, and none of them can skip a rule or see another user's data. A person has one cart and
+one list of orders across all three.
+
+**Contents:** [Overview](#overview) · [Services and infrastructure](#services-and-infrastructure) · [Cost](#cost) · [AI models](#ai-models) ·
+[Set-up](#set-up) · [Why it is built this way](#why-it-is-built-this-way) · [Ordering in the chat](#how-an-order-is-placed-in-the-chat) ·
+[Confirmation id](#why-the-confirmation-id-lives-in-code) · [Asking and acting](#when-genie-asks-and-when-it-acts) · [Guardrails](#guardrails) ·
+[An eval failure](#one-eval-failure-and-what-changed) · [Limits](#limits)
+
+## Overview
+
 ```mermaid
 flowchart LR
     person([Person]) --> web[Web app<br>React on Amplify]
-    assistant([Claude or another<br>MCP client]) --> mcp[MCP server<br>Lambda, ap-southeast-1]
+    assistant([Claude or another<br>MCP client]) --> mcp[MCP server<br>Lambda, Singapore]
     web -- "REST and SSE" --> api
     mcp -- "REST, with the user's token" --> api
-    subgraph backend [Backend, one Lambda in us-east-1]
+    mcp --> dynamo[(DynamoDB<br>open sign-ins)]
+    subgraph backend [Backend, one Lambda in N. Virginia]
         api[Commerce API] --> rules[Guardrails and orders]
         genie[Genie] --> rules
         api --> genie
@@ -15,20 +26,102 @@ flowchart LR
     genie --> models[Groq, then OpenAI]
 ```
 
-The rules exist once, in the backend. The web app, the MCP server and Genie are three ways in, and none of them can skip a
-rule or see another user's data. A person has one cart and one list of orders across all three.
-
-## Parts
-
 | Part | Does | Keeps |
 | --- | --- | --- |
-| [backend](backend/README.md) | accounts, catalogue, cart, orders, delivery simulator, Genie | everything, in Postgres |
-| [mcp](mcp/README.md) | ten typed tools over Streamable HTTP, and the OAuth sign-in for Claude | open sign-ins, for 5 minutes |
-| [frontend](frontend/README.md) | browse, cart, checkout, live tracking, the chat | the login token and the open chat |
+| [backend](backend/README.md) | accounts, catalogue, cart, orders, delivery simulator, Genie, speech | everything, in Postgres |
+| [mcp](mcp/README.md) | ten typed tools, and the OAuth sign-in for Claude | open sign-ins and registered clients, in DynamoDB |
+| [frontend](frontend/README.md) | browse, cart, checkout, live tracking, the chat | the login token and the open chat, in the browser |
 
-Genie runs inside the backend and calls the same services as the API routes. Its tools have the MCP server's names and
-rules, with one more, `search_dishes`, to compare dishes across restaurants. Calling them in-process rather than through
-`/mcp` saves a network trip per call, and lets Genie hold its cart changes back until a reply is complete.
+## Services and infrastructure
+
+| Service | Used for | Set up as |
+| --- | --- | --- |
+| AWS Amplify Hosting | builds and serves the web app | us-east-1, from `frontend/amplify.jsonc` |
+| AWS Lambda | runs the backend | us-east-1, Python 3.14, 1 GB, 120 s, function URL with streaming |
+| AWS Lambda Web Adapter | lets that Lambda stream from Python | a layer AWS publishes |
+| AWS SAM and CloudFormation | create and update the backend | `backend/deploy/template.yaml` |
+| AWS Lambda | runs the MCP server | ap-southeast-1, Python 3.12, 1 GB, 29 s |
+| Amazon API Gateway | the MCP server's public address | HTTP API, one route |
+| Amazon DynamoDB | the MCP server's OAuth sign-ins | one table, expired rows remove themselves |
+| Neon | Postgres for everything else | US East, pooled connection |
+| Groq | chat and speech models, tried first | API key |
+| OpenAI | chat and speech models, tried last | API key and credits |
+| Google Gemini | optional chat model between the two | not set up in the live demo |
+| OpenStreetMap | map pictures for the delivery pin | no key |
+
+## Cost
+
+List prices on 26 December 2026. At demo traffic everything fits the free allowances, except OpenAI.
+
+| Service | Free | After that |
+| --- | --- | --- |
+| [Lambda](https://aws.amazon.com/lambda/pricing/) | 1 million requests and 400,000 GB-seconds a month | $0.20 per million requests, $0.0000166667 per GB-second |
+| [Amplify](https://aws.amazon.com/amplify/pricing/) | Basic plan: 100 GB of traffic a month. It pauses beyond that and never bills | Pro plan, $20 a month |
+| [API Gateway](https://aws.amazon.com/api-gateway/pricing/) | 1 million calls a month in a new account's first 12 months | about $1 per million |
+| [DynamoDB](https://aws.amazon.com/dynamodb/pricing/on-demand/) | 25 GB of storage | about $0.63 per million writes, $0.13 per million reads |
+| [Neon](https://neon.com/docs/introduction/plans) | 1 GB of storage, 100 compute hours a month | $0.106 per compute hour, $0.35 per GB a month |
+| [Groq](https://console.groq.com/docs/rate-limits) | the free plan, per model: 10 requests a minute, 100 a day | a paid plan |
+| [OpenAI](https://developers.openai.com/api/docs/pricing) | none | `gpt-6-luna` $0.10 in and $0.50 out per million tokens, `gpt-transcribe` $0.0045 a minute |
+
+- **One order through Genie costs $0.0022** with `gpt-6-luna`, measured over the 40 evals. That is about $2.20 for 1,000 orders.
+- **Lambda's allowance is about 40,000 Genie replies a month.** Both functions have 1 GB, so it is 400,000 seconds, and a reply took 9.8 seconds on average.
+- **A tracking stream is billed while it is open.** So it ends after 60 seconds on Lambda, and the page connects again.
+
+## AI models
+
+They are tried in this order. A model at its limit is left alone for as long as it asks, and the next one starts the reply over.
+
+| Model | From | Job | Why |
+| --- | --- | --- | --- |
+| `openai/gpt-oss-120b` | Groq | chat, 1st | the largest of the three, fast and free |
+| `qwen/qwen3.8-27b` | Groq | chat, 2nd | has a free limit of its own |
+| `openai/gpt-oss-20b` | Groq | chat, 3rd | smaller, again its own limit |
+| `gemini-3.8-flash` | Google | chat, 4th | only with a key; tested against fakes so far |
+| `gpt-6-luna` | OpenAI | chat, 5th | cheap and always available; the evals use it |
+| `gpt-4.1-mini` | OpenAI | chat, last | spare. OpenAI shuts it down on 14 January 2027 |
+| `whisper-large-v3`, then `-turbo` | Groq | speech | accurate, free, separate limits |
+| `gpt-transcribe` | OpenAI | speech, last | replaces `whisper-1`, which OpenAI is retiring |
+
+## Set-up
+
+| You need | For | Required |
+| --- | --- | --- |
+| a Postgres database | all data | yes |
+| a Groq key | Genie and speech | for the chat; the rest works without it |
+| an OpenAI key with credits | a fallback when Groq is at its limit | recommended |
+| a Gemini key | another fallback | no |
+| an AWS account, the AWS CLI and SAM CLI | going live | only to deploy |
+
+Deploy in this order, because each step needs the address from the one before:
+
+1. [Backend](backend/deploy/README.md): seed the database, build the package, run `sam deploy`.
+2. [Web app](frontend/README.md#deploy): set `VITE_API_URL`, deploy to Amplify, then allow its address in the backend.
+3. [MCP server](mcp/README.md#deploy): set `BACKEND_URL`, upload the package.
+
+Keys live in `backend/.env` on your machine and in the Lambda's settings on AWS. Neither is in the repository.
+
+## Why it is built this way
+
+| Decision | Why | What it costs us |
+| --- | --- | --- |
+| **One backend with all rules** | a rule written once can't differ between the web app, MCP and Genie | the MCP server depends on it being up |
+| **MCP as its own small service** | the brief asks for a server anyone can connect to; it can change or fail without touching the web app | one more network call per tool |
+| **Genie calls the services directly, not through `/mcp`** | saves a network trip per tool, and lets it hold cart changes back until a reply is complete | its tool list is written separately, with the same names |
+| **Lambda, not a server that is always on** | nothing to run or patch, and no cost while idle | the first request after a pause is slower |
+| **A function URL for the backend, not API Gateway** | replies and tracking are streamed, which an API Gateway HTTP API can't do | no gateway in front, so the app checks tokens and limits itself |
+| **Backend beside the database** | a request makes several queries, and each would cross an ocean otherwise | people in India wait for one long trip per request |
+| **MCP server in Singapore** | it was live there first, and clients already had its address | each tool call crosses to the US |
+| **Postgres for everything** | an order needs transactions and locks; diet, price and spice are exact filters | the database must be reachable for any request |
+| **DynamoDB only for MCP sign-ins** | short-lived records that delete themselves, and no database password in the MCP server | a second store to know about |
+| **No vector search** | the 3,000 dishes share 46 names, so the prompt lists them all and the model picks | would need rethinking for reviews or a far larger menu |
+| **Our own agent loop, no framework** | under 250 lines that show exactly when a tool runs and what is checked | we maintain it |
+| **Several models, free ones first** | Groq is fast but its free limits are small, so a busy model hands over | replies vary a little between models |
+| **Server-sent events, not WebSockets** | data flows one way, over plain HTTP, and works on Lambda | the client must reconnect |
+| **No background jobs** | the status is worked out from the clock when someone reads it, so everything can sleep | nothing happens to an order until it is read |
+| **Random tokens in the database, not JWTs** | logging out ends a token at once; only a hash is stored | one lookup per request |
+| **Rate limits counted in Postgres** | each Lambda instance has its own memory, so counts there would not add up | one write per limited request |
+| **React with Vite and Tailwind** | fast builds, static files that Amplify serves cheaply | the first page needs JavaScript |
+| **Leaflet with OpenStreetMap, not Google Maps** | no key, no billing account | plainer maps, no address search |
 
 ## How an order is placed in the chat
 
@@ -103,14 +196,6 @@ ignores a `max_total` equal to the budget, since a model may still pass it. Inte
 
 One failure is left, intent 34, described in the [README](README.md#evals). A rule in the prompt to remember earlier limits
 did not change it, so it was taken out again.
-
-## Choices
-
-- **Postgres and no other store.** Orders need transactions, and dishes are filtered by exact fields. The 3,000 dishes share
-  46 names, so the prompt lists them all and vectors would add nothing.
-- **No background jobs.** An order's status is worked out from the clock when someone reads it, so Lambda can sleep.
-- **Several models.** Groq's free plan is fast but small, so a busy model hands over to the next, down to `gpt-6-luna`.
-- **Two regions.** The backend sits beside the database because each request makes several queries.
 
 ## Limits
 
