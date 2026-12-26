@@ -12,7 +12,7 @@ export function PreviewCard({ preview, isLatest }: { preview: Preview; isLatest:
       {preview.deliveries.map((delivery) => (
         <div key={delivery.restaurant_id} className="grid gap-3">
           <div>
-            <h3>{delivery.restaurant_name}</h3>
+            <h3 className="font-semibold">{delivery.restaurant_name}</h3>
             <p className={muted}>Arrives in about {delivery.eta_minutes} min</p>
           </div>
           <OrderLines items={delivery.items} />

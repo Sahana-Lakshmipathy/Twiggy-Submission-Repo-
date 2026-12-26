@@ -11,7 +11,7 @@ export function OrderCard({ order }: { order: Order }) {
   return (
     <section className={`${panel} grid max-w-xl animate-rise gap-5`} aria-label={`Order from ${order.restaurant_name}`}>
       <div>
-        <h3 aria-live="polite">{STATUS_LABELS[latest.status]}</h3>
+        <h3 className="font-semibold" aria-live="polite">{STATUS_LABELS[latest.status]}</h3>
         <p className={muted}>
           {order.restaurant_name}, {formatPrice(order.total)}
         </p>
