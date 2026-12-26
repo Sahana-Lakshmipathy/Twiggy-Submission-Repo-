@@ -337,7 +337,7 @@ They are read from the environment or `backend/.env`, which git ignores. Only `D
 | `TWIGGY_CORS_ORIGINS` | `["http://localhost:3000"]` | web addresses that may call the API |
 | `TWIGGY_EVAL_TOKENS_ENABLED` | true | allows `/api/eval/token` |
 | `TWIGGY_GENIE_ENABLED` | true | turns the chat and speech on |
-| `TWIGGY_GENIE_PROMPT` | `v6` | prompt version |
+| `TWIGGY_GENIE_PROMPT` | `v7` | prompt version |
 | `GROQ_API_KEY`, `TWIGGY_GROQ_MODELS`, `TWIGGY_GROQ_SPEECH_MODELS` | see [`.env.example`](.env.example) | Groq, tried first |
 | `GEMINI_API_KEY`, `TWIGGY_GEMINI_MODEL` | see [`.env.example`](.env.example) | Gemini, tried second |
 | `TWIGGY_VERTEX_PROJECT`, `TWIGGY_VERTEX_LOCATION` | none, `global` | Gemini on Vertex AI instead |

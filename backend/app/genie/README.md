@@ -65,6 +65,9 @@ The data is structured: price, spice, allergens and open or closed are exact fil
 at them. The 3,000 dishes also share 46 names, so the prompt lists them all and the model itself turns "something light"
 into names. Vectors would pay off with free text such as reviews.
 
+Alternatives work the same way: `catalogue/alike.py` lists which dishes are of one kind, so "chapathi alternatives" finds
+dosas and parathas. When a dish by name isn't available, others of its kind are offered first.
+
 ## Changing the cart
 
 Changes are only noted while the model works. `Toolbox.save` writes them all in one go when the reply is complete, with
@@ -125,3 +128,4 @@ first reply only. It makes real model calls and new evaluation accounts. Unlike 
 | v4 | adds dishes to the cart when asked |
 | v5 | changes quantities, swaps and removes dishes, previews the order and places it after a yes |
 | v6 | after a refused dish, "order it" never adds the substitute |
+| v7 | an alternative is a dish of the same kind, found with `instead_of` |
