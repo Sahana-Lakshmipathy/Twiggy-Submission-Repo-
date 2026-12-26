@@ -1,6 +1,6 @@
 # Twiggy
 
-Order food by browsing, by chatting with **Genie**, or from **Claude** over MCP. All three share one account, one cart and one set of safety rules. The catalogue is the
+Order food by browsing, by chatting with **Genie**, or from **Claude** or **ChatGPT** over MCP. All three share one account, one cart and one set of safety rules. The catalogue is the
 Twiggy Genie dataset: 120 restaurants and 3,000 dishes in six Indian cities. Payments and deliveries are simulated.
 
 | Live | Address |
@@ -15,7 +15,7 @@ Twiggy Genie dataset: 120 restaurants and 3,000 dishes in six Indian cities. Pay
 | [Frontend](frontend/README.md) | every screen, component and API call |
 | [Architecture](ARCHITECTURE.md) | services, infrastructure, cost, models, decisions and trade-offs |
 
-**Contents:** [Use the web app](#use-the-web-app) · [Use it from Claude (MCP)](#use-it-from-claude-mcp) · [Evals](#evals) · [Run it locally](#run-it-locally)
+**Contents:** [Use the web app](#use-the-web-app) · [Use it from Claude or ChatGPT (MCP)](#use-it-from-claude-or-chatgpt-mcp) · [Evals](#evals) · [Run it locally](#run-it-locally)
 
 ## Use the web app
 
@@ -91,9 +91,9 @@ The picker beside the send button chooses the AI model. **Auto** uses the first 
 
 <img src="docs/images/phone.webp" alt="Twiggy on a phone" width="300">
 
-## Use it from Claude (MCP)
+## Use it from Claude or ChatGPT (MCP)
 
-The MCP server gives an AI assistant ten tools to order food as you. What Claude adds is in the web app's cart, and the other way round.
+The MCP server gives an AI assistant ten tools to order food as you. What it adds is in the web app's cart, and the other way round.
 
 ### Connect Claude
 
@@ -101,6 +101,19 @@ The MCP server gives an AI assistant ten tools to order food as you. What Claude
 2. Enter `https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp` and press **Connect**.
 3. Sign in with your Twiggy username, or create an account there.
 4. Ask: "Find me a masala dosa under ₹300 on Twiggy and order it."
+
+### Connect ChatGPT
+
+OpenAI offers this [for Business, Enterprise and Edu plans](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), in the browser and not in the phone app. In a workspace, an admin may have to allow it.
+
+1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins), press **+** and choose **Add custom MCP server**.
+2. Enter the name `Twiggy` and, under **Connection**, `https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp`.
+3. Choose **OAuth**. Leave any client id and secret empty, because ChatGPT registers itself.
+4. Read and accept the risk warning, press **Create as a plugin**, then install the plugin.
+5. Sign in with your Twiggy username, or create an account there.
+6. In a chat, type **@**, pick Twiggy and ask: "Find me a masala dosa under ₹300 and order it."
+
+By default ChatGPT asks before each step that changes something, such as adding to the cart or placing the order.
 
 ### Connect with a test token
 

@@ -1,11 +1,11 @@
 # MCP server
 
-Order food from Claude or any other MCP client. Python, ten tools, Streamable HTTP, one bearer token per user.
+Order food from Claude, ChatGPT or any other MCP client. Python, ten tools, Streamable HTTP, one bearer token per user.
 
 **Live address:** `https://xg65jjk7fh.execute-api.ap-southeast-1.amazonaws.com/mcp`
 
 It keeps no accounts, carts or orders. Every tool calls the [backend](../backend/README.md) with the user's own token, so the cart in
-Claude is the cart in the web app, and each rule exists once.
+Claude or ChatGPT is the cart in the web app, and each rule exists once.
 
 **Contents:** [Connect](#connect) · [Endpoints](#endpoints) · [Tools](#tools) · [Order flow](#order-flow) · [Errors](#errors) ·
 [Sign-in](#sign-in) · [Safety](#safety) · [Code](#code) · [Run locally](#run-locally) · [Tests](#tests) · [Deploy](#deploy) ·
@@ -16,6 +16,7 @@ Claude is the cart in the web app, and each rule exists once.
 | Client | Steps |
 | --- | --- |
 | Claude on the web | Settings, Connectors, add a custom connector with the live address, click Connect, then sign in with a web app account or create one there |
+| ChatGPT on the web | [Plugins](https://chatgpt.com/plugins), **+**, Add custom MCP server, enter the live address, choose OAuth with no client id, then Create as a plugin, install it and sign in. OpenAI offers it [for Business, Enterprise and Edu](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) |
 | MCP Inspector | run `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the live address and add the header `Authorization: Bearer <token>` |
 | Claude Desktop | add the block below to `claude_desktop_config.json` |
 
