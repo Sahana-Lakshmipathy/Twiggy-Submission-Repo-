@@ -38,4 +38,5 @@ def test_location_defaults_to_the_city_centre():
     p = profile(city="bangalore")
     assert (p.city, p.address) == ("Bengaluru", "Bengaluru city centre")
     assert (p.lat, p.lng) == CITY_CENTRES["Bengaluru"]
-    assert profile(lat=18.5, lng=73.8).lat == 18.5
+    pinned = profile(lat=18.5, lng=73.8)
+    assert (pinned.lat, pinned.address) == (18.5, "Pinned spot in Pune")

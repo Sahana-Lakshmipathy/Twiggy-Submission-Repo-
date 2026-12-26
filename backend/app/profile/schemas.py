@@ -75,7 +75,8 @@ class ProfileIn(Preferences):
             raise ValueError("send lat and lng together")
         if self.lat is None:
             self.lat, self.lng = CITY_CENTRES[self.city]
-        self.address = self.address or f"{self.city} city centre"
+            self.address = self.address or f"{self.city} city centre"
+        self.address = self.address or f"Pinned spot in {self.city}"
         return self
 
 

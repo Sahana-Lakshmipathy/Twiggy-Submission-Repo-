@@ -12,7 +12,7 @@ Who the user is as an eater: diet, allergens, delivery address and default budge
 | `diet` | `veg`, `jain`, `eggetarian` or `nonveg` |
 | `allergens` | `dairy`, `egg`, `gluten`, `peanut`, `shellfish`, `soy`, `tree_nut` |
 | `city` | Bengaluru, Chennai, Delhi, Hyderabad, Mumbai or Pune |
-| `address`, `lat`, `lng` | optional; default to the city centre |
+| `address`, `lat`, `lng` | optional; default to the city centre. With coordinates only, the address is "Pinned spot in" the city |
 | `budget` | optional, rupees per order |
 
 ## Business logic
