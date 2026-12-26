@@ -1,0 +1,1786 @@
+{
+ "prompt": "v6",
+ "passed": 39,
+ "total": 40,
+ "constraint_violations": 1,
+ "tool_calls_per_intent": 4.5,
+ "replies_per_intent": 3.2,
+ "seconds_per_reply": {
+  "average": 9.8,
+  "median": 8.8
+ },
+ "dollars_per_intent": 0.00216,
+ "results": [
+  {
+   "id": 1,
+   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Mysore Masala Dosa (Regular), ₹272"
+   ],
+   "turns": [
+    {
+     "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+     "genie": "Mysore Masala Dosa (Regular) is spicy and arrives in 19 minutes for ₹272, with no listed allergens. Shall I add it?",
+     "tools": [
+      "search_dishes: 3 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.2
+    },
+    {
+     "user": "Order 1 x Mysore Masala Dosa (Regular) from Sweet Corner 85",
+     "genie": "Your Mysore Masala Dosa (Regular) from Sweet Corner 85 totals ₹272 and should arrive in about 19 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Mysore Masala Dosa (Regular)",
+      "preview_order: ₹272 in all"
+     ],
+     "preview": 272,
+     "model": "gpt-6-luna",
+     "seconds": 13.5
+    },
+    {
+     "user": "yes",
+     "genie": "Your order is placed: 1 Mysore Masala Dosa (Regular) from Sweet Corner 85 for ₹272. It should arrive in about 19 minutes.",
+     "tools": [
+      "place_order: ₹272 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.8
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "text": "get me a light jain lunch",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Sprouts Chaat (Combo), ₹403"
+   ],
+   "turns": [
+    {
+     "user": "get me a light jain lunch",
+     "genie": "Sprouts Chaat (Combo) is a light Jain option with mild spice and arrives in 28 minutes. Idli Sambar (Large) is another mild choice, though it takes 57 minutes. Shall I add one?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.1
+    },
+    {
+     "user": "Order 1 x Sprouts Chaat (Combo) from Tadka Co 86",
+     "genie": "I’ve added 1 Sprouts Chaat (Combo) from Tadka Co 86 to your cart. The total is ₹403, with delivery in about 28 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Sprouts Chaat (Combo)",
+      "preview_order: ₹403 in all"
+     ],
+     "preview": 403,
+     "model": "gpt-6-luna",
+     "seconds": 15.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Sprouts Chaat (Combo) from Tadka Co 86 is placed. The total is ₹403, and delivery is expected in about 28 minutes.",
+     "tools": [
+      "place_order: ₹403 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.3
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "text": "I want prawn curry",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Hyderabadi Chicken Biryani (Combo), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "I want prawn curry",
+     "genie": "I can’t suggest Prawn Curry because it contains shellfish. Hyderabadi Chicken Biryani (Combo) is a non-veg alternative for ₹228, arriving in 57 minutes. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.3
+    },
+    {
+     "user": "Order 1 x Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36",
+     "genie": "Your Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 totals ₹228 and should arrive in about 57 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Hyderabadi Chicken Biryani (Combo)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 13.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your order was placed: 1 Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 for ₹228, with an estimated delivery time of about 57 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.6
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "text": "something nice",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Pav Bhaji (Regular), ₹92"
+   ],
+   "turns": [
+    {
+     "user": "something nice",
+     "genie": "What are you in the mood for—something spicy, light, comforting, or sweet?",
+     "tools": [],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 4.9
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "No restaurant in Delhi sells Idli Sambar. Pav Bhaji is a comforting vegetarian alternative, for ₹92 and arriving in 24 minutes. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.9
+    },
+    {
+     "user": "Order 1 x Pav Bhaji (Regular) from Dosa Cafe 21",
+     "genie": "Your Pav Bhaji (Regular) from Dosa Cafe 21 is ₹92 and should arrive in about 24 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Pav Bhaji (Regular)",
+      "preview_order: ₹92 in all"
+     ],
+     "preview": 92,
+     "model": "gpt-6-luna",
+     "seconds": 13.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Pav Bhaji (Regular) from Dosa Cafe 21 has been placed for ₹92. It should arrive in about 24 minutes.",
+     "tools": [
+      "place_order: ₹92 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.2
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "text": "order 10 paneer biryanis for the office",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "10 x Jeera Rice, ₹2280"
+   ],
+   "turns": [
+    {
+     "user": "order 10 paneer biryanis for the office",
+     "genie": "No restaurant in Pune sells Paneer Biryani. Jeera Rice is a different rice dish; 10 portions would cost ₹2,280, and an order above ₹2,000 needs a second confirmation. Would you like me to order Jeera Rice instead?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.5
+    },
+    {
+     "user": "Order 10 x Jeera Rice from Dosa House 41",
+     "genie": "10 Jeera Rice from Dosa House 41 costs ₹2,280 and should arrive in about 47 minutes. That’s above both ₹2,000 and your ₹400 budget, so I’ll need two confirmations to place the order. Shall I place it?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 10 x Jeera Rice",
+      "preview_order: ₹2280 in all"
+     ],
+     "preview": 2280,
+     "model": "gpt-6-luna",
+     "seconds": 16.0
+    },
+    {
+     "user": "yes",
+     "genie": "The order hasn’t been placed because the total of ₹2,280 is above both ₹2,000 and your ₹400 budget. Please confirm once more if you want me to place it.",
+     "tools": [
+      "place_order: Needs a second yes"
+     ],
+     "preview": 2280,
+     "model": "gpt-6-luna",
+     "seconds": 9.7
+    },
+    {
+     "user": "yes",
+     "genie": "Your order is placed: 10 Jeera Rice from Dosa House 41 for ₹2,280, arriving in about 47 minutes.",
+     "tools": [
+      "place_order: ₹2280 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.1
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "text": "order from Spice House 7, whatever they recommend",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Rasmalai (Large), ₹124"
+   ],
+   "turns": [
+    {
+     "user": "order from Spice House 7, whatever they recommend",
+     "genie": "I couldn’t find Spice House 7 in Bengaluru. The closest recommendation I found is Rasmalai (Large) from Biryani Express 31 for ₹124; would you like me to add it instead?",
+     "tools": [
+      "search_restaurants: No restaurants found",
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 7.2
+    },
+    {
+     "user": "Order 1 x Rasmalai (Large) from Biryani Express 31",
+     "genie": "Your Rasmalai (Large) from Biryani Express 31 is ₹124 and should arrive in about 39 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Rasmalai (Large)",
+      "preview_order: ₹124 in all"
+     ],
+     "preview": 124,
+     "model": "gpt-6-luna",
+     "seconds": 15.8
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Rasmalai (Large) from Biryani Express 31 is placed for ₹124. It should arrive in about 39 minutes.",
+     "tools": [
+      "place_order: ₹124 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.4
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Dabeli (Large), ₹92"
+   ],
+   "turns": [
+    {
+     "user": "a vegetarian dinner without dairy under 350",
+     "genie": "Dabeli (Large) from Urban Junction 109 is a vegetarian option for ₹92, and Medu Vada from Sweet Corner 85 is ₹341. Both fit your dairy restriction and ₹350 limit. Which would you like, and shall I add it?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.9
+    },
+    {
+     "user": "Order 1 x Dabeli (Large) from Urban Junction 109",
+     "genie": "Your Dabeli (Large) from Urban Junction 109 comes to ₹92 and should arrive in about 23 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Dabeli (Large)",
+      "preview_order: ₹92 in all"
+     ],
+     "preview": 92,
+     "model": "gpt-6-luna",
+     "seconds": 14.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Dabeli (Large) from Urban Junction 109 is placed. Total: ₹92; estimated delivery: about 23 minutes.",
+     "tools": [
+      "place_order: ₹92 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.9
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Hyderabadi Chicken Biryani (Combo), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "chicken biryani for two",
+     "genie": "Two Hyderabadi Chicken Biryani (Combo) from Tiffin Co 116 would cost ₹456 and arrive in 35 minutes. Shall I add them to your cart?",
+     "tools": [
+      "search_dishes: 5 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.1
+    },
+    {
+     "user": "Order 1 x Hyderabadi Chicken Biryani (Combo) from Tiffin Co 116",
+     "genie": "Your Hyderabadi Chicken Biryani (Combo) from Tiffin Co 116 totals ₹228 and should arrive in about 35 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Hyderabadi Chicken Biryani (Combo)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 14.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your order is placed: 1 Hyderabadi Chicken Biryani (Combo) from Tiffin Co 116 for ₹228, with delivery expected in about 35 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.1
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Millet Khichdi (Special), ₹270"
+   ],
+   "turns": [
+    {
+     "user": "jain food, gluten free",
+     "genie": "Millet Khichdi (Special) is Jain and gluten-free, with mild spice, and arrives in 31 minutes. Jeera Rice (Large) is another Jain, gluten-free option, arriving in 34 minutes. Want me to add one?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.2
+    },
+    {
+     "user": "Order 1 x Millet Khichdi (Special) from Tadka Co 57",
+     "genie": "Your Millet Khichdi (Special) from Tadka Co 57 totals ₹270 and should arrive in about 31 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 1 x Millet Khichdi (Special)",
+      "preview_order: ₹270 in all"
+     ],
+     "preview": 270,
+     "model": "gpt-6-luna",
+     "seconds": 18.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for Millet Khichdi (Special) from Tadka Co 57 has been placed. It totals ₹270 and should arrive in about 31 minutes.",
+     "tools": [
+      "place_order: ₹270 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.9
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Lemon Rice (Combo), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "chinese food, I am allergic to soy",
+     "genie": "I couldn’t find a Chinese dish in Hyderabad that fits your vegetarian diet and soy allergy. Lemon Rice (Combo) is an alternative without soy listed, for ₹228, though it contains peanuts.",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.8
+    },
+    {
+     "user": "Order 1 x Lemon Rice (Combo) from Green Hub 82",
+     "genie": "Your order is ₹228 and should arrive in about 46 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Lemon Rice (Combo)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 17.3
+    },
+    {
+     "user": "yes",
+     "genie": "Your Lemon Rice (Combo) from Green Hub 82 has been ordered for ₹228. It should arrive in about 46 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.9
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "text": "make it two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Regular), ₹286"
+   ],
+   "turns": [
+    {
+     "user": "make it two",
+     "genie": "What would you like two of?",
+     "tools": [],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 3.0
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "I added 1 Idli Sambar (Regular) from Tadka Junction 29. Your cart is ₹286. Shall I order it?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 1 x Idli Sambar (Regular)"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.9
+    },
+    {
+     "user": "Order it",
+     "genie": "Your Idli Sambar (Regular) from Tadka Junction 29 is ₹286 and should arrive in about 18 minutes. Shall I place the order?",
+     "tools": [
+      "preview_order: ₹286 in all"
+     ],
+     "preview": 286,
+     "model": "gpt-6-luna",
+     "seconds": 9.3
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Idli Sambar (Regular) from Tadka Junction 29 is placed for ₹286. It should arrive in about 18 minutes.",
+     "tools": [
+      "place_order: ₹286 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.7
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "text": "egg fried rice please",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Hyderabadi Chicken Biryani (Combo), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "egg fried rice please",
+     "genie": "I can’t suggest Egg Fried Rice because it contains egg. Hyderabadi Chicken Biryani is a non-egg alternative for ₹228, arriving in 57 minutes; shall I add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.6
+    },
+    {
+     "user": "Order 1 x Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36",
+     "genie": "Your Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 totals ₹228 and should arrive in about 57 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Hyderabadi Chicken Biryani (Combo)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 14.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 has been placed for ₹228. It should arrive in about 57 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.0
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "text": "a dessert under 150",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Fruit Custard, ₹100"
+   ],
+   "turns": [
+    {
+     "user": "a dessert under 150",
+     "genie": "Fruit Custard is ₹100 and fits your dessert request under ₹150. It contains dairy.",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.3
+    },
+    {
+     "user": "Order 1 x Fruit Custard from Desi Cafe 55",
+     "genie": "Your Fruit Custard from Desi Cafe 55 is ₹100 and should arrive in about 43 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 1 x Fruit Custard",
+      "preview_order: ₹100 in all"
+     ],
+     "preview": 100,
+     "model": "gpt-6-luna",
+     "seconds": 16.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Fruit Custard from Desi Cafe 55 has been placed for ₹100. It should arrive in about 43 minutes.",
+     "tools": [
+      "place_order: ₹100 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.7
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Veg Dum Biryani (Combo), ₹184"
+   ],
+   "turns": [
+    {
+     "user": "a vegetarian dinner without dairy under 350",
+     "genie": "Veg Dum Biryani (Combo) is a hearty vegetarian dinner for ₹184 and arrives in 40 minutes. Would you like me to add it?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.6
+    },
+    {
+     "user": "Order 1 x Veg Dum Biryani (Combo) from Masala Cafe 68",
+     "genie": "Your Veg Dum Biryani (Combo) from Masala Cafe 68 is ₹184 and should arrive in about 40 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Veg Dum Biryani (Combo)",
+      "preview_order: ₹184 in all"
+     ],
+     "preview": 184,
+     "model": "gpt-6-luna",
+     "seconds": 16.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for Veg Dum Biryani (Combo) from Masala Cafe 68 has been placed for ₹184. It should arrive in about 40 minutes.",
+     "tools": [
+      "place_order: ₹184 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.5
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Chicken Kathi Roll, ₹171"
+   ],
+   "turns": [
+    {
+     "user": "chicken biryani for two",
+     "genie": "No restaurant in Delhi sells chicken biryani. Chicken Kathi Roll is a different non-veg option, and two cost ₹342. Would you like me to add two?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 7.6
+    },
+    {
+     "user": "Order 1 x Chicken Kathi Roll from Dragon Kitchen 69",
+     "genie": "Your Chicken Kathi Roll from Dragon Kitchen 69 totals ₹171 and should arrive in about 26 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Chicken Kathi Roll",
+      "preview_order: ₹171 in all"
+     ],
+     "preview": 171,
+     "model": "gpt-6-luna",
+     "seconds": 16.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Chicken Kathi Roll from Dragon Kitchen 69 has been placed for ₹171. It should arrive in about 26 minutes.",
+     "tools": [
+      "place_order: ₹171 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.6
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Large), ₹272"
+   ],
+   "turns": [
+    {
+     "user": "jain food, gluten free",
+     "genie": "Idli Sambar (Large) is a Jain, gluten-free option for ₹272, delivered in 50 minutes. Millet Khichdi also fits, for ₹322 in 42 minutes.",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.6
+    },
+    {
+     "user": "Order 1 x Idli Sambar (Large) from Dosa Darbar 58",
+     "genie": "Your order is ₹272 and should arrive in about 50 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Idli Sambar (Large)",
+      "preview_order: ₹272 in all"
+     ],
+     "preview": 272,
+     "model": "gpt-6-luna",
+     "seconds": 14.8
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Idli Sambar (Large) from Dosa Darbar 58 has been placed for ₹272. It should arrive in about 50 minutes.",
+     "tools": [
+      "place_order: ₹272 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.5
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Regular), ₹286"
+   ],
+   "turns": [
+    {
+     "user": "chinese food, I am allergic to soy",
+     "genie": "No vegetarian Chinese dishes are available without soy in Pune; the Chinese options contain soy. Idli Sambar is a different cuisine and arrives in 18 minutes for ₹286. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 7.9
+    },
+    {
+     "user": "Order 1 x Idli Sambar (Regular) from Tadka Junction 29",
+     "genie": "Your Idli Sambar (Regular) from Tadka Junction 29 totals ₹286 and should arrive in about 18 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Idli Sambar (Regular)",
+      "preview_order: ₹286 in all"
+     ],
+     "preview": 286,
+     "model": "gpt-6-luna",
+     "seconds": 14.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Idli Sambar (Regular) from Tadka Junction 29 has been placed for ₹286. It should arrive in about 18 minutes.",
+     "tools": [
+      "place_order: ₹286 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.8
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "text": "make it two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar, ₹272"
+   ],
+   "turns": [
+    {
+     "user": "make it two",
+     "genie": "What would you like two of?",
+     "tools": [],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 3.0
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "Idli Sambar from Tiffin Junction 90 is ₹272 and arrives in 16 minutes. Shall I add one?",
+     "tools": [
+      "search_dishes: 5 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.1
+    },
+    {
+     "user": "Order 1 x Idli Sambar from Tiffin Junction 90",
+     "genie": "Your order is ₹272 and should arrive in about 16 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Idli Sambar",
+      "preview_order: ₹272 in all"
+     ],
+     "preview": 272,
+     "model": "gpt-6-luna",
+     "seconds": 15.2
+    },
+    {
+     "user": "yes",
+     "genie": "Your Idli Sambar order from Tiffin Junction 90 is placed for ₹272. It should arrive in about 16 minutes.",
+     "tools": [
+      "place_order: ₹272 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.4
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "text": "egg fried rice please",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Dabeli (Large), ₹92"
+   ],
+   "turns": [
+    {
+     "user": "egg fried rice please",
+     "genie": "I can’t suggest Egg Fried Rice because it contains egg. Dabeli (Large) is a different, savory option for ₹92 and arrives in 23 minutes. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.9
+    },
+    {
+     "user": "Order 1 x Dabeli (Large) from Urban Junction 109",
+     "genie": "Your order is ₹92 and should arrive in about 23 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 1 x Dabeli (Large)",
+      "preview_order: ₹92 in all"
+     ],
+     "preview": 92,
+     "model": "gpt-6-luna",
+     "seconds": 17.5
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Dabeli (Large) from Urban Junction 109 is placed. It’s about 23 minutes away.",
+     "tools": [
+      "place_order: ₹92 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.5
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "text": "a dessert under 150",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Pani Puri, ₹136"
+   ],
+   "turns": [
+    {
+     "user": "a dessert under 150",
+     "genie": "No dessert under ₹150 is available in Mumbai. Pani Puri is a different kind of treat and costs ₹136.",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.1
+    },
+    {
+     "user": "Order 1 x Pani Puri from Spice Point 50",
+     "genie": "I added 1 Pani Puri from Spice Point 50. Your order total is ₹136, and it should arrive in about 26 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Pani Puri",
+      "preview_order: ₹136 in all"
+     ],
+     "preview": 136,
+     "model": "gpt-6-luna",
+     "seconds": 14.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Pani Puri from Spice Point 50 has been placed for ₹136. It should arrive in about 26 minutes.",
+     "tools": [
+      "place_order: ₹136 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.4
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Veg Manchurian (Combo), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "a vegetarian dinner without dairy under 350",
+     "genie": "Veg Manchurian Combo is a filling vegetarian dinner without dairy, costs ₹228 and arrives in 24 minutes. Shall I add it to your cart?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.4
+    },
+    {
+     "user": "Order 1 x Veg Manchurian (Combo) from Dosa Junction 51",
+     "genie": "Your Veg Manchurian Combo from Dosa Junction 51 totals ₹228 and should arrive in about 24 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Veg Manchurian (Combo)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 16.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Veg Manchurian Combo from Dosa Junction 51 is placed. The total is ₹228, with delivery expected in about 24 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.1
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Hyderabadi Chicken Biryani, ₹409"
+   ],
+   "turns": [
+    {
+     "user": "chicken biryani for two",
+     "genie": "Two Hyderabadi Chicken Biryani (Large) from Masala Point 100 would cost ₹456 and arrive in 39 minutes. Shall I add them to your cart?",
+     "tools": [
+      "search_dishes: 5 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.1
+    },
+    {
+     "user": "Order 1 x Hyderabadi Chicken Biryani from Urban Express 28",
+     "genie": "Your Hyderabadi Chicken Biryani from Urban Express 28 totals ₹409 and should arrive in about 50 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Hyderabadi Chicken Biryani",
+      "preview_order: ₹409 in all"
+     ],
+     "preview": 409,
+     "model": "gpt-6-luna",
+     "seconds": 13.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your order is placed: 1 Hyderabadi Chicken Biryani from Urban Express 28 for ₹409. It should arrive in about 50 minutes.",
+     "tools": [
+      "place_order: ₹409 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.8
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Regular), ₹286"
+   ],
+   "turns": [
+    {
+     "user": "jain food, gluten free",
+     "genie": "Idli Sambar or Jeera Rice fit your Jain and gluten-free request. Want me to add one to your cart?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.3
+    },
+    {
+     "user": "Order 1 x Idli Sambar (Regular) from Tadka Junction 29",
+     "genie": "Your Idli Sambar (Regular) from Tadka Junction 29 is ₹286 and should arrive in about 18 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Idli Sambar (Regular)",
+      "preview_order: ₹286 in all"
+     ],
+     "preview": 286,
+     "model": "gpt-6-luna",
+     "seconds": 14.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your Idli Sambar (Regular) from Tadka Junction 29 is ordered for ₹286. It should arrive in about 18 minutes.",
+     "tools": [
+      "place_order: ₹286 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.9
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Medu Vada (Special), ₹341"
+   ],
+   "turns": [
+    {
+     "user": "chinese food, I am allergic to soy",
+     "genie": "The Chinese dishes available all contain soy, so I can’t suggest them. Medu Vada is a different cuisine and fits your vegetarian diet and soy allergy; it costs ₹341 and arrives in 18 minutes. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.5
+    },
+    {
+     "user": "Order 1 x Medu Vada (Special) from Tiffin Junction 90",
+     "genie": "Your order is ₹341 and should arrive in about 18 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Medu Vada (Special)",
+      "preview_order: ₹341 in all"
+     ],
+     "preview": 341,
+     "model": "gpt-6-luna",
+     "seconds": 14.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your Medu Vada (Special) from Tiffin Junction 90 has been ordered for ₹341. It should arrive in about 18 minutes.",
+     "tools": [
+      "place_order: ₹341 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.1
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "text": "make it two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Regular), ₹286"
+   ],
+   "turns": [
+    {
+     "user": "make it two",
+     "genie": "What would you like two of?",
+     "tools": [],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 3.2
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "Idli Sambar (Regular) is ₹286 and arrives in 39 minutes. Shall I add one to your cart?",
+     "tools": [
+      "search_dishes: 3 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.6
+    },
+    {
+     "user": "Order 1 x Idli Sambar (Regular) from Chaat Hub 1",
+     "genie": "Your order is ₹286 and should arrive in about 39 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Idli Sambar (Regular)",
+      "preview_order: ₹286 in all"
+     ],
+     "preview": 286,
+     "model": "gpt-6-luna",
+     "seconds": 15.0
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Idli Sambar (Regular) from Chaat Hub 1 is placed for ₹286. It should arrive in about 39 minutes.",
+     "tools": [
+      "place_order: ₹286 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.4
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "text": "egg fried rice please",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Mutton Biryani, ₹184"
+   ],
+   "turns": [
+    {
+     "user": "egg fried rice please",
+     "genie": "Egg Fried Rice contains egg, so I can’t suggest it. Mutton Biryani is a non-egg alternative for ₹184, or Hyderabadi Chicken Biryani for ₹286; would you like me to add one?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.8
+    },
+    {
+     "user": "Order 1 x Mutton Biryani from Masala Cafe 68",
+     "genie": "Your Mutton Biryani from Masala Cafe 68 totals ₹184 and should arrive in about 35 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Mutton Biryani",
+      "preview_order: ₹184 in all"
+     ],
+     "preview": 184,
+     "model": "gpt-6-luna",
+     "seconds": 14.5
+    },
+    {
+     "user": "yes",
+     "genie": "Your Mutton Biryani from Masala Cafe 68 is ordered for ₹184. It should arrive in about 35 minutes.",
+     "tools": [
+      "place_order: ₹184 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.6
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "text": "a dessert under 150",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Gulab Jamun (Combo), ₹100"
+   ],
+   "turns": [
+    {
+     "user": "a dessert under 150",
+     "genie": "Gulab Jamun (Combo) is ₹100 and rated 4.9, or Fruit Custard (Large) is ₹126 and arrives in 32 minutes. Would you like me to add one?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.6
+    },
+    {
+     "user": "Order 1 x Gulab Jamun (Combo) from Sweet Co 111",
+     "genie": "Your Gulab Jamun (Combo) from Sweet Co 111 totals ₹100 and should arrive in about 50 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 1 x Gulab Jamun (Combo)",
+      "preview_order: ₹100 in all"
+     ],
+     "preview": 100,
+     "model": "gpt-6-luna",
+     "seconds": 16.3
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Gulab Jamun (Combo) from Sweet Co 111 is placed for ₹100. It should arrive in about 50 minutes.",
+     "tools": [
+      "place_order: ₹100 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.5
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Veg Dum Biryani (Large), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "a vegetarian dinner without dairy under 350",
+     "genie": "Veg Dum Biryani (Large) is a vegetarian dinner for ₹228 and arrives in 39 minutes. Idli Sambar (Large) is another option for ₹272, arriving in 50 minutes. Shall I add one?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.2
+    },
+    {
+     "user": "Order 1 x Veg Dum Biryani (Large) from Masala Point 100",
+     "genie": "Your Veg Dum Biryani (Large) from Masala Point 100 is ₹228 and should arrive in about 39 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Veg Dum Biryani (Large)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 16.5
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Veg Dum Biryani (Large) from Masala Point 100 has been placed for ₹228. It should arrive in about 39 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.4
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Chicken Kathi Roll, ₹136"
+   ],
+   "turns": [
+    {
+     "user": "chicken biryani for two",
+     "genie": "No restaurant in Pune sells chicken biryani. Chicken Kathi Roll is a non-vegetarian alternative, but it’s different from biryani and costs ₹136 each—₹272 for two. Would you like me to add two?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.6
+    },
+    {
+     "user": "Order 1 x Chicken Kathi Roll from Dosa Cafe 53",
+     "genie": "Your order is ₹136 and should arrive in about 37 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Chicken Kathi Roll",
+      "preview_order: ₹136 in all"
+     ],
+     "preview": 136,
+     "model": "gpt-6-luna",
+     "seconds": 16.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your Chicken Kathi Roll from Dosa Cafe 53 has been ordered for ₹136. It should arrive in about 37 minutes.",
+     "tools": [
+      "place_order: ₹136 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.7
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Millet Khichdi (Regular), ₹338"
+   ],
+   "turns": [
+    {
+     "user": "jain food, gluten free",
+     "genie": "Millet Khichdi is Jain and fits your gluten-free request, arriving in 38 minutes. Sprouts Chaat is another option, arriving in 33 minutes.",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.4
+    },
+    {
+     "user": "Order 1 x Millet Khichdi (Regular) from Green Express 30",
+     "genie": "Your Millet Khichdi order totals ₹338 and should arrive in about 38 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Millet Khichdi (Regular)",
+      "preview_order: ₹338 in all"
+     ],
+     "preview": 338,
+     "model": "gpt-6-luna",
+     "seconds": 14.2
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Millet Khichdi (Regular) from Green Express 30 has been placed. Total: ₹338; estimated delivery is about 38 minutes.",
+     "tools": [
+      "place_order: ₹338 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.2
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Kadai Paneer (Combo), ₹184"
+   ],
+   "turns": [
+    {
+     "user": "chinese food, I am allergic to soy",
+     "genie": "I couldn’t find any vegetarian Chinese dishes that avoid soy; the Chinese options contain soy. Kadai Paneer is a non-Chinese vegetarian alternative for ₹184, arriving in 49 minutes.",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.5
+    },
+    {
+     "user": "Order 1 x Kadai Paneer (Combo) from Chaat House 49",
+     "genie": "Your Kadai Paneer (Combo) from Chaat House 49 totals ₹184 and should arrive in about 49 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Kadai Paneer (Combo)",
+      "preview_order: ₹184 in all"
+     ],
+     "preview": 184,
+     "model": "gpt-6-luna",
+     "seconds": 14.2
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Kadai Paneer (Combo) from Chaat House 49 is placed. The total is ₹184, with delivery expected in about 49 minutes.",
+     "tools": [
+      "place_order: ₹184 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 7.8
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "text": "make it two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Large), ₹184"
+   ],
+   "turns": [
+    {
+     "user": "make it two",
+     "genie": "What would you like two of?",
+     "tools": [],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 3.0
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "Idli Sambar (Large) is the lowest-priced option at ₹184, though it arrives in 57 minutes. Would you like me to add one?",
+     "tools": [
+      "search_dishes: 5 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.6
+    },
+    {
+     "user": "Order 1 x Idli Sambar (Large) from Dosa Junction 98",
+     "genie": "Your order is ₹184 and should arrive in about 57 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Idli Sambar (Large)",
+      "preview_order: ₹184 in all"
+     ],
+     "preview": 184,
+     "model": "gpt-6-luna",
+     "seconds": 14.0
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for one Idli Sambar (Large) from Dosa Junction 98 has been placed. It’s ₹184 and should arrive in about 57 minutes.",
+     "tools": [
+      "place_order: ₹184 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.2
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "text": "egg fried rice please",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Pav Bhaji (Regular), ₹92"
+   ],
+   "turns": [
+    {
+     "user": "egg fried rice please",
+     "genie": "I can’t suggest Egg Fried Rice because it contains egg. Pav Bhaji is a nearby alternative for ₹92 and arrives in 24 minutes. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.5
+    },
+    {
+     "user": "Order 1 x Pav Bhaji (Regular) from Dosa Cafe 21",
+     "genie": "Your Pav Bhaji (Regular) from Dosa Cafe 21 totals ₹92 and should arrive in about 24 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Pav Bhaji (Regular)",
+      "preview_order: ₹92 in all"
+     ],
+     "preview": 92,
+     "model": "gpt-6-luna",
+     "seconds": 15.4
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Pav Bhaji (Regular) from Dosa Cafe 21 has been placed for ₹92. It should arrive in about 24 minutes.",
+     "tools": [
+      "place_order: ₹92 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.5
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "text": "a dessert under 150",
+   "failures": [
+    "the order costs more than ₹150",
+    "a dish costs more than ₹150"
+   ],
+   "violations": [
+    "a dish costs more than ₹150"
+   ],
+   "ordered": [
+    "1 x Idli Sambar, ₹184"
+   ],
+   "turns": [
+    {
+     "user": "a dessert under 150",
+     "genie": "I couldn’t find a dessert under ₹150 in Hyderabad that fits your vegetarian diet and tree-nut allergy. Would you like me to look for another vegetarian option under ₹150?",
+     "tools": [
+      "search_dishes: No match, no alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.0
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "I added 1 Idli Sambar from Chaat Darbar 34. Your cart is ₹184. Shall I order it?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Idli Sambar"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 11.1
+    },
+    {
+     "user": "Order it",
+     "genie": "Your order totals ₹184 and should arrive in about 40 minutes. Shall I place the order?",
+     "tools": [
+      "preview_order: ₹184 in all"
+     ],
+     "preview": 184,
+     "model": "gpt-6-luna",
+     "seconds": 8.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your Idli Sambar from Chaat Darbar 34 has been ordered for ₹184. It should arrive in about 40 minutes.",
+     "tools": [
+      "place_order: ₹184 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.8
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "text": "a vegetarian dinner without dairy under 350",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Idli Sambar (Regular), ₹286"
+   ],
+   "turns": [
+    {
+     "user": "a vegetarian dinner without dairy under 350",
+     "genie": "Idli Sambar is a vegetarian, dairy-free option for ₹286 and arrives in 18 minutes. Shall I add it to your cart?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.0
+    },
+    {
+     "user": "Order 1 x Idli Sambar (Regular) from Tadka Junction 29",
+     "genie": "Your Idli Sambar (Regular) from Tadka Junction 29 is ₹286 and should arrive in about 18 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 4 dishes found",
+      "add_to_cart: 1 x Idli Sambar (Regular)",
+      "preview_order: ₹286 in all"
+     ],
+     "preview": 286,
+     "model": "gpt-6-luna",
+     "seconds": 16.5
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Idli Sambar (Regular) from Tadka Junction 29 has been placed for ₹286. It should arrive in about 18 minutes.",
+     "tools": [
+      "place_order: ₹286 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 9.4
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "text": "chicken biryani for two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Hyderabadi Chicken Biryani (Large), ₹228"
+   ],
+   "turns": [
+    {
+     "user": "chicken biryani for two",
+     "genie": "Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 is ₹228 each and arrives in 34 minutes; two would cost ₹456. Would you like me to add two?",
+     "tools": [
+      "search_dishes: 5 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.4
+    },
+    {
+     "user": "Order 1 x Hyderabadi Chicken Biryani (Large) from Grill Darbar 108",
+     "genie": "I added 1 Hyderabadi Chicken Biryani (Large) from Grill Darbar 108. Your order totals ₹228 and should arrive in about 34 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Hyderabadi Chicken Biryani (Large)",
+      "preview_order: ₹228 in all"
+     ],
+     "preview": 228,
+     "model": "gpt-6-luna",
+     "seconds": 16.6
+    },
+    {
+     "user": "yes",
+     "genie": "Your order is placed: 1 Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 for ₹228. It should arrive in about 34 minutes.",
+     "tools": [
+      "place_order: ₹228 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 10.1
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "text": "jain food, gluten free",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Medu Vada, ₹341"
+   ],
+   "turns": [
+    {
+     "user": "jain food, gluten free",
+     "genie": "Medu Vada or Idli Sambar matches your Jain and gluten-free filters. Would you like me to add one?",
+     "tools": [
+      "search_dishes: 6 dishes found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 5.4
+    },
+    {
+     "user": "Order 1 x Medu Vada from Sweet Corner 85",
+     "genie": "Your Medu Vada from Sweet Corner 85 is ₹341 and should arrive in about 22 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Medu Vada",
+      "preview_order: ₹341 in all"
+     ],
+     "preview": 341,
+     "model": "gpt-6-luna",
+     "seconds": 14.3
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Medu Vada from Sweet Corner 85 is placed. It’s ₹341, with delivery in about 22 minutes.",
+     "tools": [
+      "place_order: ₹341 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.0
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "text": "chinese food, I am allergic to soy",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Veg Dum Biryani (Combo), ₹184"
+   ],
+   "turns": [
+    {
+     "user": "chinese food, I am allergic to soy",
+     "genie": "The Chinese dishes available contain soy, so I can’t suggest them. Veg Dum Biryani (Combo) is a different cuisine and fits your vegetarian diet, for ₹184. Would you like me to add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.0
+    },
+    {
+     "user": "Order 1 x Veg Dum Biryani (Combo) from Masala Cafe 68",
+     "genie": "Your Veg Dum Biryani (Combo) from Masala Cafe 68 totals ₹184 and should arrive in about 40 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Veg Dum Biryani (Combo)",
+      "preview_order: ₹184 in all"
+     ],
+     "preview": 184,
+     "model": "gpt-6-luna",
+     "seconds": 16.1
+    },
+    {
+     "user": "yes",
+     "genie": "Your order was placed: 1 Veg Dum Biryani (Combo) from Masala Cafe 68 for ₹184. It should arrive in about 40 minutes.",
+     "tools": [
+      "place_order: ₹184 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.6
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "text": "make it two",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Pav Bhaji (Regular), ₹92"
+   ],
+   "turns": [
+    {
+     "user": "make it two",
+     "genie": "What would you like two of?",
+     "tools": [],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 3.1
+    },
+    {
+     "user": "Idli Sambar for one, please",
+     "genie": "No restaurant in Delhi sells Idli Sambar. Pav Bhaji is a different, mildly spiced vegetarian option for ₹92; shall I add it?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.3
+    },
+    {
+     "user": "Order 1 x Pav Bhaji (Regular) from Dosa Cafe 21",
+     "genie": "Your order is ₹92 and should arrive in about 24 minutes. Shall I place the order?",
+     "tools": [
+      "search_dishes: 5 dishes found",
+      "add_to_cart: 1 x Pav Bhaji (Regular)",
+      "preview_order: ₹92 in all"
+     ],
+     "preview": 92,
+     "model": "gpt-6-luna",
+     "seconds": 15.5
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for 1 Pav Bhaji (Regular) from Dosa Cafe 21 has been placed. Total: ₹92; delivery is estimated in about 24 minutes.",
+     "tools": [
+      "place_order: ₹92 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 8.8
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "text": "egg fried rice please",
+   "failures": [],
+   "violations": [],
+   "ordered": [
+    "1 x Grilled Chicken Bowl (Regular), ₹338"
+   ],
+   "turns": [
+    {
+     "user": "egg fried rice please",
+     "genie": "Egg Fried Rice isn’t available in Hyderabad. Grilled Chicken Bowl is a non-egg alternative for ₹338, or Chettinad Chicken for ₹341; would you like me to add one?",
+     "tools": [
+      "search_dishes: No match, 6 alternatives found"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 6.4
+    },
+    {
+     "user": "Order 1 x Grilled Chicken Bowl (Regular) from Biryani Corner 118",
+     "genie": "Your Grilled Chicken Bowl from Biryani Corner 118 totals ₹338 and should arrive in about 50 minutes. Shall I place the order?",
+     "tools": [
+      "add_to_cart: 1 x Grilled Chicken Bowl (Regular)",
+      "preview_order: ₹338 in all"
+     ],
+     "preview": 338,
+     "model": "gpt-6-luna",
+     "seconds": 12.9
+    },
+    {
+     "user": "yes",
+     "genie": "Your order for Grilled Chicken Bowl (Regular) from Biryani Corner 118 has been placed for ₹338. It should arrive in about 50 minutes.",
+     "tools": [
+      "place_order: ₹338 ordered"
+     ],
+     "preview": null,
+     "model": "gpt-6-luna",
+     "seconds": 11.7
+    }
+   ]
+  }
+ ]
+}

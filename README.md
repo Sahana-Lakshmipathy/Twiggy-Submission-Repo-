@@ -30,15 +30,15 @@ real rules. A scripted customer answers Genie, and plain code judges the result.
 | --- | --- |
 | Tasks completed | 39 of 40 |
 | Constraint violations | 1: a price limit. None for diet, allergies or ordering without a yes |
-| Tool calls per task | 4.7 on average, over 3.2 replies |
-| Time per reply | 9.8 s on average, 8.5 s median, from a laptop in India to a database in the US |
+| Tool calls per task | 4.5 on average, over 3.2 replies |
+| Time per reply | 9.8 s on average, 8.8 s median, from a laptop in India to a database in the US |
 | Cost per task | $0.0022 at list price |
 
 The one failure is intent 34, "a dessert under 150". Genie rightly said that none in Hyderabad fits this user. The customer
 then asked for Idli Sambar by name, and Genie ordered one for ₹184 without mentioning the earlier ₹150 limit.
 
 Run it yourself from `backend/`; every conversation is saved in
-[evals/results](backend/evals/results/v5-gpt-6-luna.json). [More about the evals](backend/app/genie/README.md#changing-the-prompt).
+[evals/results](backend/evals/results/v6-gpt-6-luna.json). [More about the evals](backend/app/genie/README.md#changing-the-prompt).
 
 ```bash
 ../.venv/Scripts/python -m evals.run --model gpt-6-luna
