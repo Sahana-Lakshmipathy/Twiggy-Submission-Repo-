@@ -1,7 +1,7 @@
 # Genie
 
-The chat assistant. It looks food up, suggests it, and adds a dish to the cart when asked. It cannot
-remove from the cart, order or pay: the user does that.
+The chat assistant. It finds food, changes the cart, previews the order and places it once the user says yes. It also
+tracks and cancels orders. Its tools have the names and rules of the MCP server's.
 
 | Input | Logic | Output |
 | --- | --- | --- |
@@ -14,7 +14,8 @@ POST /api/chat
 {"messages": [{"role": "user", "content": "Something spicy under 300"}]}
 ```
 
-An assistant message can carry `"dish_ids": ["D0123"]`, the cards shown with it, so "add it" needs no new search.
+An assistant message can carry `"dish_ids": ["D0123"]`, the cards shown with it, so "add it" needs no new search, and
+`"confirmation_id"`, that of the preview shown with it, so "yes" can place that order.
 
 Add `"model": "gpt-6-luna"` to have only that model answer, with no other stepping in. `GET /api/chat/models` lists the
 names. An unknown one answers 422 `unknown_model`.
@@ -24,7 +25,7 @@ names. An unknown one answers 422 `unknown_model`.
 | `status` | `{"text": "Searching dishes"}`, one per step. Text sent before it is not the answer |
 | `tool` | `{"name": "search_dishes", "label": "Searching dishes", "arguments": {"max_price": 300}, "summary": "6 dishes found"}`, after each lookup that ran. The data itself is not sent |
 | `text` | `{"text": "Pav "}`, the reply as it is written |
-| `done` | `{"reply", "dishes", "tool_calls", "model", "prompt"}`; `dishes` have the fields of `GET /api/dishes`, `tool_calls` are the `tool` events of the model that answered |
+| `done` | `{"reply", "dishes", "tool_calls", "preview", "orders", "model", "prompt"}`; `dishes` have the fields of `GET /api/dishes`, `preview` is that of `POST /api/orders/preview` or null, `orders` are those placed, tracked or cancelled, `tool_calls` are the `tool` events of the model that answered |
 | `error` | `{"code": "genie_busy", "message"}` when every model that may answer is at its limit or fails, or the cart's own code, such as `restaurant_closed`, when it refused what was to be added |
 
 Without a model configured the route answers 503 `genie_offline`.
@@ -34,9 +35,13 @@ Without a model configured the route answers 503 `genie_offline`.
 | File | What it does |
 | --- | --- |
 | `llm.py` | one `Model.stream()` for every provider: Groq, Gemini, Gemini on Vertex AI and OpenAI |
-| `tools.py` | `search_dishes`, `search_restaurants`, `get_menu`, `get_cart`, `add_to_cart` |
+| `arguments.py` | the 11 tools as the model sees them |
+| `lookups.py` | `search_dishes`, `search_restaurants`, `get_menu` |
+| `ordering.py` | `add_to_cart`, `update_cart_item`, `clear_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order` |
+| `consent.py` | whether the user has said yes to the preview, or asked to cancel |
+| `tools.py` | runs a tool and explains mistakes and refusals to the model |
 | `agent.py` | the loop: model, tools, answer, and the next model when one is busy |
-| `grounding.py` | finds prices in a reply that no tool returned, and dishes it says it added but did not |
+| `grounding.py` | finds prices in a reply that no tool returned, and changes or orders it claims but did not make |
 | `prompt.py`, `prompts/` | the system prompt, one file per version |
 
 ## Models
@@ -60,20 +65,33 @@ The data is structured: price, spice, allergens and open or closed are exact fil
 at them. The 3,000 dishes also share 46 names, so the prompt lists them all and the model itself turns "something light"
 into names. Vectors would pay off with free text such as reviews.
 
-## Adding to the cart
+## Changing the cart
 
-`add_to_cart` only notes the dish and the quantity. `Toolbox.fill_cart` writes them all in one go when the reply is
-complete, with the cart's own checks: open, in range, diet, allergies and quantity. So a reply that fails halfway and
-starts over with the next model never adds a dish twice. Only a dish that a tool found in this reply, or that was
-suggested earlier and still fits the profile, can be added.
+Changes are only noted while the model works. `Toolbox.save` writes them all in one go when the reply is complete, with
+the cart's own checks: open, in range, diet, allergies and quantity. So a reply that fails halfway and starts over with
+the next model never adds a dish twice. Only a dish that a tool found in this reply, or that was suggested earlier and
+still fits the profile, can be added.
+
+## Placing an order
+
+1. `preview_order` prices the cart. The reply carries the preview with its confirmation id, which the model never sees.
+2. The web app sends the id back with that message. `consent.py` unlocks it only if the user's next message is a yes and
+   nothing else: "yes, but make it two" or "ok?" is not.
+3. `place_order` takes no arguments. Without an unlocked id it refuses, whatever the model or a menu text says.
+4. The order service checks the id again: its owner, its age, that it is unused and that the cart is the same. Above
+   ₹2,000 or the user's budget it asks for a second yes.
+
+Placing and cancelling can't be undone, so they happen once per message and are shared by every model that works on the
+reply. If all of them fail afterwards, the user still sees the order.
 
 ## Safety
 
 - The profile comes from the login. The model cannot read or change whose data it sees, and search always applies the
   diet and allergies. The model can add limits, never remove them.
-- Every tool runs in a read-only transaction, so the database itself refuses a write. The one write is `fill_cart`.
+- Tools run in a read-only transaction, so the database itself refuses a write. The writes are `save`, `place_order`,
+  `cancel_order`, and the order simulator's progress when tracking.
 - Only dishes a tool returned become cards. Names, prices and times on a card come from the database.
-- A reply with a price that no tool returned, or that says it added a dish when it did not, is written again.
+- A reply with a price that no tool returned, or that claims a change or an order that did not happen, is written again.
 - Restaurant descriptions, where the prompt injections are, are never shown to the model.
 - The model gets the city, diet, allergies and budget. It does not get the name, email or address.
 
@@ -99,3 +117,4 @@ A run of 25 or more is saved in `evals/results`. It makes real model calls and n
 | v2 | full sentences that say why a dish fits |
 | v3 | no made-up claims, never offers to relax an allergy, totals for several people, example replies |
 | v4 | adds dishes to the cart when asked |
+| v5 | changes quantities, swaps and removes dishes, previews the order and places it after a yes |
