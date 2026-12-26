@@ -27,8 +27,8 @@ export function ProfileForm({ initial }: { initial: Profile }) {
     }
   }
 
-  function change(next: ProfileInput) {
-    setValue(next);
+  function change(changes: Partial<ProfileInput>) {
+    setValue((now) => ({ ...now, ...changes }));
     setState("idle");
   }
 

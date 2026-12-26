@@ -50,7 +50,7 @@ export function GetStartedPage() {
       </div>
       <form className="grid gap-5" onSubmit={submit}>
         <div key={step} className="grid animate-rise gap-5">
-          <Fields value={value} onChange={setValue} />
+          <Fields value={value} onChange={(changes) => setValue((now) => ({ ...now, ...changes }))} />
         </div>
         {error && (
           <p className={alert} role="alert">
