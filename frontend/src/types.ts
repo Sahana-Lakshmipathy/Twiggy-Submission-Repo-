@@ -149,6 +149,10 @@ export interface ChatMessage {
   content: string;
   /** Shown as cards, with the backend's own names and prices. */
   dishes?: DishMatch[];
+  /** The order Genie is asking a yes for. */
+  preview?: Preview | null;
+  /** Orders Genie placed, looked up or cancelled, followed live. */
+  orders?: Order[];
   /** What it looked up, for Genie's messages. */
   tool_calls?: ToolCall[];
   /** The model that wrote it, for Genie's messages. */
@@ -159,7 +163,7 @@ export interface ChatMessage {
 export type GenieEvent =
   | { name: "status" | "text"; data: { text: string } }
   | { name: "tool"; data: ToolCall }
-  | { name: "done"; data: { reply: string; dishes: DishMatch[]; tool_calls: ToolCall[]; model: string } }
+  | { name: "done"; data: { reply: string } & Omit<ChatMessage, "role" | "content"> }
   | { name: "error"; data: { code: string; message: string } };
 
 export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";

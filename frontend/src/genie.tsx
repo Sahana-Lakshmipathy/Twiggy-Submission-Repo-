@@ -23,6 +23,8 @@ interface Genie {
   startOver: () => void;
 }
 
+const CART_CHANGES = ["add_to_cart", "update_cart_item", "clear_cart", "place_order"];
+
 const GenieContext = createContext<Genie | null>(null);
 
 /** The conversation. It lives above the pages, so looking at a menu and coming back keeps it. */
@@ -43,7 +45,7 @@ export function GenieProvider({ children }: { children: ReactNode }) {
     try {
       const { reply, ...rest } = await listen(conversation);
       setMessages([...conversation, { role: "assistant", content: reply, ...rest }]);
-      if (rest.tool_calls?.some((call) => call.name === "add_to_cart")) void refreshCart();
+      if (rest.tool_calls?.some((call) => CART_CHANGES.includes(call.name))) void refreshCart();
     } catch (error) {
       setProblem((error as Error).message);
     }
