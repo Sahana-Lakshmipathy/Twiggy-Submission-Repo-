@@ -15,7 +15,7 @@ def view_cart(profile: CurrentProfile, db: Db) -> CartOut:
 
 @router.post("/items")
 def add_item(data: AddItemIn, profile: CurrentProfile, db: Db) -> CartOut:
-    return service.add_items(db, profile, [data])
+    return service.add_item(db, profile, data)
 
 
 @router.patch("/items/{dish_id}")

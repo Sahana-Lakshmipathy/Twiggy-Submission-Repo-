@@ -83,23 +83,39 @@ def ensure_all_orderable(cart: Cart, profile: Profile) -> None:
         raise AppError(first.status, first.code, first.message, **first.details, problems=problems)
 
 
-def add_items(db: Session, profile: Profile, items: list[AddItemIn]) -> CartOut:
-    """Adds all of them, or none when one is refused."""
+def add_item(db: Session, profile: Profile, data: AddItemIn) -> CartOut:
     cart = load_cart(db, profile, lock=True)
-    for data in items:
-        dish = db.scalar(select(Dish).where(Dish.id == data.dish_id).options(joinedload(Dish.restaurant)))
-        if dish is None:
-            raise not_found("Dish")
-        ensure_orderable(dish, profile)
-        item = _find(cart, dish.id)
-        if item is None:
-            cart.items.append(CartItem(dish=dish, dish_id=dish.id, quantity=data.quantity))
-        elif item.quantity + data.quantity > MAX_QUANTITY:
-            raise AppError(422, "too_many", f"At most {MAX_QUANTITY} of one dish")
-        else:
-            item.quantity += data.quantity
+    dish = _orderable_dish(db, profile, data.dish_id)
+    item = _find(cart, dish.id)
+    if item is None:
+        cart.items.append(CartItem(dish=dish, dish_id=dish.id, quantity=data.quantity))
+    elif item.quantity + data.quantity > MAX_QUANTITY:
+        raise AppError(422, "too_many", f"At most {MAX_QUANTITY} of one dish")
+    else:
+        item.quantity += data.quantity
     db.commit()
     return view(cart, profile)
+
+
+def set_quantities(db: Session, profile: Profile, quantities: dict[str, int]) -> CartOut:
+    """Sets all of them, or none when one is refused."""
+    cart = load_cart(db, profile, lock=True)
+    change(db, cart, profile, quantities)
+    db.commit()
+    return view(cart, profile)
+
+
+def change(db: Session, cart: Cart, profile: Profile, quantities: dict[str, int]) -> None:
+    """Changes the cart in memory. The quantities are by dish id: a new dish is added, and 0 removes one."""
+    for dish_id, quantity in quantities.items():
+        item = _find(cart, dish_id)
+        if item is None and quantity:
+            dish = _orderable_dish(db, profile, dish_id)
+            cart.items.append(CartItem(dish=dish, dish_id=dish.id, quantity=quantity))
+        elif item and quantity:
+            item.quantity = quantity
+        elif item:
+            cart.items.remove(item)
 
 
 def set_quantity(db: Session, profile: Profile, dish_id: str, quantity: int) -> CartOut:
@@ -121,6 +137,14 @@ def clear(db: Session, profile: Profile) -> CartOut:
     cart.items.clear()
     db.commit()
     return view(cart, profile)
+
+
+def _orderable_dish(db: Session, profile: Profile, dish_id: str) -> Dish:
+    dish = db.scalar(select(Dish).where(Dish.id == dish_id).options(joinedload(Dish.restaurant)))
+    if dish is None:
+        raise not_found("Dish")
+    ensure_orderable(dish, profile)
+    return dish
 
 
 def _find(cart: Cart, dish_id: str) -> CartItem | None:

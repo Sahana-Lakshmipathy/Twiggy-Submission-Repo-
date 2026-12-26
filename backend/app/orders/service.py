@@ -19,11 +19,10 @@ from app.profile.models import Profile
 
 def preview(db: Session, profile: Profile, limits: PreviewIn) -> PreviewOut:
     cart = load_cart(db, profile, lock=True)
-    quote = _quote(cart, profile)
-    _ensure_within(limits, cart, quote)
-    saved = _save_preview(db, profile, quote)
+    offer = quote(cart, profile, limits)
+    saved = _save_preview(db, profile, offer)
     db.commit()
-    return PreviewOut(**quote.model_dump(), confirmation_id=saved.id, expires_at=saved.expires_at)
+    return PreviewOut(**offer.model_dump(), confirmation_id=saved.id, expires_at=saved.expires_at)
 
 
 def place(db: Session, profile: Profile, confirmation_id: str) -> list[Order]:
@@ -33,34 +32,34 @@ def place(db: Session, profile: Profile, confirmation_id: str) -> list[Order]:
     """
     cart = load_cart(db, profile, lock=True)
     saved = _usable_preview(db, profile, confirmation_id)
-    quote = _quote(cart, profile)
-    if quote.model_dump() != saved.quote:
+    offer = quote(cart, profile, PreviewIn())
+    if offer.model_dump() != saved.quote:
         raise AppError(409, "cart_changed", "The order changed since the preview; preview it again")
 
     now = datetime.now(UTC)
     saved.used_at = now
-    if quote.second_yes_for and not saved.first_yes:
-        again = _save_preview(db, profile, quote, first_yes=True)
+    if offer.second_yes_for and not saved.first_yes:
+        again = _save_preview(db, profile, offer, first_yes=True)
         db.commit()
         raise AppError(
             409,
             "second_confirmation_required",
-            f"Ask the user to confirm again: {' and '.join(quote.second_yes_for)}. Then use the new confirmation id",
+            f"Ask the user to confirm again: {' and '.join(offer.second_yes_for)}. Then use the new confirmation id",
             confirmation_id=again.id,
             expires_at=again.expires_at.isoformat(),
-            total=quote.total,
+            total=offer.total,
         )
 
     orders = [
         Order(
             user_id=profile.user_id,
-            address=quote.address,
+            address=offer.address,
             placed_at=now,
             items=[OrderItem(**line.model_dump()) for line in delivery.items],
             events=[OrderEvent(status=Status.PLACED, at=now)],
             **delivery.model_dump(exclude={"items", "distance_km"}),
         )
-        for delivery in quote.deliveries
+        for delivery in offer.deliveries
     ]
     db.add_all(orders)
     cart.items.clear()
@@ -91,7 +90,7 @@ def cancel(db: Session, profile: Profile, order_id: uuid.UUID) -> Order:
     return order
 
 
-def _quote(cart: Cart, profile: Profile) -> Quote:
+def quote(cart: Cart, profile: Profile, limits: PreviewIn) -> Quote:
     """Price the cart after running every rule again: the profile or restaurant may have changed."""
     if not cart.items:
         raise AppError(409, "cart_empty", "Your cart is empty")
@@ -106,6 +105,7 @@ def _quote(cart: Cart, profile: Profile) -> Quote:
                 **lines.model_dump(), distance_km=round(km, 1), prep_minutes=prep, eta_minutes=eta_minutes(prep, km)
             )
         )
+    _ensure_within(limits, cart, summary.total)
     return Quote(
         deliveries=deliveries,
         total=summary.total,
@@ -114,9 +114,9 @@ def _quote(cart: Cart, profile: Profile) -> Quote:
     )
 
 
-def _ensure_within(limits: PreviewIn, cart: Cart, quote: Quote) -> None:
-    if limits.max_total is not None and quote.total > limits.max_total:
-        raise AppError(409, "over_limit", f"The total is ₹{quote.total}, over the ₹{limits.max_total} for this order")
+def _ensure_within(limits: PreviewIn, cart: Cart, total: int) -> None:
+    if limits.max_total is not None and total > limits.max_total:
+        raise AppError(409, "over_limit", f"The total is ₹{total}, over the ₹{limits.max_total} for this order")
     for item in cart.items:
         if avoided := set(item.dish.allergens) & set(limits.avoid_allergens):
             message = f"{item.dish.name} contains {', '.join(sorted(avoided))}, which this order must avoid"
