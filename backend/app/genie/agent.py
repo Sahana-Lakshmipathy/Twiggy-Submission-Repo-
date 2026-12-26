@@ -9,7 +9,7 @@ from app.config import get_settings
 from app.errors import AppError
 from app.genie.arguments import DEFINITIONS, TOOLS
 from app.genie.consent import Consent, consent_in
-from app.genie.grounding import invented_amounts, says_changed, says_ordered
+from app.genie.grounding import asks_to_place, invented_amounts, says_changed, says_ordered
 from app.genie.llm import Model, ModelUnavailable, get_models
 from app.genie.ordering import Settled
 from app.genie.prompt import system_prompt
@@ -102,6 +102,12 @@ def _reply(model: Model, toolbox: Toolbox, conversation: list[ChatMessage]) -> I
                 reminder = "No order was placed in this reply. Call the right tool, or reply without saying so."
                 messages.append({"role": "system", "content": reminder})
                 continue
+            if asks_to_place(message["content"]) and not toolbox.has_preview and not reminded:
+                reminded = True
+                yield "status", {"text": "Preparing your order"}
+                reminder = "The user has no preview to say yes to. Call preview_order before asking that."
+                messages.append({"role": "system", "content": reminder})
+                continue
             if not invented and says_changed(message["content"]) and not toolbox.changes and not reminded:
                 reminded = True  # once, because it may be talking about an earlier message
                 yield "status", {"text": "Checking your cart"}
@@ -151,6 +157,11 @@ def _reply(model: Model, toolbox: Toolbox, conversation: list[ChatMessage]) -> I
 def _about_the_preview(consent: Consent, conversation: list[ChatMessage]) -> str | None:
     if consent.confirmation_id:
         return "The user has just said yes to the preview. Call place_order."
+    if consent.drops_preview:
+        return (
+            "The user cancels the preview, so nothing from it is ordered. Call track_order. If an earlier order was "
+            "only placed or accepted, say so and ask if you should cancel that one."
+        )
     if len(conversation) > 1 and conversation[-2].confirmation_id:
         return "The user was shown a preview and has not clearly said yes to it, so it can't be placed now."
     return None

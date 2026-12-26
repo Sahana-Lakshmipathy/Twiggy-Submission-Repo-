@@ -172,6 +172,25 @@ def test_saying_it_was_ordered_without_ordering_is_corrected(shopper, genie):
     assert say(shopper(), "yes")[-1][1]["reply"] == "What would you like?"
 
 
+def test_asking_to_place_the_order_always_comes_with_a_preview(shopper, genie):
+    user, dish = shopper(), pick()
+    user.add(dish)
+    genie(FakeModel("Shall I place the order?", [PREVIEW], "Shall I place the order?"))
+    assert say(user, "Order it")[-1][1]["preview"]["confirmation_id"]
+
+
+def test_cancelling_a_preview_leaves_the_earlier_order_until_the_user_says_so(previewed, genie):
+    user, dish, preview = previewed()
+    placed = user.order(dish)
+    model = FakeModel([CANCEL, ("track_order", {})], "Do you want me to cancel your earlier order?")
+    genie(model)
+    say(user, "Order it", preview, "cancel my order")
+    assert "cancels the preview" in model.seen[0][-1]["content"] and orders_of(user)[0]["status"] == "PLACED"
+    genie(FakeModel([CANCEL], "It is cancelled."))
+    done = say(user, "cancel my order", "Do you want me to cancel your earlier order?", "yes")[-1][1]
+    assert [(o["id"], o["status"]) for o in done["orders"]] == [(placed["id"], "CANCELLED")]
+
+
 def test_an_order_is_tracked_and_cancelled_only_when_asked(shopper, genie):
     user, dish = shopper(), pick()
     model = FakeModel([("track_order", {})], "Nothing yet.")

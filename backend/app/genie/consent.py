@@ -19,6 +19,7 @@ _DONT = re.compile(r"\b(not|never|don't|dont)\b")
 class Consent:
     confirmation_id: str | None = None  # of the preview the user has just said yes to
     may_cancel: bool = False
+    drops_preview: bool = False  # "cancel" right after a preview means that, not an order placed earlier
 
 
 def consent_in(conversation: list[ChatMessage]) -> Consent:
@@ -27,8 +28,8 @@ def consent_in(conversation: list[ChatMessage]) -> Consent:
     before = conversation[-2] if len(conversation) > 1 else None
     if before is None or before.role != "assistant":
         return Consent(may_cancel=_asks_to_cancel(answer))
-    if before.confirmation_id:  # "cancel" then means the preview, not an order placed earlier
-        return Consent(confirmation_id=before.confirmation_id if is_yes(answer) else None)
+    if before.confirmation_id:
+        return Consent(before.confirmation_id if is_yes(answer) else None, drops_preview=_asks_to_cancel(answer))
     return Consent(may_cancel=_asks_to_cancel(answer) or (is_yes(answer) and _asks_to_cancel(_plain(before.content))))
 
 
